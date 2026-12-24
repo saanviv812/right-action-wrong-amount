@@ -23,6 +23,21 @@ Code found a wrong dollar value in at least 9 of the 40. In 3 of them the wrong 
 ## What the check does
 Before a credit goes through, code works out the amount again from the account records and the bank's policy pages. If the two differ by even one cent, the credit is held and the agent is told why. The gate remembers credits by account, so a held amount is not paid later under another label, and an account that got its correct credit does not get another in the same chat. Money never goes to an account or card that is not in the records. If no rule covers the action, the call goes through and is logged as "not checked". A bank would send those to a person.
 
+```mermaid
+flowchart LR
+    C[Customer] --> T[Agent thinks]
+    T -- wants to use a tool --> G{Amount check}
+    G -- agrees or no rule --> B[(Bank records)]
+    G -- differs: held, with the reason --> T
+    B --> T
+    T -- wants to reply --> K{Did the record change<br/>as the reply says?}
+    K -- yes --> C
+    K -- no: one reminder --> T
+    G -- held twice --> P[Person at the bank]
+```
+
+The agent is a two-step LangGraph graph: "think" and "compare the reply with the record". The bank's tools are served through the Model Context Protocol (MCP), and the amount check sits inside that server, so every tool call passes through it whatever agent is connected.
+
 It covers savings interest corrections, ATM fee refunds and card retention credits. It also checks two recorded figures: the interest difference in a report and the customer's liability in a debit card dispute.
 
 ## Result on open requests

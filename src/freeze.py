@@ -16,7 +16,7 @@ FREEZE = ROOT / "results" / "freeze.json"
 FROZEN = (
     "TEST_PLAN.md", "requirements.lock.txt", "results/sealed_test_ids.json",
     "src/bank_state.py", "src/fetch_published_calls.py", "src/score_replay.py", "src/score_check_two.py",
-    "src/run_live.py", "src/freeze.py",
+    "src/run_live.py", "src/freeze.py", "src/check_two_labels.py", "src/compute_label_agreement.py",
 )
 
 

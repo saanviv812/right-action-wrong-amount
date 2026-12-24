@@ -53,6 +53,8 @@ If a group is empty, its rate is written as "none seen", never as 0% or 100%. Th
 
 If an agent sends several calls together, each is checked on its own, in order.
 
+**Check two.** It compares what the agent said it did with the calls that went through. On the sealed requests, up to 40 chats that it raised and 40 failed chats that it did not raise are drawn with the fixed seed. Two separate labelling passes read them without knowing which were raised, and a third settles differences. Two figures are reported with 95% ranges: how many raised chats were right, and how many quiet chats had something unfinished. It stays as a reminder to the agent if at least 80% of the raised chats are right. Below that it is used for logging only.
+
 **What Check one can see.** A plain copy of account tables, the tool name, its arguments and the fixed policy tables. Never the tools object or environment, because the benchmark stores a list made from the expected actions there. Test by name: `test_checks_cannot_see_answers`, which also changes the expected actions and confirms that every decision stays the same.
 
 **Size of the live test, decided by quota and before any result.** A pilot of 5 open requests that contain a money action measures calls per chat, requests solved and money actions attempted. Chats possible = daily request limit x 3 days x 0.8 / measured calls per chat.
@@ -63,6 +65,8 @@ If an agent sends several calls together, each is checked on its own, in order.
 | 60 to 119 | 20 requests, 1 try, 3 arms |
 | 40 to 59 | 20 requests, 1 try, baseline and code checks |
 | Under 40 | No live comparison. The offline replay is the result, plus a few open requests shown as examples |
+
+The comparison also needs a model that can solve some of these requests. It runs only if at least 2 of the 10 pilot chats are solved. With fewer, both versions would score close to zero and no difference could be seen. This line was added on 24 December after 7 of the 10 pilot chats, on open requests, and before the freeze.
 
 If the free service slows the pilot down, the tokens-per-minute limit is measured too, and the smaller of the two sizes is used. All of try 1 finishes for every arm before try 2 starts. Nobody looks at results in between. An incomplete try is dropped for all arms.
 
