@@ -75,6 +75,12 @@ export function Sheet({ c }: { c: Case }) {
               </tr>
             </tfoot>
           </table>
+          {c.rule === "savings interest" && (
+            <p className="note">
+              The policy does not say how a month is counted. One twelfth of the yearly rate matches the interest
+              already posted in the accounts. A real bank would use its own method.
+            </p>
+          )}
           <h3>From the bank's policy</h3>
           {c.policy.map((p) => (
             <blockquote key={p.title + p.text}>
@@ -85,7 +91,7 @@ export function Sheet({ c }: { c: Case }) {
         </section>
       </div>
       <p className="source">
-        Request {c.request.replace("task_", "")}, answered by {modelName(c.run)}, try {c.try}. Rho-Bank is the
+        Request {c.request.replace("task_", "")}, answered by {modelName(c.run)}, attempt {c.try}. Rho-Bank is the
         benchmark's made-up bank.
       </p>
     </article>

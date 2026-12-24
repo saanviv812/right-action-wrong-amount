@@ -15,7 +15,7 @@ async function load<T>(name: string): Promise<T> {
 
 function CaseList({ cases, chosen, choose }: { cases: Case[]; chosen: string; choose: (id: string) => void }) {
   return (
-    <nav className="cases" aria-label="Real cases">
+    <nav className="cases" aria-label="Published test cases">
       <h2>Open another case</h2>
       <ul>
         {cases.map((c) => {
@@ -26,7 +26,7 @@ function CaseList({ cases, chosen, choose }: { cases: Case[]; chosen: string; ch
                 <span className="case-rule">{c.rule[0].toUpperCase() + c.rule.slice(1)}</span>
                 <span className="case-model">{modelName(c.run)}</span>
                 <span className="case-amount">{dollars(c.agent)}</span>
-                <span className={outcome.held ? "case-outcome held" : "case-outcome"}>{outcome.short}</span>
+                <span className={`case-outcome ${outcome.mistake ? "mistake" : outcome.held ? "held" : ""}`}>{outcome.short}</span>
               </button>
             </li>
           );
@@ -75,6 +75,7 @@ export function App() {
   }
 
   const { wrong, correct } = data.results.open.money_moving;
+  const final = data.results.sealed?.money_moving;
   const current = data.cases.find((c) => c.id === chosen) ?? data.cases[0];
   const choose = (id: string) => {
     location.hash = id;
@@ -87,11 +88,20 @@ export function App() {
         <header>
           <h1>Right action, wrong amount</h1>
           <p>
-            AI bank agents chose the right credit {count(wrong.amounts + correct.amounts)} times in published tests, and
-            entered the wrong amount in {count(wrong.amounts)} of them. This check works the amount out again in code
-            before the money moves. On these requests, which were used to build it, it stops {count(wrong.held)} of the{" "}
-            {count(wrong.amounts)} and {correct.held === 0 ? "none" : count(correct.held)} of the correct ones.
+            In published tests at a made-up bank, AI agents chose the right credit{" "}
+            {count(wrong.amounts + correct.amounts)} times and entered the wrong amount in {count(wrong.amounts)} of
+            them. This check works the amount out again before the money moves. On the requests used to build it, it
+            stops {count(wrong.held)} of the {count(wrong.amounts)} and{" "}
+            {correct.held === 0 ? "none" : count(correct.held)} of the correct ones.
           </p>
+          {final && (
+            <p>
+              <strong>Decision: log first.</strong> On 20 requests kept locked until the end, it stopped{" "}
+              {final.wrong.held} of {final.wrong.amounts} wrong credits and {final.correct.held} of{" "}
+              {final.correct.amounts} correct ones. They are all the same payment, so a person should review what it
+              holds before it may block anything.
+            </p>
+          )}
         </header>
         <div id="sheet">
           <Sheet c={current} />

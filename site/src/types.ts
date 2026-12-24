@@ -17,8 +17,10 @@ export type Group = {
   amounts: number;
   requests: number;
   held: number;
+  dollars_proposed: string;
   not_covered: number;
   different_payments: number;
+  upper_95_by_payment?: number;
 };
 
 export type Replay = {
@@ -36,9 +38,13 @@ export type Replay = {
       dollars_too_much: string;
       dollars_too_little: string;
       dollars_wrong_and_held: string;
+      median_gap: string;
     };
   };
   coverage: { "money-moving calls": number; decided: number };
+  recorded_figures: { wrong: Group; correct: Group };
+  wrong_by_rule: Record<"ATM fees" | "savings interest" | "retention credit", { amounts: number; held: number }>;
+  wrong_in_top_two_requests: number;
   by_run: Record<string, { wrong: number; correct: number }>;
 };
 

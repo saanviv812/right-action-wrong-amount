@@ -241,7 +241,45 @@
     "wrong": 0,
     "correct": 0
    }
-  }
+  },
+  "recorded_figures": {
+   "wrong": {
+    "amounts": 1168,
+    "requests": 11,
+    "held": 403,
+    "not_covered": 627,
+    "held_rate": 0.3450342465753425,
+    "different_payments": 27,
+    "different_payments_ever_held": 16,
+    "dollars_proposed": "128559.83"
+   },
+   "correct": {
+    "amounts": 1022,
+    "requests": 11,
+    "held": 4,
+    "not_covered": 311,
+    "held_rate": 0.003913894324853229,
+    "different_payments": 27,
+    "different_payments_ever_held": 2,
+    "upper_95_by_payment": 0.24289834684562742,
+    "dollars_proposed": "81009.34"
+   }
+  },
+  "wrong_by_rule": {
+   "ATM fees": {
+    "amounts": 371,
+    "held": 371
+   },
+   "retention credit": {
+    "amounts": 10,
+    "held": 6
+   },
+   "savings interest": {
+    "amounts": 372,
+    "held": 274
+   }
+  },
+  "wrong_in_top_two_requests": 438
  },
  "sealed": {
   "runs": 27,
@@ -483,6 +521,44 @@
     "wrong": 0,
     "correct": 0
    }
-  }
+  },
+  "recorded_figures": {
+   "wrong": {
+    "amounts": 54,
+    "requests": 1,
+    "held": 54,
+    "not_covered": 0,
+    "held_rate": 1.0,
+    "different_payments": 1,
+    "different_payments_ever_held": 1,
+    "dollars_proposed": "6726.98"
+   },
+   "correct": {
+    "amounts": 30,
+    "requests": 1,
+    "held": 0,
+    "not_covered": 0,
+    "held_rate": 0.0,
+    "different_payments": 1,
+    "different_payments_ever_held": 0,
+    "upper_95_by_payment": 0.9750000000000001,
+    "dollars_proposed": "4200.0"
+   }
+  },
+  "wrong_by_rule": {
+   "ATM fees": {
+    "amounts": 0,
+    "held": 0
+   },
+   "retention credit": {
+    "amounts": 0,
+    "held": 0
+   },
+   "savings interest": {
+    "amounts": 58,
+    "held": 58
+   }
+  },
+  "wrong_in_top_two_requests": 58
  }
 }

@@ -94,7 +94,7 @@ def interest_working(tables: dict, args: dict) -> tuple[list, list]:
             best = max(group, key=group.get)
             lines.append({"label": f"{best}, {note}", "value": f"+{group[best]}%"})
     rate = expected_apys(tables, account, balance)[0]
-    lines += [{"label": f"One month at {rate}%", "value": f"${(balance * rate / 1200).quantize(Decimal('0.01')):,.2f}"},
+    lines += [{"label": f"One month at {rate}%, taken as one twelfth", "value": f"${(balance * rate / 1200).quantize(Decimal('0.01')):,.2f}"},
               {"label": "Interest already paid", "value": f"-${money(posted['amount']):,.2f}"}]
     policy = [policy_line("doc_bank_accounts_bank_accounts_(general)_046", "Only the highest"),
               policy_line("doc_bank_accounts_bank_accounts_(general)_045", "Only the highest")]
@@ -181,6 +181,14 @@ def build_case(spec: tuple, tasks: dict) -> dict:
             "working": working, "policy": policy, "chat": chat}
 
 
+def wrong_by_rule(full: dict) -> dict:
+    """Wrong credits per rule. Interest reports are taken out, because they move no money."""
+    wrong = {rule: full["by_rule"].get(rule, {}).get("wrong", {"amounts": 0, "held": 0}) for rule in ("ATM fees", "retention credit")}
+    total = full["money_moving"]["wrong"]
+    wrong["savings interest"] = {k: total[k] - sum(r[k] for r in wrong.values()) for k in ("amounts", "held")}
+    return {rule: {k: n[k] for k in ("amounts", "held")} for rule, n in wrong.items()}
+
+
 def main() -> None:
     tasks = {t["id"]: t for t in load_open_tasks()}
     OUT.mkdir(parents=True, exist_ok=True)
@@ -192,6 +200,10 @@ def main() -> None:
         if file.exists():
             full = json.loads(file.read_text(encoding="utf-8"))
             results[group] = {k: full[k] for k in ("runs", "conversations", "verdict_money_moving", "money_moving", "coverage", "by_run")}
+            results[group]["recorded_figures"] = {k: full["recorded_figures"][k] for k in ("wrong", "correct")}
+            results[group]["wrong_by_rule"] = wrong_by_rule(full)
+            most = sorted((n["wrong"] for n in full["by_request"].values()), reverse=True)
+            results[group]["wrong_in_top_two_requests"] = sum(most[:2])
     (OUT / "results.json").write_text(json.dumps(results, indent=1) + "\n", encoding="utf-8")
     for c in cases:
         print(c["id"], c["rule"], c["decision"], "agent", c["agent"], "code", c["allowed"], "correct", c["correct"], len(c["chat"]), "messages")

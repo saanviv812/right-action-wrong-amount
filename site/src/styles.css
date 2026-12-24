@@ -92,6 +92,10 @@ h1 {
   font-size: var(--size-h1);
 }
 
+header p + p {
+  margin-top: var(--s1);
+}
+
 header p {
   max-width: 74ch;
   font-size: var(--size-lead);
@@ -278,6 +282,10 @@ td {
   font-weight: 650;
 }
 
+.working .note {
+  margin-block: calc(-1 * var(--s3)) var(--s5);
+}
+
 blockquote {
   margin-top: var(--s3);
   max-width: 62ch;
@@ -348,6 +356,13 @@ cite {
 
 .case-outcome.held {
   color: var(--held);
+}
+
+/* The check itself was wrong: held a correct figure, or missed an error */
+.case-outcome.mistake {
+  font-weight: 650;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
 }
 
 /* Findings */

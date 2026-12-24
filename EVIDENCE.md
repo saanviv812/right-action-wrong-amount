@@ -18,6 +18,8 @@ Set `PYTHONUTF8=1` first on Windows. Run commands from the project folder.
 | The check decided on 1,712 of 2,501 accepted calls that moved money (68%). No rule: 387 card payments, 363 transfers, 39 credits | same | same, `coverage` |
 | 98 wrong credits were allowed, all where the policy has two readings, largest gap $3.00. 27 later credits to the same account ($4,547.00) are counted apart, and the whole gate holds all 27. It holds no correct credit | same | same |
 | Size of errors: 490 too much ($10,786.80), 263 too little ($2,754.70), $13,541.50 together, $13,266.26 stopped, middle error $3 | same | same, `size_of_errors` |
+| Open, recorded figures: 403 of 1,168 wrong stopped, 4 of 1,022 correct stopped. Dispute liability alone: 116 of 782 wrong, 4 of 721 correct | same | same, `recorded_figures`, `by_rule` |
+| Open, wrong credits by rule: ATM fees 371 of 371, savings interest 274 of 372, retention 6 of 10. Two requests (074, 097) supply 438 of 753 | `python src/build_site_data.py` | `site/public/results/results.json` |
 | With 20 requests, a gain of about 30 points (two tries) or 40 points (one try) is needed for an 80% chance of noticing it | `python src/power.py` | `results/power.json` |
 | Check two raised something in 82 of 5,697 failed and 11 of 2,326 solved open conversations | `python src/score_check_two.py open` | `results/check_two_open.json` |
 | Code frozen before the final test: 22 files and the benchmark commit | `python src/freeze.py` | `results/freeze.json`, git tag `freeze` |
