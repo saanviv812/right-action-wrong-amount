@@ -4,7 +4,7 @@ A bank support agent can choose the correct action and still enter the wrong amo
 
 This project builds a check that recalculates the amount in code before the money moves, and measures how often it helps and how often it wrongly stops a correct action.
 
-**Status:** data and failure analysis are done. The amount check is being built. The agent and the live test come after it.
+**Status:** the amount check and the agent are built and tested on 77 open requests. The final test on 20 locked requests is next.
 
 ## What goes wrong
 An automated pipeline sorted 40 failed conversations from tau2-bench banking (model: Qwen 3.8 Max) by the first mistake that made each one fail.
@@ -20,18 +20,44 @@ Two separate passes of the same LLM, each without seeing the other, agreed on 38
 
 Code found a wrong dollar value in at least 9 of the 40. In 3 of them the wrong amount was paid ($108.86 of error in total). In 3 others the agent moved money the correct solution does not move at all ($1,775 in total).
 
+## What the check does
+Before a credit goes through, code works out the amount again from the account records and the bank's policy pages. If the two differ by even one cent, the credit is held and the agent is told why. If no rule covers the action, the check says so and logs it.
+
+It covers savings interest corrections, ATM fee refunds and card retention credits. It also checks two recorded figures: the interest difference in a report and the customer's liability in a debit card dispute.
+
+## Result on open requests
+The check was run over 8,023 published conversations from 27 agent runs, on the 77 open requests. The rules were confirmed on these same requests, so the final test on the locked ones is reported separately.
+
+| Credits the agents paid | Count | Stopped by the check |
+|---|---|---|
+| Wrong amount | 753 | 651 (86%) |
+| Correct amount | 915 | 0 |
+| No matching credit in the correct solution | 56 | 3 |
+
+The wrong credits add up to $13,541.50 of error, and the check stopped $13,266.26 of it. 490 paid the customer too much and 263 paid too little. These credits come from 11 requests, repeated across the runs.
+
+Of the 102 wrong credits it did not stop, 98 are $3 or less from the correct amount. They depend on a small bonus that the policy describes in two ways, and the check accepts both. The other 4 had no rule.
+
 ## How the data is kept fair
 - 20 of the 97 requests were set aside with a fixed random seed, using only the number of expected actions. They are used once, at the end.
 - The test plan and its pass marks were written before any test run: [TEST_PLAN.md](TEST_PLAN.md).
 - Every number and the command behind it: [EVIDENCE.md](EVIDENCE.md).
 
-## Run the tests
-Python 3.12. No API key is needed.
+## Run it
+Python 3.12. No API key is needed for the tests or the replay.
 
 ```
-pip install pytest==9.2.0
-python -m pytest tests
+git clone https://github.com/sierra-research/tau2-bench data/tau2-bench
+git -C data/tau2-bench checkout 9daa383b5fe51615248e320759c86a9e100ba5fa
+pip install -r requirements.lock.txt
+pip install -e data/tau2-bench --no-deps
+
+python -m pytest                              # tests
+python src/fetch_published_calls.py open      # download the published conversations
+python src/score_replay.py open               # the table above
 ```
+
+On Windows, set `PYTHONUTF8=1` first.
 
 ## Credits
 Requests, policies and published conversations: [tau2-bench](https://github.com/sierra-research/tau2-bench) by Sierra Research (MIT licence) and the [tau-Knowledge paper](https://arxiv.org/abs/2603.04370).

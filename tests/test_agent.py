@@ -6,10 +6,10 @@ from pathlib import Path
 import pytest
 
 pytest.importorskip("tau2")
-from bank_state import OPEN_TASKS  # noqa: E402
+from bank_state import BANK, load_open_tasks  # noqa: E402
 
-if not OPEN_TASKS.exists():
-    pytest.skip("the open requests are not downloaded", allow_module_level=True)
+if not BANK.exists():
+    pytest.skip("the benchmark is not downloaded", allow_module_level=True)
 
 import agent.graph as graph  # noqa: E402
 from agent.conversation import build_conversation, env_settings  # noqa: E402
@@ -18,7 +18,7 @@ from tau2.data_model.message import AssistantMessage, ToolCall, UserMessage  # n
 from tau2.data_model.tasks import Task  # noqa: E402
 from tau2.runner.build import build_environment  # noqa: E402
 
-TASK = next(t for t in json.loads(OPEN_TASKS.read_text(encoding="utf-8"))["tasks"] if t["id"] == "task_095")
+TASK = next(t for t in load_open_tasks() if t["id"] == "task_095")
 CREDIT = "apply_savings_account_credit_6831"
 
 

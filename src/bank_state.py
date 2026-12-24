@@ -9,7 +9,6 @@ from freeze import confirm_frozen
 
 ROOT = Path(__file__).resolve().parent.parent
 BANK = ROOT / "data" / "tau2-bench" / "data" / "tau2" / "domains" / "banking_knowledge"
-OPEN_TASKS = ROOT / "data" / "raw" / "qwen3-8-max" / "results.json"
 SEALED = ROOT / "results" / "sealed_test_ids.json"
 
 
@@ -18,15 +17,19 @@ def sealed_ids() -> frozenset:
     return frozenset(json.loads(SEALED.read_text(encoding="utf-8"))["sealed_task_ids"])
 
 
+def _load(names: list[str]) -> list[dict]:
+    return [json.loads((BANK / "tasks" / f"{name}.json").read_text(encoding="utf-8")) for name in sorted(names)]
+
+
 def load_open_tasks() -> list[dict]:
-    tasks = json.loads(OPEN_TASKS.read_text(encoding="utf-8"))["tasks"]
-    return [task for task in tasks if task["id"] not in sealed_ids()]
+    """Sealed files are skipped by name and never opened."""
+    return _load([file.stem for file in (BANK / "tasks").glob("task_*.json") if file.stem not in sealed_ids()])
 
 
 def load_sealed_tasks() -> list[dict]:
     """The 20 sealed requests, for the final run only."""
     confirm_frozen()
-    return [json.loads((BANK / "tasks" / f"{name}.json").read_text(encoding="utf-8")) for name in sorted(sealed_ids())]
+    return _load(list(sealed_ids()))
 
 
 @lru_cache

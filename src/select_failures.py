@@ -8,11 +8,12 @@ import json
 import random
 from concurrent.futures import ThreadPoolExecutor
 
-from bank_state import OPEN_TASKS, sealed_ids
+from bank_state import ROOT, sealed_ids
 from fetch_published_calls import BASE, get_json
 
 RUN = "qwen3-8-max_sierra_2026-08-04"
-FOLDER = OPEN_TASKS.parent
+FOLDER = ROOT / "data" / "raw" / "qwen3-8-max"
+OPEN_TASKS = FOLDER / "results.json"
 SEED, WANTED = 42, 40
 
 
