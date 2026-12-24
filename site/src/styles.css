@@ -97,7 +97,7 @@ header p + p {
 }
 
 header p {
-  max-width: 74ch;
+  max-width: 60ch;
   font-size: var(--size-lead);
   text-wrap: pretty;
 }
@@ -283,6 +283,7 @@ td {
 }
 
 .working .note {
+  text-wrap: pretty;
   margin-block: calc(-1 * var(--s3)) var(--s5);
 }
 
@@ -374,7 +375,8 @@ cite {
 }
 
 .findings p {
-  max-width: 68ch;
+  max-width: 60ch;
+  text-wrap: pretty;
 }
 
 .side {
