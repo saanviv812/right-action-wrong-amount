@@ -12,6 +12,7 @@ A run that is already saved is skipped, so the script can be stopped and restart
 import gzip
 import json
 import sys
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -56,17 +57,40 @@ def money_calls(conversation: dict) -> list[dict]:
     return calls
 
 
+def load_index(run: str) -> tuple[list[dict], str] | None:
+    """Most runs have an index plus one file per conversation. One run has a single file."""
+    base = f"{BASE}/{run}/trajectories/banking_knowledge"
+    try:
+        return get_json(f"{base}/results.json")["simulation_index"], base
+    except urllib.error.HTTPError as error:
+        if error.code != 404:
+            raise
+    details = json.loads((MANIFEST.parent / run / "submission.json").read_text(encoding="utf-8"))
+    name = (details.get("trajectory_files") or {}).get("banking_knowledge")
+    if name is None:
+        return None
+    try:
+        return get_json(f"{BASE}/{run}/trajectories/{name}")["simulations"], ""
+    except urllib.error.HTTPError as error:
+        if error.code != 404:
+            raise
+        return None
+
+
 def fetch_run(run: str, group: str, pool: ThreadPoolExecutor) -> str:
     out = OUT / group / f"{run}.json"
     if out.exists():
         return "already saved"
-    base = f"{BASE}/{run}/trajectories/banking_knowledge"
-    index = get_json(f"{base}/results.json")["simulation_index"]
+    loaded = load_index(run)
+    if loaded is None:
+        return "NO BANKING CONVERSATIONS PUBLISHED"
+    index, base = loaded
     wanted = [row for row in index if (row["task_id"] in sealed_ids()) == (group == "sealed")]
 
     def one(row: dict) -> dict:
-        conversation = get_json(f"{base}/simulations/{row['id']}.json")
-        return {"task": row["task_id"], "try": row["trial"], "solved": row["reward"] == 1.0,
+        conversation = get_json(f"{base}/simulations/{row['id']}.json") if base else row
+        reward = row["reward"] if base else (row.get("reward_info") or {}).get("reward")
+        return {"task": row["task_id"], "try": row["trial"], "solved": reward == 1.0,
                 "calls": money_calls(conversation)}
 
     lines = list(pool.map(one, wanted))

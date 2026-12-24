@@ -20,11 +20,11 @@ Three readings of the policy are written down here because the documents leave r
 - A statement closes on the last day of the month. A customer cannot owe more than the payment itself, so the lower of the two figures is also accepted.
 
 **What each part of the test can show**
-1. **Open replay.** Check one is run over the covered actions in all 30 published text-agent runs on the open requests. The correct answers of these requests were used to confirm the rules, so this result is always labelled "open requests".
-2. **Sealed replay (the main result for the amount check).** The same 30 runs on the 20 sealed requests, downloaded and scored once, after the freeze.
+1. **Open replay.** Check one is run over the covered actions in every published text-agent run that has banking conversations, on the open requests. The correct answers of these requests were used to confirm the rules, so this result is always labelled "open requests".
+2. **Sealed replay (the main result for the amount check).** The same runs on the 20 sealed requests, downloaded and scored once, after the freeze.
 3. **Live comparison (the main result for the whole system).** Baseline, prompt-only self-check and code checks.
 
-**What is counted.** One unit is one amount that an agent put on one account, card or payment in one conversation, and that the bank's system accepted. If an agent repeats the same call, the first accepted one counts. Results are shown by unit and by request, because many units come from the same few requests. All 30 runs are pooled for the verdict and also listed one by one.
+**What is counted.** One unit is one amount that an agent put on one account, card or payment in one conversation, and that the bank's system accepted. If an agent repeats the same call, the first accepted one counts. Results are shown by unit and by request, because many units come from the same few requests. All runs are pooled for the verdict and also listed one by one.
 
 **What is reported first:** wrong amounts stopped, correct amounts wrongly stopped, and the dollars involved. Then the size and direction of the errors: too much or too little. Money actions with no matching correct action are always shown beside these, with their count and dollar total, because Check one is not built to stop them.
 
