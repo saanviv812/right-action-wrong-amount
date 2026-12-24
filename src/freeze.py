@@ -32,16 +32,21 @@ def current(root: Path = ROOT) -> dict[str, str]:
 
 
 def benchmark_commit() -> str:
-    """The commit that supplied the bank tables and the correct answers."""
-    return subprocess.run(["git", "-C", str(ROOT / "data" / "tau2-bench"), "rev-parse", "HEAD"],
-                          capture_output=True, text=True, check=True).stdout.strip()
+    """The commit that supplied the bank tables and the correct answers, plus any local change to it."""
+    def git(*words: str) -> str:
+        return subprocess.run(["git", "-C", str(ROOT / "data" / "tau2-bench"), *words],
+                              capture_output=True, text=True, check=True).stdout.strip()
+    return git("rev-parse", "HEAD") + (" changed" if git("status", "--porcelain", "--untracked-files=no") else "")
 
 
 def confirm_frozen(root: Path = ROOT) -> None:
     saved_file = root / "results" / "freeze.json"
     if not saved_file.exists():
         sys.exit("The code is not frozen yet. Run src/freeze.py first.")
-    saved, now = json.loads(saved_file.read_text(encoding="utf-8"))["files"], current(root)
+    frozen = json.loads(saved_file.read_text(encoding="utf-8"))
+    if frozen["tau2_bench"] != benchmark_commit():
+        sys.exit("The benchmark copy is not the one that was frozen.")
+    saved, now = frozen["files"], current(root)
     changed = sorted(name for name in saved.keys() | now.keys() if saved.get(name) != now.get(name))
     if changed:
         sys.exit(f"Changed since the freeze: {', '.join(changed)}")

@@ -10,7 +10,7 @@ function Digits({ value, other, width }: { value: string; other: string; width: 
   return (
     <span className="digits" aria-hidden="true">
       {[...mine].map((character, i) => (
-        <span key={i} className={character !== theirs[i] && /\d/.test(character) ? "differs" : undefined}>
+        <span key={i} className={/[.,]/.test(character) ? "point" : character !== theirs[i] && /\d/.test(character) ? "differs" : undefined}>
           {character}
         </span>
       ))}
@@ -35,7 +35,7 @@ function Amounts({ c }: { c: Case }) {
           </dd>
         </div>
         <div className="recalculated">
-          <dt>Policy gives</dt>
+          <dt>Code works out</dt>
           <dd>
             <Digits value={code[0]} other={agent} width={width} />
             {code[0] !== "No limit" && <span className="sr-only">{code[0]}</span>}
@@ -70,7 +70,7 @@ export function Sheet({ c }: { c: Case }) {
             </tbody>
             <tfoot>
               <tr>
-                <th scope="row">Policy gives</th>
+                <th scope="row">Code works out</th>
                 <td>{c.allowed.map(dollars).join(" or ")}</td>
               </tr>
             </tfoot>

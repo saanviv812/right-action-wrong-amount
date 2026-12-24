@@ -1,6 +1,6 @@
 # Test plan
 
-Version 4, 24 December 2026. Version 3 was written before the rules were run on any published conversation. Version 4 followed the open replay and the engineering review, and changes five things: the gate remembers credits by account, amounts it cannot read are held, the 95% range counts each payment once, coverage is reported, and two limits without a formula are added (below). The verdict rule and its limits are the same. The 20 sealed requests were not opened while building.
+Version 5, 24 December 2026. Version 3 was written before the rules were run on any published conversation. Version 5 followed the last engineering review and the pilot. Version 4 followed the open replay and the engineering review, and changed five things: the gate remembers credits by account, amounts it cannot read are held, the 95% range counts each payment once, coverage is reported, and two limits without a formula are added (below). The verdict rule and its limits are the same. The 20 sealed requests were not opened while building.
 
 **What Check one covers**
 
@@ -43,7 +43,7 @@ If a group is empty, its rate is written as "none seen", never as 0% or 100%. Th
 
 **What happens to an action**
 - Amount agrees: it runs.
-- Amount differs: it is held, and the agent sees the difference and the policy line. Credits are remembered for the account or card. A held amount is not paid under another label, and an account that already got a credit in the chat does not get a second one. None of the 21 correct credits on open requests needs a second one. After two holds the gate locks credits to that account for the rest of the chat, and the agent is told to transfer the customer to a person. A hold does not count towards the benchmark's limit of ten tool errors.
+- Amount differs: it is held, and the agent sees the difference and the policy line. Credits are remembered for the account or card. A held amount is not paid under another label, and an account that already got a credit in the chat does not get a second one. The policy says this for checking accounts (general 017). For savings and cards it is a product choice, and these holds are counted separately. One exception: an amount the rules confirm can follow a credit they had no rule for. None of the 21 correct credits on open requests needs a second one. A credit to an account or card that is not in the bank's records is held. After two holds the gate locks credits to that account for the rest of the chat, and the agent is told to transfer the customer to a person. A hold does not count towards the benchmark's limit of ten tool errors.
 - No rule covers it: in the test it runs and is logged as "not checked, a bank would send this to a person". In the benchmark a transfer ends the chat, so the checked arm would lose for that reason alone. The number of such actions is reported.
 - Amounts with more than two decimals, and amounts that are not a readable number, are held.
 - The replay judges the rule. It also sends each chat through the whole gate, in order, and prints both.

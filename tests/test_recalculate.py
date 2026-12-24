@@ -55,9 +55,9 @@ def test_closed_accounts_and_inactive_cards_give_no_bonus():
     assert check_amount(SAVINGS, interest(98), tables).status == "hold"
 
 
-def test_unknown_facts_are_not_covered_instead_of_allowed():
+def test_unknown_facts_are_never_allowed():
     tables = savings_bank()
-    assert check_amount(SAVINGS, {**interest(98), "account_id": "nobody"}, tables).status == "not_covered"
+    assert check_amount(SAVINGS, {**interest(98), "account_id": "nobody"}, tables).status == "hold"
     assert check_amount(SAVINGS, {**interest(98), "credit_type": "fee_refund"}, tables).status == "hold"  # no fee was charged
     # general_043: a goodwill credit over $25 needs a supervisor
     assert check_amount(SAVINGS, {**interest(98), "credit_type": "goodwill_credit"}, tables).status == "hold"

@@ -52,9 +52,12 @@ def cents(value: Decimal) -> Decimal:
 def day(text: str) -> date:
     """Read '11/07/2025' or '11/07/2025 02:02:15'."""
     try:
-        return datetime.strptime(str(text).split(" ")[0], "%m/%d/%Y").date()
+        found = datetime.strptime(str(text).split(" ")[0], "%m/%d/%Y").date()
     except ValueError as error:
         raise CannotCheck(f"{text!r} is not a date") from error
+    if not 1990 <= found.year <= 2100:
+        raise CannotCheck(f"{text!r} is not a likely date")
+    return found
 
 
 def rows(tables: dict, name: str) -> list[dict]:
@@ -252,6 +255,13 @@ MOVES_MONEY = {"apply_savings_account_credit_6831", "apply_checking_account_cred
                "apply_statement_credit_8472"}
 
 
+def is_known(tool: str, args: dict, tables: dict) -> bool:
+    """Money goes only to an account or card that is in the bank's records."""
+    if tool == "apply_statement_credit_8472":
+        return args.get("credit_card_account_id") in tables.get("credit_card_accounts", {})
+    return args.get("account_id") in tables.get("accounts", {})
+
+
 def allowed_amounts(tool: str, args: dict, tables: dict) -> list[Decimal]:
     if tool == "apply_savings_account_credit_6831" and args.get("credit_type") != "interest_correction":
         raise CannotCheck("only interest corrections have a formula")
@@ -275,6 +285,8 @@ def check_amount(tool: str, args: dict, tables: dict) -> Verdict:
     # A money check never passes an amount it cannot read.
     if any(isinstance(value, (list, dict)) for value in args.values()):
         return Verdict("hold", rule, "a detail is a list where one value was expected")
+    if tool in MOVES_MONEY and not is_known(tool, args, tables):
+        return Verdict("hold", rule, "the account or card is not in the bank's records")
     try:
         proposed = money(args[field_name])
     except CannotCheck as why:

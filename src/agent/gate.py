@@ -7,6 +7,8 @@ environment, so it cannot reach the expected actions stored there.
 Credits are remembered for the account or card, not for the label on them.
 So a held interest correction cannot be paid again as a "goodwill" credit, and
 an account that already got a credit in this chat does not get a second one.
+The one exception: an amount the rules confirm can follow a credit they had no
+rule for, so a small goodwill credit does not block the interest that is due.
 """
 
 from dataclasses import dataclass, field
@@ -29,6 +31,7 @@ class Answer:
 class Memory:
     holds: int = 0
     paid: bool = False
+    paid_checked: bool = False  # the paid amount was confirmed by a rule
     allowed: list = field(default_factory=list)
 
 
@@ -58,7 +61,8 @@ class Gate:
             answer = self.run_tool(name, arguments)
         accepted = not answer.error and not answer.text.lower().startswith("error")
         if accepted and tool in MOVES_MONEY:
-            self.memory.setdefault(target_of(tool, inner), Memory()).paid = True
+            past = self.memory.setdefault(target_of(tool, inner), Memory())
+            past.paid, past.paid_checked = True, past.paid_checked or verdict.status == "allow"
         self.log.append({"tool": tool, "args": inner, "decision": verdict.status, "reason": verdict.reason,
                          "allowed": [str(a) for a in verdict.allowed], "held": answer.held, "accepted": accepted})
         return answer
@@ -68,7 +72,7 @@ class Gate:
         past = self.memory.get(target_of(tool, args))
         if past is None:
             return verdict
-        if past.paid:
+        if past.paid and (past.paid_checked or verdict.status != "allow"):
             return Verdict("hold", verdict.rule, "this account already received a credit in this chat",
                            verdict.proposed, verdict.allowed)
         if past.holds >= MAX_HOLDS:

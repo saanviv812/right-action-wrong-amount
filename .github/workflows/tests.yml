@@ -1,0 +1,44 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: windows-latest # requirements.lock.txt was made on Windows
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.lock.txt
+      - name: Get the benchmark at the fixed commit
+        shell: bash
+        run: |
+          git init -q data/tau2-bench
+          git -C data/tau2-bench fetch -q --depth 1 https://github.com/sierra-research/tau2-bench 9daa383b5fe51615248e320759c86a9e100ba5fa
+          git -C data/tau2-bench checkout -q FETCH_HEAD
+      - run: pip install -r requirements.lock.txt
+      - run: pip install -e data/tau2-bench --no-deps
+      - run: python -m pytest
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm run build

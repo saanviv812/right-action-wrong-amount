@@ -141,10 +141,13 @@ header p {
 }
 
 .digits span {
-  min-width: 0.62ch;
-  padding-inline: 0.02em;
+  width: 0.66em;
   text-align: center;
   white-space: pre;
+}
+
+.digits .point {
+  width: 0.3em;
 }
 
 .is-held .differs {
@@ -359,8 +362,10 @@ cite {
   max-width: 68ch;
 }
 
-.statement {
-  align-self: start;
+.side {
+  display: grid;
+  gap: var(--s6);
+  align-content: start;
 }
 
 .statement caption {
@@ -437,6 +442,46 @@ footer {
   justify-items: start;
 }
 
+@media (max-width: 799px) {
+  /* Name and amount on one line, model and outcome under them, whatever their length */
+  .cases button {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .case-rule {
+    flex: 1 0 60%;
+  }
+
+  .case-model {
+    order: 1;
+  }
+
+  .case-outcome {
+    order: 2;
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 599px) {
+  /* The bar gets the full width under its label, so lengths can be compared */
+  .by-model li {
+    grid-template-columns: 1fr auto;
+    gap: 2px var(--s3);
+    margin-bottom: var(--s3);
+  }
+
+  .bar {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .bar::before {
+    height: 8px;
+  }
+}
+
 @media (min-width: 800px) {
   .amounts {
     grid-template-columns: 1.6fr 1fr;
@@ -474,14 +519,18 @@ footer {
     grid-template-columns: 1.2fr 1.4fr 0.8fr 1.8fr;
   }
 
-  .case-model,
-  .case-outcome {
-    grid-row: 1;
-    grid-column: auto;
+  .case-model {
+    grid-area: 1 / 2;
+  }
+
+  .case-amount {
+    grid-area: 1 / 3;
   }
 
   .case-outcome {
+    grid-area: 1 / 4;
     text-align: left;
+    padding-left: var(--s4);
   }
 
   .findings {

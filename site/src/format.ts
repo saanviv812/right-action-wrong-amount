@@ -8,7 +8,7 @@ export const count = (value: number) => value.toLocaleString("en-US");
 export const percent = (part: number, whole: number) =>
   whole ? `${Math.round((100 * part) / whole)}%` : "none seen";
 
-const NAMES: Record<string, string> = { gpt: "GPT", glm: "GLM" };
+const NAMES: Record<string, string> = { gpt: "GPT", glm: "GLM", qwen3: "Qwen 3", none: "(no reasoning)" };
 
 /** "claude-opus-4-5" becomes "Claude Opus 4.5". */
 export function modelName(run: string) {

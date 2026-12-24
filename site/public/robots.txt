@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://saanviv812.github.io/right-action-wrong-amount/sitemap.xml

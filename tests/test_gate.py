@@ -54,7 +54,27 @@ def test_a_new_label_does_not_get_a_held_amount_paid():
 def test_large_goodwill_credit_is_held_without_an_earlier_hold():
     gate, ran = make()
     assert gate.call(SAVINGS, {"account_id": "s", "amount": 203.40, "credit_type": "goodwill_credit"}).held
-    assert not gate.call(SAVINGS, {"account_id": "other", "amount": 20, "credit_type": "goodwill_credit"}).held
+    small, _ = make()
+    assert not small.call(SAVINGS, {"account_id": "s", "amount": 20, "credit_type": "goodwill_credit"}).held
+
+
+def test_a_small_goodwill_credit_does_not_block_the_interest_that_is_due():
+    gate, ran = make()
+    goodwill = {"account_id": "s", "amount": 20, "credit_type": "goodwill_credit"}
+    assert not gate.call(SAVINGS, goodwill).held
+    assert gate.call(SAVINGS, goodwill).held and gate.call(SAVINGS, interest(203.40)).held
+    good, ran = make()
+    good.call(SAVINGS, goodwill)
+    assert not good.call(SAVINGS, interest(98)).held
+    assert good.call(SAVINGS, interest(98)).held and len(ran) == 2
+
+
+def test_money_never_goes_to_an_id_that_is_not_in_the_records():
+    gate, ran = make()
+    made_up = 'card", "user_id": "u'
+    assert gate.call(SAVINGS, {**interest(98), "account_id": 's", "user_id": "u'}).held
+    assert gate.call("apply_statement_credit_8472", {"credit_card_account_id": made_up, "amount": 500, "reason": "other"}).held
+    assert ran == []
 
 
 def test_right_amount_passes_after_one_hold_and_not_after_two():

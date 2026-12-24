@@ -15,7 +15,8 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from bank_state import load_open_tasks
@@ -23,6 +24,7 @@ from checks.recalculate import COVERED, check_amount
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 MOST_ROWS = 500
+MOST_BYTES = 1_000_000
 MOST_WAITING = 3  # chats running or waiting at one time
 Rows = Annotated[dict[str, dict], Field(max_length=MOST_ROWS)]
 Text = Annotated[str, Field(max_length=100)]
@@ -62,6 +64,18 @@ def needs_code(x_access_code: Annotated[str, Header()] = "") -> None:
         raise HTTPException(503, "Live chats are switched off. Set SERVICE_ACCESS_CODE to turn them on.")
     if not secrets.compare_digest(x_access_code.encode(), expected.encode()):
         raise HTTPException(401, "The access code is missing or wrong.")
+
+
+@app.middleware("http")
+async def refuse_large_bodies(request: Request, go_on):
+    """The size is read from the header, so a large body is refused before it is loaded."""
+    if request.method == "POST":
+        size = request.headers.get("content-length", "")
+        if not size.isdigit():
+            return JSONResponse({"detail": "Content-Length is needed."}, 411)
+        if int(size) > MOST_BYTES:
+            return JSONResponse({"detail": "The request is too large."}, 413)
+    return await go_on(request)
 
 
 @app.get("/health")

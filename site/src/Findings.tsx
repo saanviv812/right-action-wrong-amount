@@ -103,9 +103,9 @@ export function Findings({ results }: { results: Results }) {
           little.
         </p>
       </div>
+      <div className="side">
       {results.sealed && <Statement replay={results.sealed} title="Final test: 20 requests kept locked while building" />}
       <Statement replay={results.open} title="77 open requests, used while building the rules" />
-      <ByModel replay={results.open} />
       <div className="limits">
         <h3>What the check covers</h3>
         <p>
@@ -118,6 +118,8 @@ export function Findings({ results }: { results: Results }) {
           correct ones are {main.money_moving.correct.different_payments} different payments.
         </p>
       </div>
+      </div>
+      <ByModel replay={results.open} />
     </section>
   );
 }

@@ -27,10 +27,10 @@ Quiet screens with one accent for the one thing that matters. Thin rules instead
 |---|---|---|
 | `--paper` | `#f6f8f7` | page |
 | `--sheet` | `#ffffff` | the sheet |
-| `--ink` | `#14201c` | text (16:1 on paper) |
-| `--ink-2` | `#4a5852` | second text (7:1) |
+| `--ink` | `#14201c` | text (15.7:1 on paper) |
+| `--ink-2` | `#4a5852` | second text (7.0:1) |
 | `--rule` | `#cdd6d1` | lines between rows |
-| `--held` | `#b3261e` | only for "does not agree, held" (6.3:1 on white) |
+| `--held` | `#b3261e` | only for "does not agree, held" (6.5:1 on white) |
 | `--held-wash` | `#fbe9e7` | behind differing digits |
 
 One accent, red, with one meaning, and always with a word or a mark beside it. "Agrees" is black with a tick.

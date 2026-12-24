@@ -34,6 +34,14 @@ def test_check_refuses_unknown_fields_and_broken_records(client):
     assert client.post("/check", json=broken).status_code == 422
 
 
+def test_large_bodies_and_unlikely_dates_are_refused(client):
+    assert client.post("/check", content=b"x" * (api.MOST_BYTES + 1)).status_code == 413
+    odd = body(98)
+    for row in odd["bank_account_transaction_history"].values():
+        row["date"] = "12/15/9999"
+    assert client.post("/check", json=odd).status_code == 200
+
+
 def test_live_chats_need_the_code(client, monkeypatch):
     new = {"request_id": "task_095"}
     assert client.post("/conversations", json=new).status_code == 401
