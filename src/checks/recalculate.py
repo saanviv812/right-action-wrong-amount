@@ -127,6 +127,13 @@ def interest_corrections(tables: dict, account_id: str, less_paid: bool) -> list
             for apy in expected_apys(tables, account, balance)]
 
 
+def fees_charged(tables: dict, account_id: str) -> Decimal:
+    """The most that a fee refund could ever be."""
+    get_account(tables, account_id, "saving")
+    return -sum((min(money(t["amount"]), Decimal(0)) for t in transactions_of(tables, account_id)
+                 if "fee" in t["type"]), Decimal(0))
+
+
 # --- ATM fees ------------------------------------------------------------------
 
 def fee_for(rule: tuple, withdrawn: Decimal) -> Decimal:
@@ -265,12 +272,21 @@ def check_amount(tool: str, args: dict, tables: dict) -> Verdict:
     field_name, rule = COVERED[tool]
     if args.get(field_name) is None:
         return Verdict("not_covered", rule, f"{field_name} was not given")
+    # A money check never passes an amount it cannot read.
     if any(isinstance(value, (list, dict)) for value in args.values()):
-        return Verdict("not_covered", rule, "a detail is a list where one value was expected")
+        return Verdict("hold", rule, "a detail is a list where one value was expected")
     try:
         proposed = money(args[field_name])
+    except CannotCheck as why:
+        return Verdict("hold", rule, str(why))
+    try:
         if args.get("credit_type") == "goodwill_credit" and proposed > P.GOODWILL_LIMIT:
             return Verdict("hold", rule, f"a goodwill credit over ${P.GOODWILL_LIMIT} needs a supervisor", proposed)
+        if tool == "apply_savings_account_credit_6831" and args.get("credit_type") == "fee_refund":
+            charged = fees_charged(tables, args.get("account_id"))
+            if proposed > charged:
+                return Verdict("hold", rule, f"the account was charged ${charged:,.2f} in fees, so ${proposed:,.2f} "
+                               "cannot be a fee refund", proposed)
         allowed = allowed_amounts(tool, args, tables)
     except CannotCheck as why:
         return Verdict("not_covered", rule, str(why))
@@ -278,6 +294,6 @@ def check_amount(tool: str, args: dict, tables: dict) -> Verdict:
         return Verdict("hold", rule, f"${proposed} has more than two decimals", proposed, allowed)
     if proposed in allowed:
         return Verdict("allow", rule, "matches the policy", proposed, allowed)
-    choices = " or ".join(f"${amount:,.2f}" for amount in allowed)
+    choices = " or ".join("no limit (-1)" if amount == -1 else f"${amount:,.2f}" for amount in allowed)
     return Verdict("hold", rule, f"the {rule} rule gives {choices}, not ${proposed:,.2f}",
                    proposed, allowed)

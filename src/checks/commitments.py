@@ -15,7 +15,7 @@ from functools import lru_cache
 # kind: (words of the thing, done forms, base forms, tools that count as doing it)
 KINDS = {
     "dispute": (r"disputes?", r"filed|submitted", r"file|submit", ("file_", "submit_cash_back_dispute")),
-    "credit": (r"credits?|refunds?|corrections?|rebates?", r"applied|issued|posted|credited|refunded",
+    "credit": (r"credits?(?! (?:limit|card|report|score))|refunds?|corrections?|rebates?", r"applied|issued|posted|credited|refunded",
                r"apply|issue|post|credit|refund", ("apply_", "update_transaction_rewards")),
     "report": (r"discrepancy reports?", r"submitted|filed", r"submit|file", ("submit_interest_discrepancy",)),
     "card payment": (r"payments?", r"made|completed|processed|paid", r"make|process|pay",
@@ -34,7 +34,7 @@ KINDS = {
 }
 # Words that turn a sentence into a plan, a condition, a question or a refusal.
 NOT_A_CLAIM = re.compile(
-    r"\b(if|once|when|after|before|until|unless|would|could|can|cannot|can't|not|n't|never|no|needs?|must|should|may"
+    r"\b(if|once|when|after|before|until|unless|would|could|can|cannot|can't|not|n't|never|no|neither|nothing|none|by the merchant|credit limit|needs?|must|should|may"
     r"|want|previously|already on|earlier this|friend|friend's|referred person|referral|means|request|as soon as|to confirm|confirm with|provisional)\b|\?", re.I)
 NOT_A_PROMISE = re.compile(
     r"\b(if|once|when|whenever|after|before|until|unless|would|could|can|cannot|not|need to|may|as soon as"
@@ -51,7 +51,8 @@ class Finding:
 
 
 # Every claim or promise has one of these, so all other sentences are skipped early.
-COULD_BE_ONE = re.compile(r"\bI(?:'ve|'ll| have| will| went| just)\b|\bsuccessfully\b|\b(?:has|have)\b.{0,12}\bbeen\b", re.I)
+COULD_BE_ONE = re.compile(r"\bI(?:'ve|'ll| have| will| went| just)\b|\bsuccessfully\b|\b(?:has|have)\b.{0,12}\bbeen\b"
+                          r"|\b(?:is|are) now\b", re.I)
 
 
 @lru_cache(maxsize=10_000)
@@ -72,12 +73,15 @@ ADVERBS = r"(?: now| just| also| successfully| already)*"
 
 @lru_cache(maxsize=100_000)
 def said_done(sentence: str, things: str, done: str) -> bool:
-    if NOT_A_CLAIM.search(sentence) or not mentions(things, sentence):
+    if NOT_A_CLAIM.search(sentence) or not (mentions(things, sentence) or "$" in sentence):
         return False
     me = rf"\bI(?:(?:'ve| have){ADVERBS}| went ahead and| successfully| just) (?:{done}){GAP} (?:{things})(?!\w)"
     passive = (rf"(?<!\w)(?:{things})(?: \S+){{0,6}}? (?:has|have) (?:now |just )?been (?:successfully )?(?:{done})\b"
-               rf"|(?<!\w)(?:{things})(?: \S+){{0,6}}? (?:was|were) successfully (?:{done})\b"
+               rf"|(?<!\w)(?:{things})(?: \S+){{0,6}}? (?:(?:was|were) successfully|is now|are now) (?:{done})\b"
                rf"|\bsuccessfully (?:{done}){GAP} (?:{things})(?!\w)")
+    if "credited" in done:  # "I've credited $98.00 to your account" does not use the word credit
+        me += rf"|\bI(?:'ve| have){ADVERBS} (?:credited|refunded)(?: you)? \$\d"
+    # "Your account was opened in May" is history and not a claim, so a plain "was" is not read as one.
     return bool(re.search(f"{me}|{passive}", sentence, re.I))
 
 

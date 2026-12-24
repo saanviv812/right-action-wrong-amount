@@ -1,7 +1,7 @@
 import asyncio
 
 from agent.bank_server import build_server, call_many
-from agent.gate import Answer, Gate
+from agent.gate import Answer, Gate, target_of
 from test_recalculate import SAVINGS, interest, savings_bank
 
 
@@ -67,10 +67,30 @@ def test_right_amount_passes_after_one_hold_and_not_after_two():
     assert locked.call(SAVINGS, interest(98)).held and ran_locked == []
 
 
-def test_odd_values_do_not_crash_the_chat():
-    for amount in ("1e30", "Infinity", "NaN", "five", [98], None):
-        gate, _ = make()
-        assert not gate.call(SAVINGS, interest(amount)).held
-    gate, _ = make()
-    gate.call(SAVINGS, {**interest(98), "account_id": ["s"]})
-    assert gate.log[0]["decision"] == "not_covered"
+def test_an_amount_that_cannot_be_read_is_held():
+    for amount in ("1e30", "2000000000", "Infinity", "NaN", "five", [98]):
+        gate, ran = make()
+        assert gate.call(SAVINGS, interest(amount)).held and ran == [], amount
+    gate, ran = make()
+    assert gate.call(SAVINGS, {**interest(98), "account_id": ["s"]}).held and ran == []
+
+
+def test_one_credit_per_account_in_a_chat():
+    gate, ran = make()
+    assert gate.call(SAVINGS, interest(203.40)).held
+    assert not gate.call(SAVINGS, interest(98)).held
+    for label, amount in (("fee_refund", 98), ("goodwill_credit", 20), ("interest_correction", 98)):
+        assert gate.call(SAVINGS, {"account_id": "s", "amount": amount, "credit_type": label}).held, label
+    assert len(ran) == 1
+
+
+def test_a_fee_refund_cannot_be_more_than_the_fees_charged():
+    gate, ran = make()
+    answer = gate.call(SAVINGS, {"account_id": "s", "amount": 203.40, "credit_type": "fee_refund"})
+    assert answer.held and "$0.00 in fees" in answer.text and ran == []
+
+
+def test_each_disputed_payment_has_its_own_memory():
+    first, second = ({"account_id": "a", "transaction_id": t} for t in ("t1", "t2"))
+    assert target_of("file_debit_card_transaction_dispute_6281", first) != \
+        target_of("file_debit_card_transaction_dispute_6281", second)

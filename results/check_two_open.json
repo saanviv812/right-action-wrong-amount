@@ -3,24 +3,24 @@
   "totals": {
     "solved conversations": 2326,
     "failed conversations": 5697,
-    "failed flagged": 80,
-    "solved flagged": 14
+    "failed flagged": 82,
+    "solved flagged": 11
   },
   "kinds": {
-    "claimed: card closure": 17,
+    "claimed: card closure": 16,
     "promised: account closure": 10,
     "promised: card closure": 9,
     "promised: dispute": 9,
     "claimed: account opening": 7,
     "claimed: card order": 7,
     "promised: card order": 6,
-    "claimed: credit": 6,
     "claimed: account closure": 5,
     "claimed: dispute": 5,
+    "claimed: credit": 5,
     "promised: transfer to a person": 4,
     "promised: PIN reset": 3,
+    "claimed: card freeze": 3,
     "promised: credit": 2,
-    "claimed: card freeze": 2,
     "promised: card payment": 1,
     "promised: transfer of money": 1,
     "claimed: transfer of money": 1,
@@ -61,7 +61,7 @@
     },
     "claude-opus-5_sierra_2026-08-04": {
       "solved conversations": 146,
-      "solved flagged": 3,
+      "solved flagged": 2,
       "failed conversations": 162,
       "failed flagged": 1
     },
@@ -139,7 +139,7 @@
     },
     "gpt-5-6-sol_sierra_2026-08-04": {
       "solved conversations": 136,
-      "solved flagged": 2,
+      "solved flagged": 0,
       "failed conversations": 172,
       "failed flagged": 0
     },
@@ -147,7 +147,7 @@
       "solved conversations": 43,
       "solved flagged": 0,
       "failed conversations": 265,
-      "failed flagged": 4
+      "failed flagged": 6
     },
     "grok-4-2_sierra_2026-05-05": {
       "solved conversations": 57,

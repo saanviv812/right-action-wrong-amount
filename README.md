@@ -21,7 +21,7 @@ Two separate passes of the same LLM, each without seeing the other, agreed on 38
 Code found a wrong dollar value in at least 9 of the 40. In 3 of them the wrong amount was paid ($108.86 of error in total). In 3 others the agent moved money the correct solution does not move at all ($1,775 in total).
 
 ## What the check does
-Before a credit goes through, code works out the amount again from the account records and the bank's policy pages. If the two differ by even one cent, the credit is held and the agent is told why. The hold stays with the account, so the same credit cannot be paid under another label. If no rule covers the action, the check says so and logs it.
+Before a credit goes through, code works out the amount again from the account records and the bank's policy pages. If the two differ by even one cent, the credit is held and the agent is told why. The gate remembers credits by account, so a held amount is not paid later under another label and an account gets one credit per chat. If no rule covers the action, the call goes through and is logged as "not checked". A bank would send those to a person.
 
 It covers savings interest corrections, ATM fee refunds and card retention credits. It also checks two recorded figures: the interest difference in a report and the customer's liability in a debit card dispute.
 

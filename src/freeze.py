@@ -7,6 +7,7 @@ if there is no freeze, or if a frozen file has changed since.
 
 import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -15,7 +16,7 @@ FREEZE = ROOT / "results" / "freeze.json"
 FROZEN = (
     "TEST_PLAN.md", "requirements.lock.txt", "results/sealed_test_ids.json",
     "src/bank_state.py", "src/fetch_published_calls.py", "src/score_replay.py", "src/score_check_two.py",
-    "src/run_live.py",
+    "src/run_live.py", "src/freeze.py",
 )
 
 
@@ -28,6 +29,12 @@ def current(root: Path = ROOT) -> dict[str, str]:
     files = [root / name for name in FROZEN]
     files += sorted((root / "src" / "checks").glob("*.py")) + sorted((root / "src" / "agent").glob("*.py"))
     return {file.relative_to(root).as_posix(): fingerprint(file) for file in files}
+
+
+def benchmark_commit() -> str:
+    """The commit that supplied the bank tables and the correct answers."""
+    return subprocess.run(["git", "-C", str(ROOT / "data" / "tau2-bench"), "rev-parse", "HEAD"],
+                          capture_output=True, text=True, check=True).stdout.strip()
 
 
 def confirm_frozen(root: Path = ROOT) -> None:
@@ -43,7 +50,7 @@ def confirm_frozen(root: Path = ROOT) -> None:
 def main() -> None:
     if FREEZE.exists():
         sys.exit("Already frozen. The freeze is made once.")
-    FREEZE.write_text(json.dumps({"files": current()}, indent=2) + "\n", encoding="utf-8")
+    FREEZE.write_text(json.dumps({"tau2_bench": benchmark_commit(), "files": current()}, indent=2) + "\n", encoding="utf-8")
     print(f"{len(current())} files frozen")
 
 

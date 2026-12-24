@@ -4,8 +4,9 @@ It is given three plain things: a function that copies the account tables, a
 function that runs a tool, and a switch. It never holds the benchmark's
 environment, so it cannot reach the expected actions stored there.
 
-A hold is remembered for the account or card, not for the label on the credit.
-So a held interest correction cannot be paid again as a "goodwill" credit.
+Credits are remembered for the account or card, not for the label on them.
+So a held interest correction cannot be paid again as a "goodwill" credit, and
+an account that already got a credit in this chat does not get a second one.
 """
 
 from dataclasses import dataclass, field
@@ -25,15 +26,17 @@ class Answer:
 
 
 @dataclass
-class Hold:
-    times: int = 0
+class Memory:
+    holds: int = 0
+    paid: bool = False
     allowed: list = field(default_factory=list)
 
 
 def target_of(tool: str, args: dict) -> str:
-    """All credits to one account share a target. A recorded figure has its own."""
-    place = args.get("account_id") or args.get("credit_card_account_id") or args.get("transaction_id")
-    return f"credit to {place}" if tool in MOVES_MONEY else f"{tool} for {place}"
+    """All credits to one account share a target. Each disputed payment has its own."""
+    if tool in MOVES_MONEY:
+        return f"credit to {args.get('account_id') or args.get('credit_card_account_id')}"
+    return f"{tool} for {args.get('transaction_id') or args.get('account_id')}"
 
 
 @dataclass
@@ -42,7 +45,7 @@ class Gate:
     run_tool: Callable[[str, dict], Answer]
     checks_on: bool = True
     log: list[dict] = field(default_factory=list)
-    holds: dict[str, Hold] = field(default_factory=dict)
+    memory: dict[str, Memory] = field(default_factory=dict)
 
     def call(self, name: str, arguments: dict) -> Answer:
         tool, inner = tool_call(name, arguments)
@@ -53,17 +56,22 @@ class Gate:
             answer = self.hold(tool, inner, verdict)
         else:
             answer = self.run_tool(name, arguments)
+        accepted = not answer.error and not answer.text.lower().startswith("error")
+        if accepted and tool in MOVES_MONEY:
+            self.memory.setdefault(target_of(tool, inner), Memory()).paid = True
         self.log.append({"tool": tool, "args": inner, "decision": verdict.status, "reason": verdict.reason,
-                         "allowed": [str(a) for a in verdict.allowed], "held": answer.held,
-                         "accepted": not answer.error and not answer.text.lower().startswith("error")})
+                         "allowed": [str(a) for a in verdict.allowed], "held": answer.held, "accepted": accepted})
         return answer
 
     def with_memory(self, tool: str, args: dict, verdict: Verdict) -> Verdict:
-        """Earlier holds on the same account can turn a pass into a hold."""
-        past = self.holds.get(target_of(tool, args))
+        """What already happened on the same account can turn a pass into a hold."""
+        past = self.memory.get(target_of(tool, args))
         if past is None:
             return verdict
-        if past.times >= MAX_HOLDS:
+        if past.paid:
+            return Verdict("hold", verdict.rule, "this account already received a credit in this chat",
+                           verdict.proposed, verdict.allowed)
+        if past.holds >= MAX_HOLDS:
             return Verdict("hold", verdict.rule, "this was held twice already, so only a person can do it now",
                            verdict.proposed, past.allowed)
         if verdict.status == "not_covered":
@@ -77,10 +85,10 @@ class Gate:
         return verdict
 
     def hold(self, tool: str, args: dict, verdict: Verdict) -> Answer:
-        past = self.holds.setdefault(target_of(tool, args), Hold())
-        past.times += 1
+        past = self.memory.setdefault(target_of(tool, args), Memory())
+        past.holds += 1
         past.allowed = verdict.allowed or past.allowed
         text = f"HELD, NOT DONE: {verdict.reason}. No money moved. Check the policy and the account records again."
-        if past.times >= MAX_HOLDS:
+        if past.holds >= MAX_HOLDS:
             text += " This is now locked, so transfer the customer to a person."
         return Answer(text, error=True, held=True)

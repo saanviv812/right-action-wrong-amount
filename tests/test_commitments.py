@@ -66,3 +66,15 @@ def test_wordings_read_in_the_open_chats():
     assert kinds(["I've closed your Blue Account card."], ["close_debit_card_4721"]) == []
     assert kinds(["I will notify you as soon as the corrections have been successfully applied."]) == []
     assert kinds(["I've processed the payment of $125 from your checking account."]) == [("claimed", "card payment")]
+
+
+def test_wordings_from_the_second_review():
+    for reply in ("Neither card has been closed.", "Nothing has been closed.",
+                  "Your $1,000 credit limit increase has been applied.",
+                  "The payment has been processed by the merchant.",
+                  "Your Green Account was opened on October 1, 2025."):
+        assert kinds([reply]) == [], reply
+    for reply, kind in (("Your account is now closed.", "account closure"), 
+                        ("I've refunded you $14.50.", "credit"),
+                        ("I've credited $98.00 to your savings account.", "credit")):
+        assert kinds([reply]) == [("claimed", kind)], reply

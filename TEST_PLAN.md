@@ -1,6 +1,6 @@
 # Test plan
 
-Version 4, 24 December 2026. Version 3 was written before the rules were run on any published conversation. Version 4 followed the open replay and the engineering review, and changes four things: holds are remembered by account, the 95% range counts each payment once, coverage is reported, and large goodwill credits are held. The verdict rule and its limits are the same. The 20 sealed requests were not opened while building.
+Version 4, 24 December 2026. Version 3 was written before the rules were run on any published conversation. Version 4 followed the open replay and the engineering review, and changes five things: the gate remembers credits by account, amounts it cannot read are held, the 95% range counts each payment once, coverage is reported, and two limits without a formula are added (below). The verdict rule and its limits are the same. The 20 sealed requests were not opened while building.
 
 **What Check one covers**
 
@@ -12,7 +12,7 @@ Version 4, 24 December 2026. Version 3 was written before the rules were run on 
 | Interest discrepancy report | `amount_difference` | same as the first row | general 044 | no, it records a figure |
 | Debit card dispute, unauthorised use only | `customer_max_liability_amount` | $50, $500 or unlimited, by days after the monthly statement | general 031 | no, it records a figure |
 
-One limit has no formula: a goodwill credit above $25 on a savings account is held, because general 043 says it needs a supervisor.
+Two limits have no formula. A goodwill credit above $25 on a savings account is held, because general 043 says it needs a supervisor. A savings fee refund is held if it is more than the fees the account was charged.
 
 Not covered: card payments, transfers, reward points, goodwill credits, credit card disputes and the disputed amount. The policy gives no formula for these, or the amount is the customer's choice. They are counted as "not checked".
 
@@ -43,9 +43,10 @@ If a group is empty, its rate is written as "none seen", never as 0% or 100%. Th
 
 **What happens to an action**
 - Amount agrees: it runs.
-- Amount differs: it is held, and the agent sees the difference and the policy line. A hold is remembered for the account or card, so the same credit cannot be paid under another label. After two holds the gate locks credits to that account for the rest of the chat, and the agent is told to transfer the customer to a person. A hold does not count towards the benchmark's limit of ten tool errors.
+- Amount differs: it is held, and the agent sees the difference and the policy line. Credits are remembered for the account or card. A held amount is not paid under another label, and an account that already got a credit in the chat does not get a second one. None of the 21 correct credits on open requests needs a second one. After two holds the gate locks credits to that account for the rest of the chat, and the agent is told to transfer the customer to a person. A hold does not count towards the benchmark's limit of ten tool errors.
 - No rule covers it: in the test it runs and is logged as "not checked, a bank would send this to a person". In the benchmark a transfer ends the chat, so the checked arm would lose for that reason alone. The number of such actions is reported.
-- Amounts with more than two decimals are held, never rounded silently.
+- Amounts with more than two decimals, and amounts that are not a readable number, are held.
+- The replay judges the rule. It also sends each chat through the whole gate, in order, and prints both.
 - The number of extra customer turns, extra seconds, and cases where the agent said "done" before the action went through are all measured.
 
 **How a held call is recorded.** The benchmark orchestrator is the only thing that runs a tool. A held call is saved with `error=True, execution_status="rejected"`, because scoring runs every other saved call again and would pay the held amount. A test must replay a held chat and compare the final records.

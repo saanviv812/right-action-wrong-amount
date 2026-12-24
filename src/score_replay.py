@@ -13,6 +13,7 @@ from collections import Counter, defaultdict
 from decimal import Decimal
 from pathlib import Path
 
+from agent.gate import Answer, Gate
 from bank_state import load_open_tasks, load_sealed_tasks, starting_tables, tool_call
 from checks.recalculate import COVERED, MOVES_MONEY, CannotCheck, check_amount, money
 
@@ -62,13 +63,13 @@ def score_conversation(calls: list[dict], right: dict, tables: dict) -> list[dic
     and an amount that is not a number goes in the group "unreadable".
     """
     units, seen = [], set()
-    for call in calls:
+    for number, call in enumerate(calls):
         tool, args = call["tool"], call["args"]
         if tool not in COVERED or not call["accepted"] or args.get(COVERED[tool][0]) is None:
             continue
         key = (tool, str(args.get(TARGET[tool])))
         verdict = check_amount(tool, args, tables)
-        unit = {"tool": tool, "place": key[1], "rule": COVERED[tool][1], "moves_money": tool in MOVES_MONEY,
+        unit = {"call": number, "tool": tool, "place": key[1], "rule": COVERED[tool][1], "moves_money": tool in MOVES_MONEY,
                 "decision": verdict.status, "readings": len(verdict.allowed)}
         try:
             proposed = money(args[COVERED[tool][0]])
@@ -123,6 +124,17 @@ def summarise(units: list[dict]) -> dict:
     return out
 
 
+def through_gate(calls: list[dict], tables: dict) -> dict[int, bool]:
+    """Send one chat's calls through the real gate, in order. True means held."""
+    held, answer = {}, {}
+    gate = Gate(lambda: tables, lambda *_: answer["now"])
+    for number, call in enumerate(calls):
+        if call["tool"] in COVERED:
+            answer["now"] = Answer("done") if call["accepted"] else Answer("Error", error=True)
+            held[number] = gate.call(call["tool"], call["args"]).held
+    return held
+
+
 def coverage(calls: list[tuple[dict, dict]]) -> dict:
     """Of all accepted calls that move money, how many the check can decide on."""
     count = Counter()
@@ -154,14 +166,18 @@ def score_group(group: str, tasks: list[dict]) -> dict:
             conversations[file.stem] += 1
             solved[file.stem] += line["solved"]
             calls += [(call, tables[line["task"]]) for call in line["calls"]]
+            gate_held = through_gate(line["calls"], tables[line["task"]])
             for unit in score_conversation(line["calls"], right[line["task"]], tables[line["task"]]):
-                units.append({"run": file.stem, "task": line["task"], "try": line["try"],
+                units.append({"gate_held": gate_held[unit["call"]], "run": file.stem, "task": line["task"], "try": line["try"],
                               "solved": line["solved"], **unit})
     moving = [u for u in units if u["moves_money"]]
     return {
         "group": group, "runs": len(conversations), "conversations": sum(conversations.values()),
         "verdict_money_moving": verdict_on_check(moving),
         "money_moving": summarise(moving), "coverage": coverage(calls),
+        # The gate also remembers earlier calls in the chat, so it can hold more than the rule does.
+        "held_by_the_whole_gate": {name: dict(Counter(u["group"] for u in some if u["gate_held"])) for name, some in
+                                   (("money_moving", moving), ("recorded_figures", [u for u in units if not u["moves_money"]]))},
         "recorded_figures": summarise([u for u in units if not u["moves_money"]]),
         "by_rule": {r: summarise([u for u in units if u["rule"] == r]) for r in sorted({u["rule"] for u in units})},
         "by_run": {r: {"conversations": n, "solved": solved[r], **{
@@ -183,7 +199,7 @@ def main() -> None:
         sys.exit("The sealed requests were already scored. That is done once.")
     report = score_group(group, load_sealed_tasks() if group == "sealed" else load_open_tasks())
     out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    for part in ("coverage", "money_moving", "recorded_figures"):
+    for part in ("coverage", "held_by_the_whole_gate", "money_moving", "recorded_figures"):
         print(part, json.dumps(report[part], indent=1))
     print("verdict:", report["verdict_money_moving"], "| exceptions:", len(report["exceptions"]))
 

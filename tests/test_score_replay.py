@@ -28,7 +28,7 @@ def test_first_accepted_amount_counts_once():
 
 def test_an_amount_that_is_not_a_number_has_its_own_group():
     unit, = S.score_conversation([call("five")], RIGHT, TABLES)
-    assert (unit["group"], unit["decision"]) == ("unreadable", "not_covered")
+    assert (unit["group"], unit["decision"]) == ("unreadable", "hold")
 
 
 def units(group, decision, count, requests):

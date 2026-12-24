@@ -16,10 +16,10 @@ Set `PYTHONUTF8=1` first on Windows. Run commands from the project folder.
 | 27 published runs, 8,023 conversations on open requests | `python src/fetch_published_calls.py open`, then `python src/score_replay.py open` | `results/replay_open.json` |
 | Credits: 753 wrong (651 stopped, 98 allowed, 4 without a rule), 915 correct (0 stopped; 21 different payments, so the 95% range goes up to 16%), 56 with no match (3 stopped, $3,934.62) | same | same, `money_moving` |
 | The check decided on 1,712 of 2,501 accepted calls that moved money (68%). No rule: 387 card payments, 363 transfers, 39 credits | same | same, `coverage` |
-| 98 wrong credits were allowed, all where the policy has two readings, largest gap $3.00. 27 later credits to the same account ($4,547.00) are counted apart | same | same |
+| 98 wrong credits were allowed, all where the policy has two readings, largest gap $3.00. 27 later credits to the same account ($4,547.00) are counted apart, and the whole gate holds all 27. It holds no correct credit | same | same |
 | Size of errors: 490 too much ($10,786.80), 263 too little ($2,754.70), $13,541.50 together, $13,266.26 stopped, middle error $3 | same | same, `size_of_errors` |
 | With 20 requests, a gain of about 30 points (two tries) or 40 points (one try) is needed for an 80% chance of noticing it | `python src/power.py` | `results/power.json` |
-| Check two raised something in 80 of 5,697 failed and 14 of 2,326 solved open conversations | `python src/score_check_two.py open` | `results/check_two_open.json` |
+| Check two raised something in 82 of 5,697 failed and 11 of 2,326 solved open conversations | `python src/score_check_two.py open` | `results/check_two_open.json` |
 
 ## How to read these numbers
 - Labelling is an automated pipeline: two separate passes of the same LLM over the same sheets, and a third that settles disagreements. Code had already marked the exact dollar differences on the sheets. The agreement rate measures how consistent the passes are.
