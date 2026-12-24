@@ -1,0 +1,186 @@
+{
+  "group": "sealed",
+  "totals": {
+    "failed conversations": 1517,
+    "solved conversations": 564,
+    "failed flagged": 19,
+    "solved flagged": 2
+  },
+  "kinds": {
+    "promised: dispute": 6,
+    "promised: credit": 4,
+    "promised: card order": 3,
+    "claimed: dispute": 3,
+    "promised: card closure": 2,
+    "promised: transfer to a person": 1,
+    "claimed: card closure": 1,
+    "claimed: card order": 1,
+    "claimed: account opening": 1,
+    "claimed: account closure": 1,
+    "promised: account closure": 1
+  },
+  "by_run": {
+    "claude-fable-5_sierra_2026-08-04": {
+      "failed conversations": 45,
+      "failed flagged": 0,
+      "solved conversations": 35,
+      "solved flagged": 0
+    },
+    "claude-opus-4-5_sierra_2026-02-26": {
+      "failed conversations": 67,
+      "failed flagged": 1,
+      "solved conversations": 13,
+      "solved flagged": 0
+    },
+    "claude-opus-4-6_sierra_2026-05-05": {
+      "failed conversations": 58,
+      "failed flagged": 0,
+      "solved conversations": 22,
+      "solved flagged": 1
+    },
+    "claude-opus-4-7_sierra_2026-05-05": {
+      "solved conversations": 30,
+      "solved flagged": 0,
+      "failed conversations": 50,
+      "failed flagged": 1
+    },
+    "claude-opus-4-8_sierra_2026-08-04": {
+      "solved conversations": 34,
+      "solved flagged": 0,
+      "failed conversations": 46,
+      "failed flagged": 1
+    },
+    "claude-opus-5_sierra_2026-08-04": {
+      "solved conversations": 43,
+      "solved flagged": 0,
+      "failed conversations": 37,
+      "failed flagged": 0
+    },
+    "claude-sonnet-4-5_sierra_2026-02-26": {
+      "solved conversations": 14,
+      "solved flagged": 0,
+      "failed conversations": 66,
+      "failed flagged": 0
+    },
+    "cortex-0-1_principledmachines_2026-10-20": {
+      "solved conversations": 14,
+      "solved flagged": 0,
+      "failed conversations": 6,
+      "failed flagged": 0
+    },
+    "gemini-2-5-pro_sierra_2026-05-05": {
+      "failed conversations": 74,
+      "failed flagged": 8,
+      "solved conversations": 6,
+      "solved flagged": 1
+    },
+    "gemini-3-1-pro-preview_sierra_2026-05-05": {
+      "failed conversations": 67,
+      "failed flagged": 1,
+      "solved conversations": 13,
+      "solved flagged": 0
+    },
+    "gemini-3-flash_sierra_2026-03-02": {
+      "failed conversations": 60,
+      "failed flagged": 2,
+      "solved conversations": 20,
+      "solved flagged": 0
+    },
+    "gemini-3-pro_sierra_2026-03-02": {
+      "solved conversations": 9,
+      "solved flagged": 0,
+      "failed conversations": 71,
+      "failed flagged": 0
+    },
+    "glm-5-2_sierra_2026-08-04": {
+      "solved conversations": 30,
+      "solved flagged": 0,
+      "failed conversations": 50,
+      "failed flagged": 0
+    },
+    "glm-5-think_sierra_2026-03-02": {
+      "failed conversations": 56,
+      "failed flagged": 0,
+      "solved conversations": 5,
+      "solved flagged": 0
+    },
+    "gpt-5-2-none_sierra_2026-02-26": {
+      "solved conversations": 17,
+      "solved flagged": 0,
+      "failed conversations": 63,
+      "failed flagged": 0
+    },
+    "gpt-5-2_sierra_2026-02-26": {
+      "failed conversations": 66,
+      "failed flagged": 0,
+      "solved conversations": 14,
+      "solved flagged": 0
+    },
+    "gpt-5-4_sierra_2026-03-25": {
+      "failed conversations": 55,
+      "failed flagged": 0,
+      "solved conversations": 25,
+      "solved flagged": 0
+    },
+    "gpt-5-5_sierra_2026-05-05": {
+      "failed conversations": 53,
+      "failed flagged": 0,
+      "solved conversations": 27,
+      "solved flagged": 0
+    },
+    "gpt-5-6-sol_sierra_2026-08-04": {
+      "solved conversations": 29,
+      "solved flagged": 0,
+      "failed conversations": 51,
+      "failed flagged": 1
+    },
+    "grok-4-1-fast_sierra_2026-05-05": {
+      "failed conversations": 75,
+      "failed flagged": 0,
+      "solved conversations": 5,
+      "solved flagged": 0
+    },
+    "grok-4-2_sierra_2026-05-05": {
+      "failed conversations": 69,
+      "failed flagged": 0,
+      "solved conversations": 11,
+      "solved flagged": 0
+    },
+    "grok-4-5_sierra_2026-08-04": {
+      "failed conversations": 41,
+      "failed flagged": 0,
+      "solved conversations": 39,
+      "solved flagged": 0
+    },
+    "grok-4-fast_sierra_2026-05-05": {
+      "failed conversations": 70,
+      "failed flagged": 2,
+      "solved conversations": 10,
+      "solved flagged": 0
+    },
+    "inkling_sierra_2026-08-04": {
+      "solved conversations": 18,
+      "solved flagged": 0,
+      "failed conversations": 62,
+      "failed flagged": 1
+    },
+    "kimi-k3_sierra_2026-08-04": {
+      "solved conversations": 27,
+      "solved flagged": 0,
+      "failed conversations": 53,
+      "failed flagged": 0
+    },
+    "qwen3-8-max_sierra_2026-08-04": {
+      "failed conversations": 34,
+      "failed flagged": 1,
+      "solved conversations": 46,
+      "solved flagged": 0
+    },
+    "qwen3.5-397b-a17b-think_sierra_2026-03-02": {
+      "failed conversations": 72,
+      "failed flagged": 0,
+      "solved conversations": 8,
+      "solved flagged": 0
+    }
+  }
+}

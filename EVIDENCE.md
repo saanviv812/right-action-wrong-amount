@@ -20,10 +20,18 @@ Set `PYTHONUTF8=1` first on Windows. Run commands from the project folder.
 | Size of errors: 490 too much ($10,786.80), 263 too little ($2,754.70), $13,541.50 together, $13,266.26 stopped, middle error $3 | same | same, `size_of_errors` |
 | With 20 requests, a gain of about 30 points (two tries) or 40 points (one try) is needed for an 80% chance of noticing it | `python src/power.py` | `results/power.json` |
 | Check two raised something in 82 of 5,697 failed and 11 of 2,326 solved open conversations | `python src/score_check_two.py open` | `results/check_two_open.json` |
+| Code frozen before the final test: 22 files and the benchmark commit | `python src/freeze.py` | `results/freeze.json`, git tag `freeze` |
+| Final test: 27 runs, 2,081 conversations on the 20 locked requests | `python src/fetch_published_calls.py sealed`, then `python src/score_replay.py sealed` (once) | `results/replay_sealed.json` |
+| Locked credits: 58 wrong (58 stopped, $1,296.20 of error: 35 too much, 23 too little), 27 correct (0 stopped), 1 with no match, 2 later credits. All 85 matched ones from one request (094). Verdict: log only | same | same, `money_moving`, `verdict_money_moving` |
+| Locked: the check decided on 87 of 218 accepted calls that moved money (40%). No rule: 130 transfers, 1 credit | same | same, `coverage` |
+| Locked, recorded figures: 54 of 54 wrong stopped, 0 of 30 correct stopped, all from the same request | same | same, `recorded_figures` |
+| Locked: Check two raised 19 of 1,517 failed and 2 of 564 solved chats | `python src/score_check_two.py sealed` (once) | `results/check_two_sealed.json` |
+| Check two was right in 8 of 21 raised chats (95% range 21% to 59%); 3 of 40 quiet failed chats had something unfinished (3% to 20%). The two passes agreed on 61 of 61. Two of the quiet sheets were empty chats, counted as finished. Limit was 80%, so it only logs | `python src/check_two_labels.py score` | `results/check_two_accuracy.json` |
+| Pilot: 1 of 10 chats solved, 29.6 agent calls per chat, 38 chats fit the free limit in 3 days, so no live comparison | `python src/run_live.py pilot`, then `python src/summarise_pilot.py` | `results/pilot.json` |
 
 ## How to read these numbers
 - Labelling is an automated pipeline: two separate passes of the same LLM over the same sheets, and a third that settles disagreements. Code had already marked the exact dollar differences on the sheets. The agreement rate measures how consistent the passes are.
 - The 40 are failed conversations of Qwen 3.8 Max, one per request. They show what goes wrong when it fails, not how often it fails.
 - The 9 conversations with a wrong dollar value are found by code, which compares a field only when the agent filled it in. In one more (041) the agent left the field out. The 7 labelled "wrong amount" are those where it was the first mistake in time.
-- The open replay uses the requests on which the rules were confirmed, so it is always labelled "open requests". The locked requests give the final result.
+- The open replay uses the requests on which the rules were confirmed, so it is always labelled "open requests". The locked requests give the final result. It is about one kind of credit in one request, so it shows that the rule works there and says little about other requests.
 - One unit is the first accepted amount on one account, card or payment in one conversation. The 1,668 matched credits come from 11 requests, so they are repeated cases and not 1,668 different problems. The 95% range counts each different payment once.

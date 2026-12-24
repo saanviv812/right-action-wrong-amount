@@ -1,0 +1,17 @@
+{
+  "chats": 61,
+  "passes_agreed": 61,
+  "cohens_kappa": 1.0,
+  "raised": 21,
+  "raised_and_right": 8,
+  "precision_95_range": [
+    0.208,
+    0.591
+  ],
+  "quiet_failed_chats": 40,
+  "quiet_but_unfinished": 3,
+  "missed_95_range": [
+    0.026,
+    0.199
+  ]
+}

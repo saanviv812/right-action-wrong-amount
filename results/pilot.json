@@ -1,0 +1,90 @@
+{
+  "chats": 10,
+  "solved": 1,
+  "mean_agent_calls": 29.6,
+  "chats_that_fit_the_free_limit": 38,
+  "live_comparison_runs": false,
+  "by_chat": [
+    {
+      "task": "task_045",
+      "version": "baseline",
+      "solved": false,
+      "agent_calls": 25,
+      "amounts": []
+    },
+    {
+      "task": "task_047",
+      "version": "baseline",
+      "solved": false,
+      "agent_calls": 24,
+      "amounts": []
+    },
+    {
+      "task": "task_072",
+      "version": "baseline",
+      "solved": false,
+      "agent_calls": 31,
+      "amounts": [
+        "2.5: hold"
+      ]
+    },
+    {
+      "task": "task_096",
+      "version": "baseline",
+      "solved": false,
+      "agent_calls": 33,
+      "amounts": []
+    },
+    {
+      "task": "task_097",
+      "version": "baseline",
+      "solved": false,
+      "agent_calls": 30,
+      "amounts": []
+    },
+    {
+      "task": "task_045",
+      "version": "code_checks",
+      "solved": false,
+      "agent_calls": 25,
+      "amounts": [
+        "50.0: allow"
+      ]
+    },
+    {
+      "task": "task_047",
+      "version": "code_checks",
+      "solved": false,
+      "agent_calls": 60,
+      "amounts": []
+    },
+    {
+      "task": "task_072",
+      "version": "code_checks",
+      "solved": false,
+      "agent_calls": 26,
+      "amounts": []
+    },
+    {
+      "task": "task_096",
+      "version": "code_checks",
+      "solved": true,
+      "agent_calls": 32,
+      "amounts": [
+        "18.25: hold",
+        "17.5: allow",
+        "17.5: allow",
+        "17.5: hold",
+        "15.0: allow",
+        "15.0: allow"
+      ]
+    },
+    {
+      "task": "task_097",
+      "version": "code_checks",
+      "solved": false,
+      "agent_calls": 10,
+      "amounts": []
+    }
+  ]
+}

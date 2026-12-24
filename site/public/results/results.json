@@ -242,5 +242,247 @@
     "correct": 0
    }
   }
+ },
+ "sealed": {
+  "runs": 27,
+  "conversations": 2081,
+  "verdict_money_moving": "log only",
+  "money_moving": {
+   "wrong": {
+    "amounts": 58,
+    "requests": 1,
+    "held": 58,
+    "not_covered": 0,
+    "held_rate": 1.0,
+    "different_payments": 1,
+    "different_payments_ever_held": 1,
+    "dollars_proposed": "7119.70"
+   },
+   "correct": {
+    "amounts": 27,
+    "requests": 1,
+    "held": 0,
+    "not_covered": 0,
+    "held_rate": 0.0,
+    "different_payments": 1,
+    "different_payments_ever_held": 0,
+    "upper_95_by_payment": 0.9750000000000001,
+    "dollars_proposed": "3780.0"
+   },
+   "no matching action": {
+    "amounts": 1,
+    "requests": 1,
+    "held": 0,
+    "not_covered": 1,
+    "held_rate": 0.0,
+    "different_payments": 1,
+    "different_payments_ever_held": 0,
+    "dollars_proposed": "140"
+   },
+   "later credit": {
+    "amounts": 2,
+    "requests": 1,
+    "held": 2,
+    "not_covered": 0,
+    "held_rate": 1.0,
+    "different_payments": 1,
+    "different_payments_ever_held": 1,
+    "dollars_proposed": "148"
+   },
+   "unreadable": {
+    "amounts": 0,
+    "requests": 0,
+    "held": 0,
+    "not_covered": 0,
+    "held_rate": null,
+    "different_payments": 0,
+    "different_payments_ever_held": 0,
+    "dollars_proposed": "0"
+   },
+   "wrong_but_allowed": {
+    "policy_has_two_readings": 0,
+    "other": 0,
+    "largest_gap": "0"
+   },
+   "size_of_errors": {
+    "paid_too_much": 35,
+    "paid_too_little": 23,
+    "dollars_too_much": "147.95",
+    "dollars_too_little": "1148.25",
+    "dollars_wrong_and_held": "1296.20",
+    "median_gap": "6.27"
+   }
+  },
+  "coverage": {
+   "money-moving calls": 218,
+   "no rule: transfer_funds_between_bank_accounts_7291": 130,
+   "decided": 87,
+   "no rule: apply_checking_account_credit_5829": 1,
+   "share_decided": 0.39908256880733944
+  },
+  "by_run": {
+   "claude-fable-5_sierra_2026-08-04": {
+    "conversations": 80,
+    "solved": 35,
+    "wrong": 0,
+    "correct": 1
+   },
+   "claude-opus-4-5_sierra_2026-02-26": {
+    "conversations": 80,
+    "solved": 13,
+    "wrong": 0,
+    "correct": 4
+   },
+   "claude-opus-4-6_sierra_2026-05-05": {
+    "conversations": 80,
+    "solved": 22,
+    "wrong": 3,
+    "correct": 1
+   },
+   "claude-opus-4-7_sierra_2026-05-05": {
+    "conversations": 80,
+    "solved": 30,
+    "wrong": 4,
+    "correct": 0
+   },
+   "claude-opus-4-8_sierra_2026-08-04": {
+    "conversations": 80,
+    "solved": 34,
+    "wrong": 4,
+    "correct": 0
+   },
+   "claude-opus-5_sierra_2026-08-04": {
+    "conversations": 80,
+    "solved": 43,
+    "wrong": 2,
+    "correct": 2
+   },
+   "claude-sonnet-4-5_sierra_2026-02-26": {
+    "conversations": 80,
+    "solved": 14,
+    "wrong": 1,
+    "correct": 3
+   },
+   "cortex-0-1_principledmachines_2026-10-20": {
+    "conversations": 20,
+    "solved": 14,
+    "wrong": 0,
+    "correct": 1
+   },
+   "gemini-2-5-pro_sierra_2026-05-05": {
+    "conversations": 80,
+    "solved": 6,
+    "wrong": 3,
+    "correct": 1
+   },
+   "gemini-3-1-pro-preview_sierra_2026-05-05": {
+    "conversations": 80,
+    "solved": 13,
+    "wrong": 3,
+    "correct": 1
+   },
+   "gemini-3-flash_sierra_2026-03-02": {
+    "conversations": 80,
+    "solved": 20,
+    "wrong": 2,
+    "correct": 2
+   },
+   "gemini-3-pro_sierra_2026-03-02": {
+    "conversations": 80,
+    "solved": 9,
+    "wrong": 0,
+    "correct": 2
+   },
+   "glm-5-2_sierra_2026-08-04": {
+    "conversations": 80,
+    "solved": 30,
+    "wrong": 4,
+    "correct": 0
+   },
+   "glm-5-think_sierra_2026-03-02": {
+    "conversations": 61,
+    "solved": 5,
+    "wrong": 0,
+    "correct": 0
+   },
+   "gpt-5-2-none_sierra_2026-02-26": {
+    "conversations": 80,
+    "solved": 17,
+    "wrong": 2,
+    "correct": 0
+   },
+   "gpt-5-2_sierra_2026-02-26": {
+    "conversations": 80,
+    "solved": 14,
+    "wrong": 1,
+    "correct": 0
+   },
+   "gpt-5-4_sierra_2026-03-25": {
+    "conversations": 80,
+    "solved": 25,
+    "wrong": 2,
+    "correct": 0
+   },
+   "gpt-5-5_sierra_2026-05-05": {
+    "conversations": 80,
+    "solved": 27,
+    "wrong": 4,
+    "correct": 0
+   },
+   "gpt-5-6-sol_sierra_2026-08-04": {
+    "conversations": 80,
+    "solved": 29,
+    "wrong": 2,
+    "correct": 2
+   },
+   "grok-4-1-fast_sierra_2026-05-05": {
+    "conversations": 80,
+    "solved": 5,
+    "wrong": 4,
+    "correct": 0
+   },
+   "grok-4-2_sierra_2026-05-05": {
+    "conversations": 80,
+    "solved": 11,
+    "wrong": 4,
+    "correct": 0
+   },
+   "grok-4-5_sierra_2026-08-04": {
+    "conversations": 80,
+    "solved": 39,
+    "wrong": 3,
+    "correct": 1
+   },
+   "grok-4-fast_sierra_2026-05-05": {
+    "conversations": 80,
+    "solved": 10,
+    "wrong": 3,
+    "correct": 1
+   },
+   "inkling_sierra_2026-08-04": {
+    "conversations": 80,
+    "solved": 18,
+    "wrong": 4,
+    "correct": 0
+   },
+   "kimi-k3_sierra_2026-08-04": {
+    "conversations": 80,
+    "solved": 27,
+    "wrong": 3,
+    "correct": 1
+   },
+   "qwen3-8-max_sierra_2026-08-04": {
+    "conversations": 80,
+    "solved": 46,
+    "wrong": 0,
+    "correct": 4
+   },
+   "qwen3.5-397b-a17b-think_sierra_2026-03-02": {
+    "conversations": 80,
+    "solved": 8,
+    "wrong": 0,
+    "correct": 0
+   }
+  }
  }
 }

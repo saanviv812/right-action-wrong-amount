@@ -24,6 +24,7 @@ export type Group = {
 export type Replay = {
   runs: number;
   conversations: number;
+  verdict_money_moving: "keep" | "drop" | "log only";
   money_moving: {
     wrong: Group;
     correct: Group;

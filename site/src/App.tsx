@@ -74,8 +74,7 @@ export function App() {
     );
   }
 
-  const main = data.results.sealed ?? data.results.open;
-  const { wrong, correct } = main.money_moving;
+  const { wrong, correct } = data.results.open.money_moving;
   const current = data.cases.find((c) => c.id === chosen) ?? data.cases[0];
   const choose = (id: string) => {
     location.hash = id;
@@ -90,7 +89,8 @@ export function App() {
           <p>
             AI bank agents chose the right credit {count(wrong.amounts + correct.amounts)} times in published tests, and
             entered the wrong amount in {count(wrong.amounts)} of them. This check works the amount out again in code
-            before the money moves. It stops {count(wrong.held)} of the {count(wrong.amounts)}.
+            before the money moves. On these requests, which were used to build it, it stops {count(wrong.held)} of the{" "}
+            {count(wrong.amounts)} and {correct.held === 0 ? "none" : count(correct.held)} of the correct ones.
           </p>
         </header>
         <div id="sheet">

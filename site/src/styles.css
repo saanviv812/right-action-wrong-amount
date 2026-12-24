@@ -368,6 +368,14 @@ cite {
   align-content: start;
 }
 
+.statement {
+  table-layout: fixed;
+}
+
+.statement thead th:not(:first-child) {
+  width: 4.5rem;
+}
+
 .statement caption {
   text-align: left;
   font: 650 var(--size-lead) / 1.3 var(--heading);

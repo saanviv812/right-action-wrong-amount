@@ -88,7 +88,8 @@ function ByModel({ replay }: { replay: Replay }) {
 }
 
 export function Findings({ results }: { results: Results }) {
-  const main = results.sealed ?? results.open;
+  const main = results.open;
+  const final = results.sealed;
   const size = main.money_moving.size_of_errors;
   const total = Number(size.dollars_too_much) + Number(size.dollars_too_little);
   const { "money-moving calls": calls, decided } = main.coverage;
@@ -104,8 +105,25 @@ export function Findings({ results }: { results: Results }) {
         </p>
       </div>
       <div className="side">
-      {results.sealed && <Statement replay={results.sealed} title="Final test: 20 requests kept locked while building" />}
-      <Statement replay={results.open} title="77 open requests, used while building the rules" />
+      <Statement replay={main} title="77 open requests, used while building the rules" />
+      {final && (
+        <div className="limits">
+          <Statement replay={final} title="Final test: 20 requests kept locked while building" />
+          <p>
+            These credits come from {count(final.conversations)} more chats, and all of them from{" "}
+            {final.money_moving.wrong.requests === 1 ? "one" : final.money_moving.wrong.requests} of the 20 requests.
+            The test plan asked for at least three requests before the check may block payments. The check could decide
+            on {final.coverage.decided} of {final.coverage["money-moving calls"]} calls that moved money. Most of the
+            others are transfers between accounts.
+          </p>
+          {final.verdict_money_moving === "log only" && (
+            <p>
+              <strong>So the plan's answer is to log first:</strong> record what the check would hold, and let a person
+              review it, until more kinds of requests have been seen.
+            </p>
+          )}
+        </div>
+      )}
       <div className="limits">
         <h3>What the check covers</h3>
         <p>
