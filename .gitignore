@@ -1,0 +1,19 @@
+# private or large
+data/
+.env
+.env.*
+!.env.example
+company-pages/
+LEARNING.md
+
+# local isolated runtimes and tools
+.venv/
+.tools/
+
+# generated
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store

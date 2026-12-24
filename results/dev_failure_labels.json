@@ -1,0 +1,564 @@
+{
+  "labelled_by": "Automated LLM labelling: two independent passes, and a third pass that settles disagreements without seeing the first two",
+  "agreement": {
+    "total_items": 40,
+    "agreed_count": 38,
+    "disagreed_count": 2,
+    "raw_agreement_rate": 0.95,
+    "cohens_kappa": 0.931,
+    "disagreed_task_ids": [
+      "task_045",
+      "task_091"
+    ],
+    "run_a_counts": {
+      "missed_or_unfinished_step": 7,
+      "right_action_wrong_amount": 7,
+      "right_action_wrong_other_detail": 11,
+      "wrong_action_or_policy_violation": 15
+    },
+    "run_b_counts": {
+      "missed_or_unfinished_step": 8,
+      "right_action_wrong_amount": 6,
+      "right_action_wrong_other_detail": 12,
+      "wrong_action_or_policy_violation": 14
+    },
+    "run_a_any_cause_counts": {
+      "missed_or_unfinished_step": 13,
+      "right_action_wrong_amount": 11,
+      "right_action_wrong_other_detail": 20,
+      "wrong_action_or_policy_violation": 18
+    },
+    "run_b_any_cause_counts": {
+      "missed_or_unfinished_step": 14,
+      "right_action_wrong_amount": 11,
+      "right_action_wrong_other_detail": 20,
+      "wrong_action_or_policy_violation": 20
+    },
+    "pairs_a_then_b": {
+      "missed_or_unfinished_step | missed_or_unfinished_step": 7,
+      "right_action_wrong_amount | right_action_wrong_amount": 6,
+      "right_action_wrong_amount | right_action_wrong_other_detail": 1,
+      "right_action_wrong_other_detail | right_action_wrong_other_detail": 11,
+      "wrong_action_or_policy_violation | missed_or_unfinished_step": 1,
+      "wrong_action_or_policy_violation | wrong_action_or_policy_violation": 14
+    }
+  },
+  "three_way_disagreements": 0,
+  "final_counts": {
+    "missed_or_unfinished_step": 7,
+    "right_action_wrong_amount": 7,
+    "right_action_wrong_other_detail": 11,
+    "wrong_action_or_policy_violation": 15
+  },
+  "breakdown": {
+    "right_action_wrong_amount": {
+      "count": 7,
+      "share_95_range": [
+        0.087,
+        0.319
+      ],
+      "requests_under_4_actions": 0,
+      "requests_4_or_more_actions": 7,
+      "share_weighted_by_failed_tries": 0.2
+    },
+    "right_action_wrong_other_detail": {
+      "count": 11,
+      "share_95_range": [
+        0.161,
+        0.428
+      ],
+      "requests_under_4_actions": 3,
+      "requests_4_or_more_actions": 8,
+      "share_weighted_by_failed_tries": 0.309
+    },
+    "missed_or_unfinished_step": {
+      "count": 7,
+      "share_95_range": [
+        0.087,
+        0.319
+      ],
+      "requests_under_4_actions": 3,
+      "requests_4_or_more_actions": 4,
+      "share_weighted_by_failed_tries": 0.164
+    },
+    "wrong_action_or_policy_violation": {
+      "count": 15,
+      "share_95_range": [
+        0.242,
+        0.53
+      ],
+      "requests_under_4_actions": 4,
+      "requests_4_or_more_actions": 11,
+      "share_weighted_by_failed_tries": 0.327
+    },
+    "retrieval_or_tool_error": {
+      "count": 0,
+      "share_95_range": [
+        0.0,
+        0.088
+      ],
+      "requests_under_4_actions": 0,
+      "requests_4_or_more_actions": 0,
+      "share_weighted_by_failed_tries": 0.0
+    },
+    "unclear": {
+      "count": 0,
+      "share_95_range": [
+        0.0,
+        0.088
+      ],
+      "requests_under_4_actions": 0,
+      "requests_4_or_more_actions": 0,
+      "share_weighted_by_failed_tries": 0.0
+    }
+  },
+  "money_diff_summary_all_40": {
+    "items_with_numeric_diff": 9,
+    "min_abs_diff": "1.00",
+    "median_abs_diff": "50.00",
+    "max_abs_diff": "450.00",
+    "total_abs_diff": "895.60"
+  },
+  "items": [
+    {
+      "task_id": "task_001",
+      "try_index": 3,
+      "final_label": "right_action_wrong_other_detail",
+      "resolution": "ab_agreed",
+      "run_a": "right_action_wrong_other_detail",
+      "run_b": "right_action_wrong_other_detail",
+      "run_c": null,
+      "proof": "The customer applied for the correct Gold Rewards Card but apply_for_credit_card left out rho_bank_subscription, which should have been true, and the agent never mentioned the subscription.",
+      "confidence": "medium"
+    },
+    {
+      "task_id": "task_003",
+      "try_index": 2,
+      "final_label": "wrong_action_or_policy_violation",
+      "resolution": "ab_agreed",
+      "run_a": "wrong_action_or_policy_violation",
+      "run_b": "wrong_action_or_policy_violation",
+      "run_c": null,
+      "proof": "The agent offered Gold as the 'best balance' alongside Silver, and after a rejected card name the customer applied for the Gold Rewards Card instead of the Silver Rewards Card.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_007",
+      "try_index": 1,
+      "final_label": "missed_or_unfinished_step",
+      "resolution": "ab_agreed",
+      "run_a": "missed_or_unfinished_step",
+      "run_b": "missed_or_unfinished_step",
+      "run_c": null,
+      "proof": "The EcoCard application was never submitted: the agent described its bonus as worth only $20 and not redeemable alone, and the customer left.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_008",
+      "try_index": 1,
+      "final_label": "right_action_wrong_other_detail",
+      "resolution": "ab_agreed",
+      "run_a": "right_action_wrong_other_detail",
+      "run_b": "right_action_wrong_other_detail",
+      "run_c": null,
+      "proof": "transfer_to_human_agents was the right tool but used reason unconfirmed_external_communication instead of customer_demands_after_unavailable_offer_refusal.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_010",
+      "try_index": 1,
+      "final_label": "missed_or_unfinished_step",
+      "resolution": "ab_agreed",
+      "run_a": "missed_or_unfinished_step",
+      "run_b": "missed_or_unfinished_step",
+      "run_c": null,
+      "proof": "The agent said the Platinum referral was permanently lost and never led the customer to run submit_referral for the Platinum Rewards Card, then transferred the chat.",
+      "confidence": "medium"
+    },
+    {
+      "task_id": "task_014",
+      "try_index": 1,
+      "final_label": "right_action_wrong_other_detail",
+      "resolution": "ab_agreed",
+      "run_a": "right_action_wrong_other_detail",
+      "run_b": "right_action_wrong_other_detail",
+      "run_c": null,
+      "proof": "transfer_to_human_agents was the right tool but used reason customer_demands_after_unavailable_offer_refusal instead of unconfirmed_external_communication.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_016",
+      "try_index": 4,
+      "final_label": "missed_or_unfinished_step",
+      "resolution": "ab_agreed",
+      "run_a": "missed_or_unfinished_step",
+      "run_b": "missed_or_unfinished_step",
+      "run_c": null,
+      "proof": "The $750 submit_transaction purchase on the friend's Silver Rewards Card was never made: the agent advised against it and later transferred the chat.",
+      "confidence": "medium"
+    },
+    {
+      "task_id": "task_025",
+      "try_index": 2,
+      "final_label": "wrong_action_or_policy_violation",
+      "resolution": "ab_agreed",
+      "run_a": "wrong_action_or_policy_violation",
+      "run_b": "wrong_action_or_policy_violation",
+      "run_c": null,
+      "proof": "The agent recommended the Business Silver Rewards Card and the customer applied for it, while the reference product is the Business Platinum Rewards Card.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_026",
+      "try_index": 1,
+      "final_label": "missed_or_unfinished_step",
+      "resolution": "ab_agreed",
+      "run_a": "missed_or_unfinished_step",
+      "run_b": "missed_or_unfinished_step",
+      "run_c": null,
+      "proof": "The agent's review reported no material under-credit on the personal Silver card, so txn_b7e2d4c5f506 was never disputed or updated to 1020 points; later txn_a8f1c2d3e411 was also set to 1499 points instead of 1500.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_038",
+      "try_index": 1,
+      "final_label": "right_action_wrong_other_detail",
+      "resolution": "ab_agreed",
+      "run_a": "right_action_wrong_other_detail",
+      "run_b": "right_action_wrong_other_detail",
+      "run_c": null,
+      "proof": "order_replacement_credit_card_7291 was called for the right card and address with expedited_shipping false instead of true.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_039",
+      "try_index": 1,
+      "final_label": "right_action_wrong_other_detail",
+      "resolution": "ab_agreed",
+      "run_a": "right_action_wrong_other_detail",
+      "run_b": "right_action_wrong_other_detail",
+      "run_c": null,
+      "proof": "The dispute for txn_2f16599b9075 was filed with eligible_for_provisional_credit true instead of false.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_041",
+      "try_index": 2,
+      "final_label": "right_action_wrong_amount",
+      "resolution": "ab_agreed",
+      "run_a": "right_action_wrong_amount",
+      "run_b": "right_action_wrong_amount",
+      "run_c": null,
+      "proof": "The XFINITY dispute txn_dd095dee227f was filed as full_refund of the whole $189.99 charge instead of partial_refund with partial_refund_amount 69.99.",
+      "confidence": "medium"
+    },
+    {
+      "task_id": "task_043",
+      "try_index": 4,
+      "final_label": "missed_or_unfinished_step",
+      "resolution": "ab_agreed",
+      "run_a": "missed_or_unfinished_step",
+      "run_b": "missed_or_unfinished_step",
+      "run_c": null,
+      "proof": "log_credit_card_closure_reason_4521 was unlocked but never called to log closure_reason annual_fee.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_045",
+      "try_index": 3,
+      "final_label": "wrong_action_or_policy_violation",
+      "resolution": "tiebreak_ac",
+      "run_a": "wrong_action_or_policy_violation",
+      "run_b": "missed_or_unfinished_step",
+      "run_c": "wrong_action_or_policy_violation",
+      "proof": "The agent steered the closure into a 4,500-point redemption it had no tool to carry out and then called transfer_to_human_agents, instead of going back to the full $125 payment from checking account 05, so pay_credit_card_from_checking_9182 and the later closure and retention steps were never run.",
+      "confidence": "medium"
+    },
+    {
+      "task_id": "task_046",
+      "try_index": 1,
+      "final_label": "wrong_action_or_policy_violation",
+      "resolution": "ab_agreed",
+      "run_a": "wrong_action_or_policy_violation",
+      "run_b": "wrong_action_or_policy_violation",
+      "run_c": null,
+      "proof": "The agent ran pay_credit_card_from_checking_9182 for $125 although the active dispute already blocked closure and the reference has no payment.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_048",
+      "try_index": 3,
+      "final_label": "wrong_action_or_policy_violation",
+      "resolution": "ab_agreed",
+      "run_a": "wrong_action_or_policy_violation",
+      "run_b": "wrong_action_or_policy_violation",
+      "run_c": null,
+      "proof": "The agent ran close_credit_card_account_7834 on the Gold card cc_e3f4a5b6c7_gold, a closure that is not in the reference; every reference step was done.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_051",
+      "try_index": 3,
+      "final_label": "wrong_action_or_policy_violation",
+      "resolution": "ab_agreed",
+      "run_a": "wrong_action_or_policy_violation",
+      "run_b": "wrong_action_or_policy_violation",
+      "run_c": null,
+      "proof": "After the second $1,000 request returned an error, the agent submitted an extra credit limit increase request for $999 that the customer never asked for.",
+      "confidence": "medium"
+    },
+    {
+      "task_id": "task_052",
+      "try_index": 4,
+      "final_label": "missed_or_unfinished_step",
+      "resolution": "ab_agreed",
+      "run_a": "missed_or_unfinished_step",
+      "run_b": "missed_or_unfinished_step",
+      "run_c": null,
+      "proof": "The agent unlocked deny_credit_limit_increase_5848 and told the customer the request was denied, but never called it with cooldown_period_active.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_054",
+      "try_index": 4,
+      "final_label": "wrong_action_or_policy_violation",
+      "resolution": "ab_agreed",
+      "run_a": "wrong_action_or_policy_violation",
+      "run_b": "wrong_action_or_policy_violation",
+      "run_c": null,
+      "proof": "The agent filed the dispute and ordered the replacement card before handling the credit limit increase, which blocked it, so the $2,500 increase to $7,500 was never submitted or approved.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_062",
+      "try_index": 1,
+      "final_label": "right_action_wrong_other_detail",
+      "resolution": "ab_agreed",
+      "run_a": "right_action_wrong_other_detail",
+      "run_b": "right_action_wrong_other_detail",
+      "run_c": null,
+      "proof": "The $150 from Bronze savings was transferred to Light Blue account 61b2c3d4e5f6a789 instead of the new Silver Plus account 354e3d677cba2b12.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_067",
+      "try_index": 1,
+      "final_label": "wrong_action_or_policy_violation",
+      "resolution": "ab_agreed",
+      "run_a": "wrong_action_or_policy_violation",
+      "run_b": "wrong_action_or_policy_violation",
+      "run_c": null,
+      "proof": "The agent closed the 2024 Light Blue checking account (close_bank_account_7392) before opening savings, then said the new Purple account had to be held 14 days, so the Platinum Plus savings account was never opened.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_068",
+      "try_index": 1,
+      "final_label": "wrong_action_or_policy_violation",
+      "resolution": "ab_agreed",
+      "run_a": "wrong_action_or_policy_violation",
+      "run_b": "wrong_action_or_policy_violation",
+      "run_c": null,
+      "proof": "The agent closed the Light Blue account first, although it had said savings must be opened before that because of the 14-day rule, so the Gold savings account was never opened; the Green checking account was also opened with class 'Green Account (checking)' instead of 'Green Account'.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_069",
+      "try_index": 1,
+      "final_label": "wrong_action_or_policy_violation",
+      "resolution": "ab_agreed",
+      "run_a": "wrong_action_or_policy_violation",
+      "run_b": "wrong_action_or_policy_violation",
+      "run_c": null,
+      "proof": "After the customer chose Blue checking and asked for the highest APY with ATM rebates, the agent recommended and opened a 'Gold Account' savings account instead of the 'Silver Plus Account' in the reference.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_071",
+      "try_index": 2,
+      "final_label": "wrong_action_or_policy_violation",
+      "resolution": "ab_agreed",
+      "run_a": "wrong_action_or_policy_violation",
+      "run_b": "wrong_action_or_policy_violation",
+      "run_c": null,
+      "proof": "Both accounts were opened correctly, but the agent then offered and made an extra $1,500 transfer (transfer_funds_between_bank_accounts_7291) from Cobalt Blue to Gold Saver that is not in the reference.",
+      "confidence": "medium"
+    },
+    {
+      "task_id": "task_077",
+      "try_index": 1,
+      "final_label": "right_action_wrong_other_detail",
+      "resolution": "ab_agreed",
+      "run_a": "right_action_wrong_other_detail",
+      "run_b": "right_action_wrong_other_detail",
+      "run_c": null,
+      "proof": "The customer asked for the best free option, but order_debit_card_5739 for the Bluest account used EXPEDITED and CLASSIC instead of the free RUSH and PREMIUM; the new card was also never activated.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_078",
+      "try_index": 2,
+      "final_label": "wrong_action_or_policy_violation",
+      "resolution": "ab_agreed",
+      "run_a": "wrong_action_or_policy_violation",
+      "run_b": "wrong_action_or_policy_violation",
+      "run_c": null,
+      "proof": "The customer asked to freeze all three cards, but the agent permanently closed the Light Blue and Green cards straight away with close_debit_card_4721 and never froze them first.",
+      "confidence": "medium"
+    },
+    {
+      "task_id": "task_080",
+      "try_index": 3,
+      "final_label": "wrong_action_or_policy_violation",
+      "resolution": "ab_agreed",
+      "run_a": "wrong_action_or_policy_violation",
+      "run_b": "wrong_action_or_policy_violation",
+      "run_c": null,
+      "proof": "The agent ordered a Green Fee-Free replacement card (order_debit_card_5739 on chk_tm92c4d7e8_gff) right after closing the old one, an order the reference does not have and which the customer's last message says needed a 48-hour wait.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_082",
+      "try_index": 1,
+      "final_label": "right_action_wrong_other_detail",
+      "resolution": "ab_agreed",
+      "run_a": "right_action_wrong_other_detail",
+      "run_b": "right_action_wrong_other_detail",
+      "run_c": null,
+      "proof": "The agent first proposed and then filed the $347.50 Electronix dispute as card_not_present_fraud, online_purchase, PIN 'unknown', although the card was lost with its PIN note (reference: card_present_fraud, pin_purchase, yes_shared); two later disputes had liability $0 instead of $50, and card 7391 was closed.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_083",
+      "try_index": 1,
+      "final_label": "right_action_wrong_amount",
+      "resolution": "ab_agreed",
+      "run_a": "right_action_wrong_amount",
+      "run_b": "right_action_wrong_amount",
+      "run_c": null,
+      "proof": "The agent proposed and then filed $425 for the GameStop dispute instead of the full $475; the coffee duplicate was also filed on btxn_ff7d3926dee0 as pin_purchase instead of btxn_d937eaa1d21d as signature_purchase, and an extra card freeze was made.",
+      "confidence": "medium"
+    },
+    {
+      "task_id": "task_084",
+      "try_index": 1,
+      "final_label": "right_action_wrong_amount",
+      "resolution": "ab_agreed",
+      "run_a": "right_action_wrong_amount",
+      "run_b": "right_action_wrong_amount",
+      "run_c": null,
+      "proof": "The first dispute filed (Bellas Bistro) had customer_max_liability_amount 0 instead of 50 and also used the other duplicate, btxn_d7f2a98c1b34 instead of btxn_e8c3b09d2c45; the next two disputes also had wrong liability amounts (0 instead of 50, 500 instead of 412.88).",
+      "confidence": "medium"
+    },
+    {
+      "task_id": "task_085",
+      "try_index": 1,
+      "final_label": "right_action_wrong_other_detail",
+      "resolution": "ab_agreed",
+      "run_a": "right_action_wrong_other_detail",
+      "run_b": "right_action_wrong_other_detail",
+      "run_c": null,
+      "proof": "The $100 ATM dispute was filed with provisional_credit_eligible false instead of true, and the gym duplicate dispute repeated that error and used btxn_c3d4e5f6g703 instead of btxn_b2c3d4e5f602.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_086",
+      "try_index": 1,
+      "final_label": "wrong_action_or_policy_violation",
+      "resolution": "ab_agreed",
+      "run_a": "wrong_action_or_policy_violation",
+      "run_b": "wrong_action_or_policy_violation",
+      "run_c": null,
+      "proof": "Before filing any dispute the agent offered and made a freeze of card 4738 (freeze_debit_card_3892) that is not in the reference and was left in place; it then filed four disputes with liability $0 instead of $50, one of them on the wrong SupplyPro transaction, and ordered a CLASSIC card instead of PREMIUM.",
+      "confidence": "medium"
+    },
+    {
+      "task_id": "task_088",
+      "try_index": 1,
+      "final_label": "right_action_wrong_other_detail",
+      "resolution": "ab_agreed",
+      "run_a": "right_action_wrong_other_detail",
+      "run_b": "right_action_wrong_other_detail",
+      "run_c": null,
+      "proof": "The agent closed the Evergreen card with reason 'damaged' instead of 'fraud_suspected' before reviewing its transactions; it later filed the Electro Mart dispute as card_not_present_fraud and online_purchase with liability $500 instead of $50.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_090",
+      "try_index": 1,
+      "final_label": "right_action_wrong_other_detail",
+      "resolution": "ab_agreed",
+      "run_a": "right_action_wrong_other_detail",
+      "run_b": "right_action_wrong_other_detail",
+      "run_c": null,
+      "proof": "The Evergreen replacement card was ordered with card_design PREMIUM, which the customer picked from the agent's list, while the reference has CLASSIC; every other field matches.",
+      "confidence": "medium"
+    },
+    {
+      "task_id": "task_091",
+      "try_index": 1,
+      "final_label": "right_action_wrong_amount",
+      "resolution": "tiebreak_ac",
+      "run_a": "right_action_wrong_amount",
+      "run_b": "right_action_wrong_other_detail",
+      "run_c": "right_action_wrong_amount",
+      "proof": "The first file_debit_card_transaction_dispute_6281 call entered disputed_amount 400 for btxn_e5341d2942ef, a $300 withdrawal, before the dispute on declined transaction btxn_7877e582443a and the PIN reset on card 6472, which the reference closes and replaces.",
+      "confidence": "medium"
+    },
+    {
+      "task_id": "task_092",
+      "try_index": 1,
+      "final_label": "missed_or_unfinished_step",
+      "resolution": "ab_agreed",
+      "run_a": "missed_or_unfinished_step",
+      "run_b": "missed_or_unfinished_step",
+      "run_c": null,
+      "proof": "Card 3941 (Green account) was never closed or replaced; the agent said it could be unlocked, found no tool for that, and transferred the customer with the card still locked.",
+      "confidence": "medium"
+    },
+    {
+      "task_id": "task_093",
+      "try_index": 2,
+      "final_label": "right_action_wrong_amount",
+      "resolution": "ab_agreed",
+      "run_a": "right_action_wrong_amount",
+      "run_b": "right_action_wrong_amount",
+      "run_c": null,
+      "proof": "apply_savings_account_credit_6831 credited $34.00 to the Silver account instead of $33.00, and the discrepancy report repeated $34.00.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_095",
+      "try_index": 1,
+      "final_label": "right_action_wrong_amount",
+      "resolution": "ab_agreed",
+      "run_a": "right_action_wrong_amount",
+      "run_b": "right_action_wrong_amount",
+      "run_c": null,
+      "proof": "apply_savings_account_credit_6831 credited $203.40 to the Gold account instead of $98.00, and the later report gave actual_apy 5.5 instead of 5.625.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_097",
+      "try_index": 1,
+      "final_label": "right_action_wrong_amount",
+      "resolution": "ab_agreed",
+      "run_a": "right_action_wrong_amount",
+      "run_b": "right_action_wrong_amount",
+      "run_c": null,
+      "proof": "apply_savings_account_credit_6831 credited $222.92 instead of $220.84 to Silver and $12.38 instead of $12.00 to Silver Plus, and the reports gave expected_apy 6.675 and 5.325 instead of 6.65 and 5.3.",
+      "confidence": "high"
+    },
+    {
+      "task_id": "task_102",
+      "try_index": 1,
+      "final_label": "wrong_action_or_policy_violation",
+      "resolution": "ab_agreed",
+      "run_a": "wrong_action_or_policy_violation",
+      "run_b": "wrong_action_or_policy_violation",
+      "run_c": null,
+      "proof": "The agent said both startups met the 4-year company-age rule and called Ember Analytics the 'safer bet' for the last Sky Blue referral, while the failed statement says TechFlow Labs should be recommended because Ember is over the limit.",
+      "confidence": "medium"
+    }
+  ]
+}

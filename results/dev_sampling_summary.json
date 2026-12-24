@@ -1,0 +1,23 @@
+{
+  "source_model": "Qwen 3.8 Max (Sierra 2026-08-04, alltools retrieval)",
+  "sampled_count": 40,
+  "unique_tasks": 40,
+  "seed": 42,
+  "try_selection_rule": "earliest failed try (1 to 4) per task",
+  "try_distribution": {
+    "1": 25,
+    "2": 6,
+    "3": 5,
+    "4": 4
+  },
+  "db_mismatch_count": 37,
+  "with_numeric_money_diff_count": 9,
+  "with_unmatched_expected_actions_count": 34,
+  "with_tool_errors_count": 12,
+  "money_moved_wrong_count": 3,
+  "unmatched_by_benchmark_text_compare_count": 38,
+  "with_policy_search_count": 40,
+  "ea_lt4_count": 10,
+  "ea_ge4_count": 30,
+  "sealed_overlap_count": 0
+}
