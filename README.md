@@ -57,6 +57,7 @@ pip install -e data/tau2-bench --no-deps
 python -m pytest                              # tests
 python src/fetch_published_calls.py open      # download the published conversations
 python src/score_replay.py open               # the table above
+uvicorn api:app --app-dir src                 # the check as a web service, at /docs
 ```
 
 On Windows, set `PYTHONUTF8=1` first.
