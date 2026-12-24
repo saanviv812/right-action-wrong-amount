@@ -467,7 +467,7 @@ footer {
   justify-items: start;
 }
 
-@media (max-width: 799px) {
+@media (max-width: 599px) {
   /* Name and amount on one line, model and outcome under them, whatever their length */
   .cases button {
     display: flex;
