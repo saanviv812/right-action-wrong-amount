@@ -1,0 +1,27 @@
+{
+  "tau2_bench": "9daa383b5fe51615248e320759c86a9e100ba5fa",
+  "files": {
+    "TEST_PLAN.md": "57aa6f22b1a9ff9aa9a3953968dc50fc9c7b7f9995f4920f8d2c47d1056263ef",
+    "requirements.lock.txt": "704e0119d13f32f1c19895545a0c327566d65595148f023e7a4d46b4a099c5ce",
+    "results/sealed_test_ids.json": "1685e71820456de7e7a60f6d997ce0cb87555b8dbbc3325885af8073c926d835",
+    "src/bank_state.py": "fa6d944fd4dc1ad0e4a336987d71f08007e74797cf57ffd908e006cefc5f1e58",
+    "src/fetch_published_calls.py": "b839302b8bf7f1882f57ae9e3fa9f57a3d6d478fbf87f487b0ebf3600a557f3b",
+    "src/score_replay.py": "c25d6e1aa3416a6f39353c559e21a888690ecc77fc36c53762683c16061eebff",
+    "src/score_check_two.py": "32714f2bb748f565d964afd4c7961c9c12af89eb0502b04dbbce26e9ce200e8f",
+    "src/run_live.py": "9170fc8c2f2898641d653378078a4335c1a7245d18c049359405c5601f15489f",
+    "src/freeze.py": "7fdffd09c9972717762fd5ef0e1e2dfd7c7925e7184d17e2bb2d9f3c12d0a86f",
+    "src/check_two_labels.py": "c14c6025294879b88b9cebd512fb5cc040e4c7fab4d37a619c7fbfa230ceb630",
+    "src/compute_label_agreement.py": "a8897801ec4fbdbcb0fb015c9d6bf9178a3697c31df8d41923567a65e14a589f",
+    "src/checks/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/checks/commitments.py": "2f63f1b86164324a37291e218c35a88c40e1d7e5936c530e86b0c2c4a6b48612",
+    "src/checks/policy_tables.py": "02c6d6dc0930e24bf0266d845201afe196e542525e987a092e5ef0ce0d796f8c",
+    "src/checks/recalculate.py": "169921ad5eb4b5d34591a1316a3d5d7580a1e2d7d50ec28fb2657540eef8d9c9",
+    "src/agent/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/agent/bank_server.py": "93fa0d298590bb69009406b6cfc2d7a6fd86377f0250f751fc8682c45c7cba39",
+    "src/agent/conversation.py": "660e74c91076c7fb308281daf5d59dd9484d6278ebff7e52f0c9f463e2dd35e0",
+    "src/agent/gate.py": "b3465d031d72b33e435c75e1af4d87eafef118ca07ae6472dccbf46c1e7d8b0c",
+    "src/agent/graph.py": "6ece26c6d06d901813b336d9795b96366675ac88330b6490a5ef3a2ec17c1eff",
+    "src/agent/meter.py": "b3fe6de7dfe2789af2e461e4bd098eae16577c104e626d3f9a404e3feca144b0",
+    "src/agent/trace.py": "17e91486171949682c7768729e7a95a4b3309bb70fbdec690fc5f8bac460f860"
+  }
+}
