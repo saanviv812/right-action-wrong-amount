@@ -62,4 +62,4 @@ On Windows, set `PYTHONUTF8=1` first.
 ## Credits
 Requests, policies and published conversations: [tau2-bench](https://github.com/sierra-research/tau2-bench) by Sierra Research (MIT licence) and the [tau-Knowledge paper](https://arxiv.org/abs/2603.04370).
 
-Checking an agent's action before it runs is an active research area. The closest work is [DFAH-Bench](https://arxiv.org/abs/2607.20491), which tests such checks on the same banking requests. This project adds a recalculation of the dollar amount and the size of each error.
+Checking an agent's action before it runs is an active research area. The closest work is [DFAH-Bench](https://arxiv.org/abs/2607.20491), which tests such checks on the same banking requests. [refund-guard](https://pypi.org/project/refund-guard/) enforces refund caps and time windows in code. This project adds a recalculation of the dollar amount from the bank's policy, and the size of each error.

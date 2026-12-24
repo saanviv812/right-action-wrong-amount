@@ -16,6 +16,7 @@ Set `PYTHONUTF8=1` first on Windows. Run commands from the project folder.
 | 27 published runs, 8,023 conversations on open requests | `python src/fetch_published_calls.py open`, then `python src/score_replay.py open` | `results/replay_open.json` |
 | Credits: 753 wrong (651 stopped, 98 allowed, 4 without a rule), 915 correct (0 stopped, 95% range up to 0.4%), 56 with no match (3 stopped, $3,934.62) | same | same, `money_moving` |
 | Size of errors: 490 too much ($10,786.80), 263 too little ($2,754.70), $13,541.50 together, $13,266.26 stopped, middle error $3 | same | same, `size_of_errors` |
+| With 20 requests, a gain of about 30 points (two tries) or 40 points (one try) is needed for an 80% chance of noticing it | `python src/power.py` | `results/power.json` |
 | Check two raised something in 108 of 5,697 failed and 14 of 2,326 solved open conversations | `python src/score_check_two.py open` | `results/check_two_open.json` |
 
 ## How to read these numbers
