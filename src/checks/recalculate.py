@@ -85,13 +85,13 @@ def transactions_of(tables: dict, account_id: str) -> list[dict]:
 
 # --- Savings interest --------------------------------------------------------
 
-def expected_apys(tables: dict, account: dict) -> list[Decimal]:
+def expected_apys(tables: dict, account: dict, balance: Decimal) -> list[Decimal]:
     """Base rate + highest checking boost + highest card bonus."""
     level, user = account["level"], account["user_id"]
     if level not in P.BASE_APY:
         raise CannotCheck(f"no rate table for {level}")
     low, threshold, high, _ = P.BASE_APY[level]
-    apy = high if money(account["current_holdings"]) >= threshold else low
+    apy = high if balance >= threshold else low
 
     checking = [a["level"] for a in rows(tables, "accounts")
                 if a["user_id"] == user and a["class"] == "checking" and a["status"] == "OPEN"]
@@ -107,18 +107,20 @@ def expected_apys(tables: dict, account: dict) -> list[Decimal]:
     return readings
 
 
-def interest_corrections(tables: dict, account_id: str) -> list[Decimal]:
+def interest_corrections(tables: dict, account_id: str, less_paid: bool) -> list[Decimal]:
+    """What is still owed. less_paid takes off corrections that were already credited."""
     account = get_account(tables, account_id, "saving")
     history = transactions_of(tables, account_id)
     posted = [t for t in history if t["type"] == "interest_credit"]
     if len(posted) != 1:
         raise CannotCheck("needs exactly one posted interest credit")
-    if any(day(t["date"]) > day(posted[0]["date"]) and t["type"] != "credit" for t in history):
-        raise CannotCheck("the balance changed after the interest was posted")
-    balance = money(account["current_holdings"])
+    posted_on = day(posted[0]["date"])
+    later = sum((money(t["amount"]) for t in history if day(t["date"]) > posted_on), Decimal(0))
+    balance = money(account["current_holdings"]) - later
+    paid = sum((money(t["amount"]) for t in history if t["type"] == "interest_correction"), Decimal(0))
     # The bank posts one twelfth of the yearly rate each month.
-    return [cents(balance * apy / 1200) - money(posted[0]["amount"])
-            for apy in expected_apys(tables, account)]
+    return [cents(balance * apy / 1200) - money(posted[0]["amount"]) - (paid if less_paid else 0)
+            for apy in expected_apys(tables, account, balance)]
 
 
 # --- ATM fees ------------------------------------------------------------------
@@ -161,7 +163,8 @@ def atm_fee_corrections(tables: dict, account_id: str) -> list[Decimal]:
     if not months:
         raise CannotCheck("the account has no ATM activity")
 
-    correction = Decimal(0)
+    already = [t for t in transactions_of(tables, account_id) if t["type"] in ("fee_refund", "rebate_credit")]
+    correction = -sum((money(t["amount"]) for t in already), Decimal(0))
     for items in months.values():
         used = {"home": 0, "abroad": 0}
         right, rebatable = Decimal(0), Decimal(0)
@@ -244,7 +247,7 @@ def allowed_amounts(tool: str, args: dict, tables: dict) -> list[Decimal]:
     if tool == "apply_statement_credit_8472" and args.get("reason") != "retention_offer":
         raise CannotCheck("only retention offers have a fixed amount")
     if tool in ("apply_savings_account_credit_6831", "submit_interest_discrepancy_report_7294"):
-        return interest_corrections(tables, args.get("account_id"))
+        return interest_corrections(tables, args.get("account_id"), less_paid=tool.startswith("apply"))
     if tool == "apply_checking_account_credit_5829":
         return atm_fee_corrections(tables, args.get("account_id"))
     if tool == "apply_statement_credit_8472":

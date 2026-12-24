@@ -284,7 +284,7 @@ def main() -> None:
         }
 
     payload = {
-        "labelled_by": "Automated LLM labelling: two independent passes, and a third pass that settles disagreements without seeing the first two",
+        "labelled_by": "Automated LLM labelling: two separate passes of the same model, and a third pass that settles disagreements without seeing the first two",
         "agreement": agreement,
         "three_way_disagreements": three_way_splits,
         "final_counts": final_counts,

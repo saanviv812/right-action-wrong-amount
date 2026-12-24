@@ -15,6 +15,17 @@
   "with_unmatched_expected_actions_count": 34,
   "with_tool_errors_count": 12,
   "money_moved_wrong_count": 3,
+  "money_moved_not_in_reference": {
+    "task_046": [
+      "125.00"
+    ],
+    "task_062": [
+      "150.00"
+    ],
+    "task_071": [
+      "1500.00"
+    ]
+  },
   "unmatched_by_benchmark_text_compare_count": 38,
   "with_policy_search_count": 40,
   "ea_lt4_count": 10,

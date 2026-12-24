@@ -90,3 +90,12 @@ def test_spacing_search_tools_and_customer_actions_are_read_correctly() -> None:
 def test_only_balance_changes_count_as_money_moved() -> None:
     assert moves_money("discoverable:apply_savings_account_credit_6831")
     assert not moves_money("discoverable:file_debit_card_transaction_dispute_6281")
+
+
+def test_transfers_are_compared_with_the_same_pair_of_accounts() -> None:
+    def transfer(to: str, amount: float) -> dict[str, object]:
+        return {"tool": "transfer", "arguments": {
+            "source_account_id": "a", "destination_account_id": to, "amount": amount}}
+
+    diffs, max_abs = compute_money_diffs([transfer("c", 2500)], [transfer("b", 150), transfer("c", 2500)])
+    assert len(diffs) == 1 and max_abs is None

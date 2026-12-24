@@ -34,7 +34,11 @@ def exact_upper_95(hits: int, total: int) -> float | None:
     low, high = hits / total, 1.0
     for _ in range(60):  # find the rate where so few hits has a 2.5% chance
         middle = (low + high) / 2
-        chance = sum(math.comb(total, k) * middle**k * (1 - middle) ** (total - k) for k in range(hits + 1))
+        if not 0 < middle < 1:
+            break
+        # Logarithms keep the very large counts inside what a float can hold.
+        chance = sum(math.exp(math.lgamma(total + 1) - math.lgamma(k + 1) - math.lgamma(total - k + 1)
+                              + k * math.log(middle) + (total - k) * math.log1p(-middle)) for k in range(hits + 1))
         low, high = (middle, high) if chance > 0.025 else (low, middle)
     return high
 

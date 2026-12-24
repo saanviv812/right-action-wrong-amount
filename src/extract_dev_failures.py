@@ -140,6 +140,8 @@ ENTITY_ID_KEYS = (
     "card_id",
     "debit_card_id",
     "order_id",
+    "source_account_id",
+    "destination_account_id",
 )
 
 
@@ -375,6 +377,18 @@ def build_failure_record(sim: dict[str, object], entry: dict[str, object], seale
     }
 
 
+def money_not_in_reference(records: list[dict[str, object]]) -> dict[str, object]:
+    """Money the agent moved with an account pairing the reference never uses."""
+    found: dict[str, list[str]] = {}
+    for record in records:
+        expected = {(e["tool"], extract_entity_key(e["arguments"])) for e in record["expected_actions"]}  # type: ignore
+        for act in record["agent_actions"]:  # type: ignore[attr-defined]
+            amount = extract_money_fields(act["arguments"]).get("amount")
+            if moves_money(act["tool"]) and amount and (act["tool"], extract_entity_key(act["arguments"])) not in expected:
+                found.setdefault(str(record["task_id"]), []).append(amount)
+    return found
+
+
 def main() -> None:
     sealed_ids = set(json.loads(SEALED_FILE.read_text(encoding="utf-8"))["sealed_task_ids"])
     manifest = json.loads(MANIFEST_FILE.read_text(encoding="utf-8"))
@@ -444,13 +458,14 @@ def main() -> None:
             1 for r in records
             if any(d["moves_money"] and d["abs_diff"] != "0.00" for d in r["money_diffs"])  # type: ignore[attr-defined]
         ),
+        "money_moved_not_in_reference": money_not_in_reference(records),
         "unmatched_by_benchmark_text_compare_count": sum(
             1 for r in records if any(not a["benchmark_flag"] for a in r["expected_actions"])  # type: ignore[attr-defined]
         ),
         "with_policy_search_count": sum(1 for r in records if int(r["kb_search_count"]) > 0),  # type: ignore[call-overload]
         "ea_lt4_count": sum(1 for r in records if ea[str(r["task_id"])] < 4),
         "ea_ge4_count": sum(1 for r in records if ea[str(r["task_id"])] >= 4),
-        "sealed_overlap_count": 0,
+        "sealed_overlap_count": len({r["task_id"] for r in records} & sealed_ids),
     }
     OUT_SUMMARY.parent.mkdir(parents=True, exist_ok=True)
     OUT_SUMMARY.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")

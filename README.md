@@ -11,14 +11,14 @@ An automated pipeline sorted 40 failed conversations from tau2-bench banking (mo
 
 | First mistake | Conversations (of 40) |
 |---|---|
-| Wrong action, or a policy broken | 15 |
+| An action the correct solution does not include | 15 |
 | Right action, another wrong detail | 11 |
 | Right action, wrong amount | 7 |
 | Missed or unfinished step | 7 |
 
-Two independent LLM labelling passes agreed on 38 of 40 conversations (Cohen's kappa 0.93, where 1 is full agreement and 0 is chance). A third pass settled the other two.
+Two separate passes of the same LLM, each without seeing the other, agreed on 38 of 40 conversations (Cohen's kappa 0.93, where 1 is full agreement and 0 is chance). A third pass settled the other two.
 
-Code found a wrong dollar value in 9 of the 40. In 3 of them, a wrong amount of money was moved.
+Code found a wrong dollar value in at least 9 of the 40. In 3 of them the wrong amount was paid ($108.86 of error in total). In 3 others the agent moved money the correct solution does not move at all ($1,775 in total).
 
 ## How the data is kept fair
 - 20 of the 97 requests were set aside with a fixed random seed, using only the number of expected actions. They are used once, at the end.

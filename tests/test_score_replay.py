@@ -44,3 +44,5 @@ def test_verdict_order():
 def test_exact_upper_limit():
     assert round(S.exact_upper_95(0, 20), 3) == 0.168
     assert S.exact_upper_95(0, 0) is None
+    assert round(S.exact_upper_95(1, 40), 3) == 0.132
+    assert round(S.exact_upper_95(400, 5000), 3) == 0.088  # normal approximation gives 0.0875

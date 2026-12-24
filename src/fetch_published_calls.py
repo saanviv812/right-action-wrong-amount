@@ -1,11 +1,12 @@
-"""Download published conversations and keep only their money actions.
+"""Download published conversations and keep only what the two checks need.
 
 Usage: python src/fetch_published_calls.py open
        python src/fetch_published_calls.py sealed --final   (once, after the freeze)
 
-Each conversation is read in memory and thrown away. What stays is one line per
-conversation: the money tools it called, the arguments, and what the bank's
-system answered. Raw text is never saved, so nothing large builds up on disk.
+Each conversation is read in memory and thrown away. What stays in data/ is one
+line per conversation: the money tools it called with their arguments (Check one),
+and the agent's replies in order with the names of the calls that went through
+(Check two).
 A run that is already saved is skipped, so the script can be stopped and restarted.
 """
 
@@ -42,19 +43,37 @@ def get_json(url: str) -> dict:
     raise AssertionError("not reached")
 
 
-def money_calls(conversation: dict) -> list[dict]:
-    answers = {m["id"]: m for m in conversation["messages"] if m["role"] == "tool"}
-    calls = []
-    for message in conversation["messages"]:
-        for call in message.get("tool_calls") or []:
-            tool, args = tool_call(call["name"], call.get("arguments"))
-            if call["name"].startswith("unlock_") or not tool.startswith(MONEY_TOOLS):
+def went_through(answer: dict) -> bool:
+    """Bank tools report many problems as plain text that starts with 'Error'."""
+    text = (answer.get("content") or "").strip()
+    return bool(text) and not answer.get("error") and not text.lower().startswith("error")
+
+
+def read_conversation(conversation: dict) -> dict:
+    """Answers follow their calls in the same order. Some runs leave out the ids."""
+    calls, steps, messages = [], [], conversation["messages"]
+    for position, message in enumerate(messages):
+        if message["role"] == "assistant" and (message.get("content") or "").strip():
+            steps.append(["said", message["content"]])
+        made = message.get("tool_calls") or []
+        answers = messages[position + 1: position + 1 + len(made)]
+        for number, call in enumerate(made):
+            answer = answers[number] if number < len(answers) else {}
+            if answer and answer["role"] != "tool":
+                raise ValueError("a tool call is not followed by its answer")
+            if answer.get("id") and call.get("id") and answer["id"] != call["id"]:
+                raise ValueError("a tool call and its answer do not belong together")
+            if call["name"].startswith("unlock_"):
                 continue
-            answer = answers.get(call["id"], {})
-            text = (answer.get("content") or "").strip()
-            calls.append({"tool": tool, "args": args, "answer": text[:200],
-                          "accepted": bool(text) and not answer.get("error") and not text.lower().startswith("error")})
-    return calls
+            tool, args = tool_call(call["name"], call.get("arguments"))
+            if tool == "call_discoverable_user_tool":  # a tool the customer runs
+                tool = args.get("discoverable_tool_name", tool)
+            if went_through(answer):
+                steps.append(["did", tool])
+            if tool.startswith(MONEY_TOOLS):
+                calls.append({"tool": tool, "args": args, "answer": (answer.get("content") or "")[:200],
+                              "accepted": went_through(answer)})
+    return {"calls": calls, "steps": steps}
 
 
 def load_index(run: str) -> tuple[list[dict], str] | None:
@@ -91,7 +110,7 @@ def fetch_run(run: str, group: str, pool: ThreadPoolExecutor) -> str:
         conversation = get_json(f"{base}/simulations/{row['id']}.json") if base else row
         reward = row["reward"] if base else (row.get("reward_info") or {}).get("reward")
         return {"task": row["task_id"], "try": row["trial"], "solved": reward == 1.0,
-                "calls": money_calls(conversation)}
+                **read_conversation(conversation)}
 
     lines = list(pool.map(one, wanted))
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -105,7 +124,7 @@ def main() -> None:
         sys.exit("say open or sealed")
     if group == "sealed" and "--final" not in sys.argv:
         sys.exit("The sealed requests are for the final run only. Add --final to confirm the freeze is done.")
-    with ThreadPoolExecutor(32) as pool:
+    with ThreadPoolExecutor(48) as pool:
         for run in json.loads(MANIFEST.read_text(encoding="utf-8"))["submissions"]:
             print(run, fetch_run(run, group, pool), flush=True)
 

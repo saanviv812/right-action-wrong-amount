@@ -140,3 +140,19 @@ def test_check_never_loads_expected_answers():
 
 def test_more_than_two_decimals_is_held():
     assert check_amount(SAVINGS, interest("98.001"), savings_bank()).status == "hold"
+
+
+def test_after_a_credit_the_report_still_works_and_a_second_credit_is_held():
+    tables = savings_bank()
+    tables["accounts"]["s"]["current_holdings"] = "96098.00"
+    tables["bank_account_transaction_history"]["paid"] = {
+        "account_id": "s", "date": "11/14/2025", "type": "interest_correction", "amount": 98.0, "status": "posted"}
+    report = {"account_id": "s", "amount_difference": 98}
+    assert check_amount("submit_interest_discrepancy_report_7294", report, tables).status == "allow"
+    assert check_amount(SAVINGS, interest(98), tables).status == "hold"
+
+
+def test_second_fee_refund_is_held():
+    tables = atm_bank("Blue Account", (1, "atm_withdrawal", -500, "CHASE #12 LA CA"), (1, "atm_fee", -5, "FEE"),
+                      (14, "fee_refund", 2, "FEE REFUND"))
+    assert check_amount(CHECKING, refund(2), tables).status == "hold"
