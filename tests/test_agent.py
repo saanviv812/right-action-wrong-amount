@@ -96,3 +96,25 @@ def test_meter_stops_before_the_daily_limit(tmp_path):
     assert [meter(model="m"), meter(model="m")] == ["ok", "ok"]
     with pytest.raises(DailyLimitReached):
         meter(model="m")
+
+
+def test_two_meters_on_one_file_share_the_count(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    meters = [Meter(complete=lambda **_: "ok", file=tmp_path / "q.db", per_minute=999, per_day=60) for _ in range(2)]
+
+    def ask(number):
+        try:
+            return meters[number % 2](model="m")
+        except DailyLimitReached:
+            return "stopped"
+
+    with ThreadPoolExecutor(8) as pool:
+        answers = list(pool.map(ask, range(80)))
+    assert (answers.count("ok"), answers.count("stopped")) == (60, 20)
+
+
+def test_meter_waits_when_too_many_tokens_were_sent(tmp_path):
+    meter = Meter(complete=lambda **_: "ok", file=tmp_path / "q.db", per_minute=99, per_day=99, tokens_per_minute=1000)
+    assert meter.wait_for("m", 900) == 0
+    assert meter.wait_for("m", 200) > 50
+    assert meter.wait_for("other", 200) == 0

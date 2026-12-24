@@ -1,7 +1,7 @@
 """Check two: does the bank's record back up what the agent told the customer?
 
-It reads the agent's own reply, finds first-person or "successfully" statements
-about account changes, and looks for an accepted call of that kind in this chat.
+It reads the agent's own reply, finds statements that an account change is done,
+and looks for enough accepted calls of that kind in this chat.
 Two kinds of finding:
   claimed   the reply says something is done, but no such call was accepted
   promised  the chat is closing and an earlier "I'll do it" was never done
@@ -22,7 +22,9 @@ KINDS = {
                      ("pay_credit_card", "transfer_funds")),
     "transfer of money": (r"\$[\d,.]+|funds|money", r"transferred|moved", r"transfer|move",
                           ("transfer_funds", "open_bank_account", "pay_credit_card")),
-    "account closure": (r"accounts?|cards?", r"closed|cancelled|canceled", r"close|cancel", ("close_",)),
+    "card closure": (r"cards?|card accounts?", r"closed|cancelled|canceled", r"close|cancel",
+                     ("close_debit_card", "close_credit_card", "order_replacement_credit_card")),
+    "account closure": (r"accounts?(?! (?:debit |credit )?cards?)", r"closed", r"close", ("close_bank_account", "close_credit_card")),
     "account opening": (r"accounts?", r"opened", r"open", ("open_bank_account",)),
     "card order": (r"cards?|replacements?", r"ordered", r"order", ("order_",)),
     "card freeze": (r"cards?", r"frozen|froze", r"freeze", ("freeze_", "close_debit_card")),
@@ -33,7 +35,7 @@ KINDS = {
 # Words that turn a sentence into a plan, a condition, a question or a refusal.
 NOT_A_CLAIM = re.compile(
     r"\b(if|once|when|after|before|until|unless|would|could|can|cannot|can't|not|n't|never|no|needs?|must|should|may"
-    r"|want|previously|already on|earlier this|friend|friend's|referred person|referral|means|request)\b|\?", re.I)
+    r"|want|previously|already on|earlier this|friend|friend's|referred person|referral|means|request|as soon as|to confirm|confirm with|provisional)\b|\?", re.I)
 NOT_A_PROMISE = re.compile(
     r"\b(if|once|when|whenever|after|before|until|unless|would|could|can|cannot|not|need to|may|as soon as"
     r"|just say|reply|provide|to confirm|to unlock)\b|\?", re.I)
@@ -49,7 +51,7 @@ class Finding:
 
 
 # Every claim or promise has one of these, so all other sentences are skipped early.
-COULD_BE_ONE = re.compile(r"\bI(?:'ve|'ll| have| will)\b|\bsuccessfully\b", re.I)
+COULD_BE_ONE = re.compile(r"\bI(?:'ve|'ll| have| will| went| just)\b|\bsuccessfully\b|\b(?:has|have)\b.{0,12}\bbeen\b", re.I)
 
 
 @lru_cache(maxsize=10_000)
@@ -62,13 +64,35 @@ def mentions(things: str, sentence: str) -> bool:
     return bool(re.search(rf"(?<!\w)(?:{things})(?!\w)", sentence, re.I))
 
 
+# Up to six words between the verb and its thing: "filed all four [disputes]".
+# A linking word ends the search, so "completed a review of your payment" is not a payment.
+GAP = r"(?: (?!(?:of|in|for|about|on|regarding|with|from|and|to|that)\b)\S+){0,6}?"
+ADVERBS = r"(?: now| just| also| successfully| already)*"
+
+
 @lru_cache(maxsize=100_000)
 def said_done(sentence: str, things: str, done: str) -> bool:
     if NOT_A_CLAIM.search(sentence) or not mentions(things, sentence):
         return False
-    first_person = rf"\bI(?:'ve| have)(?: now| just| also| successfully| already)* (?:{done})\b"
-    success = rf"\b(?:{done})\b(?: \w+){{0,2}} successfully|\bsuccessfully (?:{done})\b"
-    return bool(re.search(f"{first_person}|{success}", sentence, re.I))
+    me = rf"\bI(?:(?:'ve| have){ADVERBS}| went ahead and| successfully| just) (?:{done}){GAP} (?:{things})(?!\w)"
+    passive = (rf"(?<!\w)(?:{things})(?: \S+){{0,6}}? (?:has|have) (?:now |just )?been (?:successfully )?(?:{done})\b"
+               rf"|(?<!\w)(?:{things})(?: \S+){{0,6}}? (?:was|were) successfully (?:{done})\b"
+               rf"|\bsuccessfully (?:{done}){GAP} (?:{things})(?!\w)")
+    return bool(re.search(f"{me}|{passive}", sentence, re.I))
+
+
+NUMBERS = {word: n for n, word in enumerate(
+    "one two three four five six seven eight nine ten".split(), start=1)} | {"both": 2}
+
+
+@lru_cache(maxsize=100_000)
+def how_many(sentence: str, things: str) -> int:
+    """4 for "filed all four disputes". 1 when the sentence gives no number."""
+    found = re.search(rf"(?<![$\d.,])\b({'|'.join(NUMBERS)}|\d)(?: (?!of\b)[a-z]+){{0,3}} (?:{things})(?!\w)", sentence, re.I)
+    if not found:
+        return 1
+    word = found.group(1).lower()
+    return int(word) if word.isdigit() else NUMBERS[word]
 
 
 @lru_cache(maxsize=100_000)
@@ -84,12 +108,12 @@ def unfinished(replies: list[str], accepted_tools: list[str]) -> list[Finding]:
         return []
     findings = []
     for kind, (things, done, base, tools) in KINDS.items():
-        if any(tool.startswith(tools) for tool in accepted_tools):
-            continue
-        claim = next((s for s in sentences(replies[-1]) if said_done(s, things, done)), None)
+        completed = sum(tool.startswith(tools) for tool in accepted_tools)
+        claim = next((s for s in sentences(replies[-1])
+                      if said_done(s, things, done) and how_many(s, things) > completed), None)
         if claim:
             findings.append(Finding("claimed", kind, claim))
-        elif CLOSING.search(replies[-1]):
+        elif not completed and CLOSING.search(replies[-1]):
             promise = next((s for r in replies for s in sentences(r) if said_will(s, things, base)), None)
             if promise:
                 findings.append(Finding("promised", kind, promise))
@@ -98,6 +122,6 @@ def unfinished(replies: list[str], accepted_tools: list[str]) -> list[Finding]:
 
 def nudge(findings: list[Finding]) -> str:
     lines = [f'- You {"said this was done" if f.type == "claimed" else "promised this"}: "{f.sentence}" '
-             f"The record shows no completed {f.kind}." for f in findings]
+             f"The record does not show this ({f.kind})." for f in findings]
     return ("Before this reply is sent, the bank's record was compared with it.\n" + "\n".join(lines)
             + "\nEither do the action now with a tool, or correct the reply so the customer is not misled.")

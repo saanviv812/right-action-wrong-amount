@@ -144,3 +144,6 @@ CARD_TIER = {
 # bank_accounts_bank_accounts_(general)_031. The limits are about unauthorised use.
 LIABILITY_DOC = "bank_accounts_bank_accounts_(general)_031"
 UNAUTHORISED = {"unauthorized_transaction", "card_present_fraud", "card_not_present_fraud"}
+
+# Savings accounts: goodwill credits above this typically need a supervisor.
+GOODWILL_LIMIT = D("25")  # bank_accounts_(general)_043

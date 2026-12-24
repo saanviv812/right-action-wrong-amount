@@ -18,6 +18,7 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from . import policy_tables as P
 
 CENT = Decimal("0.01")
+LARGEST = Decimal(10) ** 9  # anything above this is a typing fault, not an amount
 
 
 @dataclass
@@ -36,9 +37,12 @@ class CannotCheck(Exception):
 def money(value) -> Decimal:
     """Turn 98, '98.00', '$1,245.30' or 98.0 into an exact Decimal."""
     try:
-        return Decimal(str(value).replace("$", "").replace(",", "").strip())
+        amount = Decimal(str(value).replace("$", "").replace(",", "").strip())
     except InvalidOperation as error:
         raise CannotCheck(f"{value!r} is not an amount") from error
+    if not amount.is_finite() or abs(amount) > LARGEST:
+        raise CannotCheck(f"{value!r} is not an amount")
+    return amount
 
 
 def cents(value: Decimal) -> Decimal:
@@ -261,8 +265,12 @@ def check_amount(tool: str, args: dict, tables: dict) -> Verdict:
     field_name, rule = COVERED[tool]
     if args.get(field_name) is None:
         return Verdict("not_covered", rule, f"{field_name} was not given")
+    if any(isinstance(value, (list, dict)) for value in args.values()):
+        return Verdict("not_covered", rule, "a detail is a list where one value was expected")
     try:
         proposed = money(args[field_name])
+        if args.get("credit_type") == "goodwill_credit" and proposed > P.GOODWILL_LIMIT:
+            return Verdict("hold", rule, f"a goodwill credit over ${P.GOODWILL_LIMIT} needs a supervisor", proposed)
         allowed = allowed_amounts(tool, args, tables)
     except CannotCheck as why:
         return Verdict("not_covered", rule, str(why))

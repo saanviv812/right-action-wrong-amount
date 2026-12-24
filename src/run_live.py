@@ -12,6 +12,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import openai
 from dotenv import load_dotenv
 from loguru import logger
 from tau2.data_model.simulation import SimulationRun
@@ -91,6 +92,8 @@ def main() -> None:
             return describe(run_one(*job, ROOT / "data" / "live" / "pilot"))
         except DailyLimitReached as stop:
             return f"{job[0]['id']} {job[1]} not run: {stop}"
+        except openai.APIError as error:  # this chat is lost and can be run again, the others go on
+            return f"{job[0]['id']} {job[1]} STOPPED BY THE MODEL SERVICE: {type(error).__name__}"
 
     with ThreadPoolExecutor(3) as pool:
         for line in pool.map(work, jobs):

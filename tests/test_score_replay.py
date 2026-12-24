@@ -23,11 +23,17 @@ def test_groups_and_gap():
 
 def test_first_accepted_amount_counts_once():
     units = S.score_conversation([call(5, accepted=False), call(20), call(50)], RIGHT, TABLES)
-    assert [u["proposed"] for u in units] == ["20"]
+    assert [(u["proposed"], u["group"]) for u in units] == [("20", "wrong"), ("50", "later credit")]
+
+
+def test_an_amount_that_is_not_a_number_has_its_own_group():
+    unit, = S.score_conversation([call("five")], RIGHT, TABLES)
+    assert (unit["group"], unit["decision"]) == ("unreadable", "not_covered")
 
 
 def units(group, decision, count, requests):
     return [{"group": group, "decision": decision, "task": f"t{i % requests}", "proposed": "1",
+             "tool": TOOL, "place": "k", "readings": 1,
              "gap": "1" if group == "wrong" else "0"} for i in range(count)]
 
 

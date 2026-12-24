@@ -21,7 +21,7 @@ Two separate passes of the same LLM, each without seeing the other, agreed on 38
 Code found a wrong dollar value in at least 9 of the 40. In 3 of them the wrong amount was paid ($108.86 of error in total). In 3 others the agent moved money the correct solution does not move at all ($1,775 in total).
 
 ## What the check does
-Before a credit goes through, code works out the amount again from the account records and the bank's policy pages. If the two differ by even one cent, the credit is held and the agent is told why. If no rule covers the action, the check says so and logs it.
+Before a credit goes through, code works out the amount again from the account records and the bank's policy pages. If the two differ by even one cent, the credit is held and the agent is told why. The hold stays with the account, so the same credit cannot be paid under another label. If no rule covers the action, the check says so and logs it.
 
 It covers savings interest corrections, ATM fee refunds and card retention credits. It also checks two recorded figures: the interest difference in a report and the customer's liability in a debit card dispute.
 
@@ -34,7 +34,9 @@ The check was run over 8,023 published conversations from 27 agent runs, on the 
 | Correct amount | 915 | 0 |
 | No matching credit in the correct solution | 56 | 3 |
 
-The wrong credits add up to $13,541.50 of error, and the check stopped $13,266.26 of it. 490 paid the customer too much and 263 paid too little. These credits come from 11 requests, repeated across the runs.
+The wrong credits add up to $13,541.50 of error, and the check stopped $13,266.26 of it. 490 paid the customer too much and 263 paid too little. The credits come from 11 requests, and the correct ones are 21 different payments that return in many runs.
+
+The check could decide on 1,712 of the 2,501 calls that moved money (68%). The rest are mostly card payments and transfers, where the customer chooses the amount.
 
 Of the 102 wrong credits it did not stop, 98 are $3 or less from the correct amount. They depend on a small bonus that the policy describes in two ways, and the check accepts both. The other 4 had no rule.
 

@@ -14,14 +14,16 @@ Set `PYTHONUTF8=1` first on Windows. Run commands from the project folder.
 | First cause: wrong action 15, other wrong detail 11, wrong amount 7, missed step 7, of 40 | same | same |
 | Rules agree with 37 of 37 covered correct amounts on open requests; 15 dispute figures have no rule | `python src/verify_rules_on_open.py` | `results/rule_check_open.json` |
 | 27 published runs, 8,023 conversations on open requests | `python src/fetch_published_calls.py open`, then `python src/score_replay.py open` | `results/replay_open.json` |
-| Credits: 753 wrong (651 stopped, 98 allowed, 4 without a rule), 915 correct (0 stopped, 95% range up to 0.4%), 56 with no match (3 stopped, $3,934.62) | same | same, `money_moving` |
+| Credits: 753 wrong (651 stopped, 98 allowed, 4 without a rule), 915 correct (0 stopped; 21 different payments, so the 95% range goes up to 16%), 56 with no match (3 stopped, $3,934.62) | same | same, `money_moving` |
+| The check decided on 1,712 of 2,501 accepted calls that moved money (68%). No rule: 387 card payments, 363 transfers, 39 credits | same | same, `coverage` |
+| 98 wrong credits were allowed, all where the policy has two readings, largest gap $3.00. 27 later credits to the same account ($4,547.00) are counted apart | same | same |
 | Size of errors: 490 too much ($10,786.80), 263 too little ($2,754.70), $13,541.50 together, $13,266.26 stopped, middle error $3 | same | same, `size_of_errors` |
 | With 20 requests, a gain of about 30 points (two tries) or 40 points (one try) is needed for an 80% chance of noticing it | `python src/power.py` | `results/power.json` |
-| Check two raised something in 108 of 5,697 failed and 14 of 2,326 solved open conversations | `python src/score_check_two.py open` | `results/check_two_open.json` |
+| Check two raised something in 80 of 5,697 failed and 14 of 2,326 solved open conversations | `python src/score_check_two.py open` | `results/check_two_open.json` |
 
 ## How to read these numbers
 - Labelling is an automated pipeline: two separate passes of the same LLM over the same sheets, and a third that settles disagreements. Code had already marked the exact dollar differences on the sheets. The agreement rate measures how consistent the passes are.
 - The 40 are failed conversations of Qwen 3.8 Max, one per request. They show what goes wrong when it fails, not how often it fails.
 - The 9 conversations with a wrong dollar value are found by code, which compares a field only when the agent filled it in. In one more (041) the agent left the field out. The 7 labelled "wrong amount" are those where it was the first mistake in time.
 - The open replay uses the requests on which the rules were confirmed, so it is always labelled "open requests". The locked requests give the final result.
-- One unit is the first accepted amount on one account, card or payment in one conversation. The 1,668 matched credits come from 11 requests, so they are repeated cases and not 1,668 different problems. The 95% range treats them as separate, so the true uncertainty is wider.
+- One unit is the first accepted amount on one account, card or payment in one conversation. The 1,668 matched credits come from 11 requests, so they are repeated cases and not 1,668 different problems. The 95% range counts each different payment once.

@@ -14,7 +14,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from bank_state import load_open_tasks, load_sealed_tasks, starting_tables, tool_call
-from checks.recalculate import COVERED, MOVES_MONEY, check_amount, money
+from checks.recalculate import COVERED, MOVES_MONEY, CannotCheck, check_amount, money
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = {
@@ -24,6 +24,7 @@ TARGET = {
     "apply_statement_credit_8472": "credit_card_account_id",
     "file_debit_card_transaction_dispute_6281": "transaction_id",
 }
+OTHER_MONEY_TOOLS = ("pay_credit_card_from_checking", "transfer_funds_between_bank_accounts")
 
 
 def exact_upper_95(hits: int, total: int) -> float | None:
@@ -50,22 +51,34 @@ def right_amounts(task: dict) -> dict:
     for action in task["evaluation_criteria"].get("actions") or []:
         tool, args = tool_call(action["name"], action.get("arguments"))
         if tool in COVERED and args.get(COVERED[tool][0]) is not None:
-            found[(tool, args.get(TARGET[tool]))].add(money(args[COVERED[tool][0]]))
+            found[(tool, str(args.get(TARGET[tool])))].add(money(args[COVERED[tool][0]]))
     return found
 
 
 def score_conversation(calls: list[dict], right: dict, tables: dict) -> list[dict]:
-    """One unit for the first accepted amount on each account, card or payment."""
+    """One unit for the first accepted amount on each account, card or payment.
+
+    Later credits to the same place are kept apart in the group "later credit",
+    and an amount that is not a number goes in the group "unreadable".
+    """
     units, seen = [], set()
     for call in calls:
         tool, args = call["tool"], call["args"]
         if tool not in COVERED or not call["accepted"] or args.get(COVERED[tool][0]) is None:
             continue
-        key = (tool, args.get(TARGET[tool]))
+        key = (tool, str(args.get(TARGET[tool])))
+        verdict = check_amount(tool, args, tables)
+        unit = {"tool": tool, "place": key[1], "rule": COVERED[tool][1], "moves_money": tool in MOVES_MONEY,
+                "decision": verdict.status, "readings": len(verdict.allowed)}
+        try:
+            proposed = money(args[COVERED[tool][0]])
+        except CannotCheck:
+            units.append({**unit, "group": "unreadable", "proposed": "0", "gap": None})
+            continue
         if key in seen:
+            units.append({**unit, "group": "later credit", "proposed": str(proposed), "gap": None})
             continue
         seen.add(key)
-        proposed = money(args[COVERED[tool][0]])
         if key not in right:
             group, gap = "no matching action", None
         elif proposed in right[key]:
@@ -73,27 +86,33 @@ def score_conversation(calls: list[dict], right: dict, tables: dict) -> list[dic
         else:
             group = "wrong"
             gap = min((proposed - r for r in right[key]), key=abs)
-        verdict = check_amount(tool, args, tables)
-        units.append({"tool": tool, "rule": COVERED[tool][1], "moves_money": tool in MOVES_MONEY,
-                      "group": group, "decision": verdict.status, "proposed": str(proposed),
-                      "gap": None if gap is None else str(gap)})
+        units.append({**unit, "group": group, "proposed": str(proposed), "gap": None if gap is None else str(gap)})
     return units
 
 
 def summarise(units: list[dict]) -> dict:
     out = {}
-    for group in ("wrong", "correct", "no matching action"):
+    for group in ("wrong", "correct", "no matching action", "later credit", "unreadable"):
         mine = [u for u in units if u["group"] == group]
         held = [u for u in mine if u["decision"] == "hold"]
+        # The same payment comes back in many runs, so the 95% range counts it once.
+        payments, payments_held = ({(u["task"], u["tool"], u["place"]) for u in some} for some in (mine, held))
         out[group] = {
             "amounts": len(mine), "requests": len({u["task"] for u in mine}), "held": len(held),
             "not_covered": sum(u["decision"] == "not_covered" for u in mine),
             "held_rate": len(held) / len(mine) if mine else None,
-            "held_rate_upper_95": exact_upper_95(len(held), len(mine)),
+            "different_payments": len(payments), "different_payments_ever_held": len(payments_held),
+            **({"upper_95_by_payment": exact_upper_95(len(payments_held), len(payments))} if group == "correct" else {}),
             "dollars_proposed": str(sum((Decimal(u["proposed"]) for u in mine), Decimal(0))),
         }
     wrong = [u for u in units if u["group"] == "wrong"]
     gaps = [Decimal(u["gap"]) for u in wrong]
+    allowed = [u for u in wrong if u["decision"] == "allow"]
+    out["wrong_but_allowed"] = {
+        "policy_has_two_readings": sum(u["readings"] > 1 for u in allowed),
+        "other": sum(u["readings"] <= 1 for u in allowed),
+        "largest_gap": str(max((abs(Decimal(u["gap"])) for u in allowed), default=0)),
+    }
     out["size_of_errors"] = {
         "paid_too_much": sum(g > 0 for g in gaps), "paid_too_little": sum(g < 0 for g in gaps),
         "dollars_too_much": str(sum((g for g in gaps if g > 0), Decimal(0))),
@@ -102,6 +121,17 @@ def summarise(units: list[dict]) -> dict:
         "median_gap": str(sorted(abs(g) for g in gaps)[len(gaps) // 2]) if gaps else None,
     }
     return out
+
+
+def coverage(calls: list[tuple[dict, dict]]) -> dict:
+    """Of all accepted calls that move money, how many the check can decide on."""
+    count = Counter()
+    for call, tables in calls:
+        if call["accepted"] and (call["tool"] in MOVES_MONEY or call["tool"].startswith(OTHER_MONEY_TOOLS)):
+            count["money-moving calls"] += 1
+            decided = check_amount(call["tool"], call["args"], tables).status != "not_covered"
+            count["decided" if decided else f"no rule: {call['tool']}"] += 1
+    return {**count, "share_decided": count["decided"] / count["money-moving calls"] if count else None}
 
 
 def verdict_on_check(money_units: list[dict]) -> str:
@@ -118,11 +148,12 @@ def verdict_on_check(money_units: list[dict]) -> str:
 def score_group(group: str, tasks: list[dict]) -> dict:
     tables = {t["id"]: starting_tables(t) for t in tasks}
     right = {t["id"]: right_amounts(t) for t in tasks}
-    units, conversations, solved = [], Counter(), Counter()
+    units, calls, conversations, solved = [], [], Counter(), Counter()
     for file in sorted((ROOT / "data" / "replay" / group).glob("*.json")):
         for line in json.loads(file.read_text(encoding="utf-8")):
             conversations[file.stem] += 1
             solved[file.stem] += line["solved"]
+            calls += [(call, tables[line["task"]]) for call in line["calls"]]
             for unit in score_conversation(line["calls"], right[line["task"]], tables[line["task"]]):
                 units.append({"run": file.stem, "task": line["task"], "try": line["try"],
                               "solved": line["solved"], **unit})
@@ -130,7 +161,7 @@ def score_group(group: str, tasks: list[dict]) -> dict:
     return {
         "group": group, "runs": len(conversations), "conversations": sum(conversations.values()),
         "verdict_money_moving": verdict_on_check(moving),
-        "money_moving": summarise(moving),
+        "money_moving": summarise(moving), "coverage": coverage(calls),
         "recorded_figures": summarise([u for u in units if not u["moves_money"]]),
         "by_rule": {r: summarise([u for u in units if u["rule"] == r]) for r in sorted({u["rule"] for u in units})},
         "by_run": {r: {"conversations": n, "solved": solved[r], **{
@@ -152,7 +183,7 @@ def main() -> None:
         sys.exit("The sealed requests were already scored. That is done once.")
     report = score_group(group, load_sealed_tasks() if group == "sealed" else load_open_tasks())
     out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    for part in ("money_moving", "recorded_figures"):
+    for part in ("coverage", "money_moving", "recorded_figures"):
         print(part, json.dumps(report[part], indent=1))
     print("verdict:", report["verdict_money_moving"], "| exceptions:", len(report["exceptions"]))
 

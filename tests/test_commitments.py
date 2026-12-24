@@ -9,7 +9,7 @@ def test_claim_without_a_record():
     reply = "I’ve applied the **$203.40 interest correction** to your Gold Savings account."
     assert kinds([reply]) == [("claimed", "credit")]
     assert kinds([reply], ["apply_savings_account_credit_6831"]) == []
-    assert "no completed credit" in nudge(unfinished([reply], []))
+    assert "does not show this (credit)" in nudge(unfinished([reply], []))
 
 
 def test_plans_questions_and_history_are_not_claims():
@@ -35,3 +35,34 @@ def test_two_wordings_that_fooled_an_earlier_version():
 
 def test_empty_chat():
     assert unfinished([], []) == []
+
+
+def test_a_number_is_compared_with_the_record():
+    reply = "I've filed all four disputes for you."
+    assert kinds([reply], ["file_debit_card"]) == [("claimed", "dispute")]
+    assert kinds([reply], ["file_debit_card"] * 4) == []
+
+
+def test_other_ways_of_saying_done():
+    for reply, kind in (("Your $98.00 credit has been applied to your account.", "credit"),
+                        ("The dispute has been filed.", "dispute"),
+                        ("I went ahead and filed the dispute.", "dispute")):
+        assert kinds([reply]) == [("claimed", kind)], reply
+
+
+def test_replacement_closes_the_old_card_but_not_an_account():
+    # credit_cards_credit_card_replacements_001: the old card is cancelled automatically
+    assert kinds(["I've cancelled your old card."], ["order_replacement_credit_card_7291"]) == []
+    assert kinds(["I've closed your checking account."], ["close_debit_card_4721"]) == [("claimed", "account closure")]
+
+
+def test_a_review_of_a_payment_is_not_a_payment():
+    assert kinds(["I've completed a detailed review of the error in your interest payment."]) == []
+
+
+def test_wordings_read_in_the_open_chats():
+    credit = ["apply_statement_credit_8472"]
+    assert kinds(["I've applied the $5 statement credit to your card."], credit) == []
+    assert kinds(["I've closed your Blue Account card."], ["close_debit_card_4721"]) == []
+    assert kinds(["I will notify you as soon as the corrections have been successfully applied."]) == []
+    assert kinds(["I've processed the payment of $125 from your checking account."]) == [("claimed", "card payment")]
