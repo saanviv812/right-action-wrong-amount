@@ -18,7 +18,7 @@ Set `PYTHONUTF8=1` first on Windows. Run commands from the project folder.
 | The check decided on 1,712 of 2,501 accepted calls that moved money (68%). No rule: 387 card payments, 363 transfers, 39 credits | same | same, `coverage` |
 | 98 wrong credits were allowed, all where the policy has two readings, largest gap $3.00. 27 later credits to the same account ($4,547.00) are counted apart, and the whole gate holds all 27. It holds no correct credit | same | same |
 | Size of errors: 490 too much ($10,786.80), 263 too little ($2,754.70), $13,541.50 together, $13,266.26 stopped, middle error $3 | same | same, `size_of_errors` |
-| Open, recorded figures: 403 of 1,168 wrong stopped, 4 of 1,022 correct stopped. Dispute liability alone: 116 of 782 wrong, 4 of 721 correct | same | same, `recorded_figures`, `by_rule` |
+| Open, recorded figures: 403 of 1,168 wrong stopped, 4 of 1,022 correct stopped. Of the wrong ones, 627 had no rule and 138 passed (126 where the policy has two readings, largest gap $501). Dispute liability alone: 116 of 782 wrong, 4 of 721 correct | same | same, `recorded_figures`, `by_rule` |
 | Open, wrong credits by rule: ATM fees 371 of 371, savings interest 274 of 372, retention 6 of 10. Two requests (074, 097) supply 438 of 753 | `python src/build_site_data.py` | `site/public/results/results.json` |
 | With 20 requests, a gain of about 30 points (two tries) or 40 points (one try) is needed for an 80% chance of noticing it | `python src/power.py` | `results/power.json` |
 | Check two raised something in 82 of 5,697 failed and 11 of 2,326 solved open conversations | `python src/score_check_two.py open` | `results/check_two_open.json` |
@@ -28,8 +28,25 @@ Set `PYTHONUTF8=1` first on Windows. Run commands from the project folder.
 | Locked: the check decided on 87 of 218 accepted calls that moved money (40%). No rule: 130 transfers, 1 credit | same | same, `coverage` |
 | Locked, recorded figures: 54 of 54 wrong stopped, 0 of 30 correct stopped, all from the same request | same | same, `recorded_figures` |
 | Locked: Check two raised 19 of 1,517 failed and 2 of 564 solved chats | `python src/score_check_two.py sealed` (once) | `results/check_two_sealed.json` |
-| Check two was right in 8 of 21 raised chats (95% range 21% to 59%); 3 of 40 quiet failed chats had something unfinished (3% to 20%). The two passes agreed on 61 of 61. Two of the quiet sheets were empty chats, counted as finished. Limit was 80%, so it only logs | `python src/check_two_labels.py score` | `results/check_two_accuracy.json` |
+| Check two was right in 8 of 21 raised chats (95% range 21% to 59%); 3 of 40 quiet failed chats had something unfinished (3% to 20%). The two passes agreed on 61 of 61. Of the 13 false alarms, 11 are promises and 2 are claims. 14 of the 21 raised chats come from two requests, so the range is wider than it looks. Two of the quiet sheets were empty chats, counted as finished. Limit was 80%, so it only logs | `python src/check_two_labels.py score` | `results/check_two_accuracy.json` |
 | Pilot: 1 of 10 chats solved, 29.6 agent calls per chat, 38 chats fit the free limit in 3 days, so no live comparison | `python src/run_live.py pilot`, then `python src/summarise_pilot.py` | `results/pilot.json` |
+
+## Credits by request (open)
+From `by_request` in `results/replay_open.json`. The share of wrong amounts runs from 1% to 74%.
+
+| Request | Wrong | Correct |
+|---|---|---|
+| 045 | 3 | 45 |
+| 047 | 1 | 78 |
+| 048 | 5 | 54 |
+| 049 | 1 | 39 |
+| 072 | 62 | 107 |
+| 073 | 86 | 175 |
+| 074 | 223 | 116 |
+| 093 | 40 | 48 |
+| 095 | 66 | 23 |
+| 096 | 51 | 112 |
+| 097 | 215 | 118 |
 
 ## How to read these numbers
 - Labelling is an automated pipeline: two separate passes of the same LLM over the same sheets, and a third that settles disagreements. Code had already marked the exact dollar differences on the sheets. The agreement rate measures how consistent the passes are.

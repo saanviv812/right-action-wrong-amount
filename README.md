@@ -55,7 +55,7 @@ The check was run over 8,023 published conversations from 27 agent runs, on the 
 
 The wrong credits add up to $13,541.50 of error, and the check stopped $13,266.26 of it. 490 paid the customer too much and 263 paid too little. Half of the errors are $3 or less, and two of the 11 requests supply 438 of the 753. The correct credits are 21 different payments that return in many runs. Counted that way, 0 of 21 were stopped, so the true rate could be as high as 16%.
 
-The two recorded figures are counted apart: the check stopped 403 of 1,168 wrong ones and 4 of 1,022 correct ones. Most of the rest are dispute figures without a rule. By rule, wrong credits stopped were 371 of 371 for ATM fees, 274 of 372 for savings interest and 6 of 10 for retention credits.
+The two recorded figures are counted apart: the check stopped 403 of 1,168 wrong ones and 4 of 1,022 correct ones. 627 of the wrong ones had no rule, and 138 passed, mostly where the policy has two readings. By rule, wrong credits stopped were 371 of 371 for ATM fees, 274 of 372 for savings interest and 6 of 10 for retention credits.
 
 The check could decide on 1,712 of the 2,501 calls that moved money (68%). The rest are mostly card payments and transfers, where the customer chooses the amount.
 
@@ -68,19 +68,19 @@ The code was frozen first, with a fingerprint of every file in [results/freeze.j
 |---|---|---|
 | Wrong amount | 58 | 58 |
 | Correct amount | 27 | 0 |
-| No matching credit in the correct solution | 1 | 0 |
+| Credit the correct solution does not have ($140.00) | 1 | 0 |
 
-The 58 wrong credits add up to $1,296.20 of error. All 85 wrong and correct credits are the same payment, a savings interest correction, entered by different agents. The plan's rule needs at least three requests with wrong and three with correct credits, so the verdict is "log only, not enough evidence". The check could decide on 87 of the 218 calls that moved money (40%). 130 of the others are transfers between accounts.
+The 58 wrong credits add up to $1,296.20 of error. All 85 wrong and correct credits are the same payment, a savings interest correction, entered by different agents. One payment cannot give a useful error rate: the 95% range for correct credits stopped is 0% to 98%. It is also close to open request 095, with the same account type, balance and rate. The plan's rule needs at least three requests with wrong and three with correct credits, so the verdict is "log only, not enough evidence". The check could decide on 87 of the 218 calls that moved money (40%). 130 of the others are transfers between accounts.
 
 **What this means for a bank:** the locked test covers one payment, so it cannot support blocking. The next step is logging until the check has seen at least 20 wrong and 20 correct credits, each from three or more kinds of request. [LAUNCH.md](LAUNCH.md) has the stages and the number that switches it off.
 
-**The reply check:** a second check compares what the agent says it did with the calls that went through. On the locked requests it raised 21 of 2,081 chats, and 8 of the 21 really had something unfinished (95% range 21% to 59%). In a sample of 40 failed chats that it did not raise, 3 had something unfinished. The plan asked for 80%, so this check is used for logging only. Most false alarms are plans the agent mentioned early and carried out later. The chats were labelled by an automated pipeline: two separate passes of the same LLM, without knowing which chats were raised. They agreed on all 61.
+**The reply check:** a second check compares what the agent says it did with the calls that went through. On the locked requests it raised 21 of 2,081 chats, and in 8 of the 21 the agent had said something was done, or would be, before the records showed it (95% range 21% to 59%). In a sample of 40 failed chats that it did not raise, 3 had something unfinished. The plan asked for 80%, so this check is used for logging only. 11 of the 13 false alarms are about promises, so a next version should judge a promise only when the chat has really ended. The chats were labelled by an automated pipeline: two separate passes of the same LLM, without knowing which chats were raised. They agreed on all 61.
 
 **Live chats:** a pilot of 10 chats with a free model solved 1 request. The plan's size rule allows a live comparison only when at least 40 chats fit the free limit and at least 2 pilot chats are solved. 38 fit, so there is no live comparison of requests solved.
 
 ## How the data is kept fair
 - 20 of the 74 requests with four or more expected actions were set aside with a fixed random seed. They are used once, at the end.
-- The test plan and its pass marks were written before any test run: [TEST_PLAN.md](TEST_PLAN.md).
+- The pass marks for the amount check were written before any published chat was replayed, and they never changed. Other parts of the plan were updated after the open replay and during the pilot, and all of it was frozen before the locked requests were opened: [TEST_PLAN.md](TEST_PLAN.md).
 - Every number and the command behind it: [EVIDENCE.md](EVIDENCE.md).
 
 ## Run it
