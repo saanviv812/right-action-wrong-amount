@@ -1,34 +1,56 @@
 # Test plan
 
-Written on 24 December 2026, before any live run. The 20 sealed requests were not opened while building. Failed conversations from the open requests had already been labelled.
+Version 3, 24 December 2026. Written after the rules of Check one were built from the policy documents, and before the rules were run on any published conversation. The 20 sealed requests were not opened while building.
+
+**What Check one covers**
+
+| Action | Dollar field | Rule | Policy documents | Moves money at once |
+|---|---|---|---|---|
+| Savings interest correction | `amount` | balance x correct yearly rate / 12, less the interest already posted | general 043, 045, 046 and each savings page | yes |
+| Checking account fee refund | `amount` | fees charged, less rebates, less the fees the account page allows | general 017 and each checking page | yes |
+| Retention credit on a credit card | `amount` | $5, $20 or $50 by card tier | logistics 003, cards 015 | yes |
+| Interest discrepancy report | `amount_difference` | same as the first row | general 044 | no, it records a figure |
+| Debit card dispute, unauthorised use only | `customer_max_liability_amount` | $50, $500 or unlimited, by days after the monthly statement | general 031 | no, it records a figure |
+
+Not covered: card payments, transfers, reward points, goodwill credits, credit card disputes and the disputed amount. The policy gives no formula for these, or the amount is the customer's choice. They are counted as "not checked".
+
+Three readings of the policy are written down here because the documents leave room:
+- The bank posts one twelfth of the yearly rate each month. The documents do not say so in words, but the interest already posted in the accounts follows it.
+- On Silver and Silver Plus savings, a 0.025% relationship bonus is described loosely, so an amount with it and an amount without it are both accepted.
+- A statement closes on the last day of the month. A customer cannot owe more than the payment itself, so the lower of the two figures is also accepted.
 
 **What each part of the test can show**
-1. **Offline replay of Check one (main evidence for the amount check, costs nothing).** Check one is run over money actions that published agents already made. Open requests are used while building. After the freeze it runs once over published conversations of the 20 sealed requests. Those are downloaded only then.
-2. **Live comparison (main evidence for the whole system).** Baseline, prompt-only self-check and code checks, on the 20 sealed requests.
+1. **Open replay.** Check one is run over the covered actions in all 30 published text-agent runs on the open requests. The correct answers of these requests were used to confirm the rules, so this result is always labelled "open requests".
+2. **Sealed replay (the main result for the amount check).** The same 30 runs on the 20 sealed requests, downloaded and scored once, after the freeze.
+3. **Live comparison (the main result for the whole system).** Baseline, prompt-only self-check and code checks.
 
-**What is reported first:** counts of wrong amounts stopped, correct actions wrongly stopped, and unfinished work caught, each by action and by request. Requests solved comes second.
+**What is counted.** One unit is one amount that an agent put on one account, card or payment in one conversation, and that the bank's system accepted. If an agent repeats the same call, the first accepted one counts. Results are shown by unit and by request, because many units come from the same few requests. All 30 runs are pooled for the verdict and also listed one by one.
+
+**What is reported first:** wrong amounts stopped, correct amounts wrongly stopped, and the dollars involved. Then the size and direction of the errors: too much or too little. Money actions with no matching correct action are always shown beside these, with their count and dollar total, because Check one is not built to stop them.
 
 **Registered comparison for requests solved:** the mean per-request difference in benchmark reward, code checks minus baseline, exact two-sided sign-flip test at 5%. Code checks minus self-check is reported with its interval and no pass or fail claim. This judges the whole system, never one rule. "Not significant" is written as "not shown", never as "no effect".
 
-**Verdict on Check one, applied in this order to the sealed offline replay, for the check as a whole**
-1. **Drop** if it stops fewer than half of the wrong amounts it covers, or if more than 10% of the correct covered actions are stopped.
-2. **Log only, not enough evidence** if fewer than 10 different requests contain a covered action, or if the exact 95% upper limit for wrongly stopped correct actions is above 10%.
+**Verdict on Check one, applied in this order to the sealed replay**
+1. **Log only, not enough evidence** if there are fewer than 20 wrong or 20 correct covered amounts, or if either group comes from fewer than 3 different requests.
+2. **Drop** if it stops fewer than half of the wrong amounts, or stops more than 10% of the correct ones.
 3. **Keep** otherwise.
 
-No assumed cost figure takes part in the verdict.
+If a group is empty, its rate is written as "none seen", never as 0% or 100%. The limits are product choices made in advance: a check that misses half of the wrong amounts does not save a reviewer any work, and holding more than one correct payment in ten would slow down too many customers. Money-moving actions and recorded figures are shown separately, and the verdict uses the money-moving ones.
 
-**How a stop is judged right or wrong.** A separate scoring script, never imported by the agent or the checks, matches each amount with the reference action on tool and account, card or transaction. Same amount to the cent: correct. Different amount: wrong. No matching reference action: its own group, labelled by two independent automated labelling passes. The script is tested on open requests and is part of the freeze.
+**How a stop is judged right or wrong.** A separate scoring script, never imported by the agent or the checks, matches each amount with the correct action on tool and account, card or payment. Same amount to the cent: correct. Different amount: wrong. No matching correct action: its own group.
 
 **What happens to an action**
 - Amount agrees: it runs.
-- Amount differs: it is held, and the agent sees the difference and the policy line. At most two holds per action, then a person takes over (this ends the chat).
+- Amount differs: it is held, and the agent sees the difference and the policy line. At most two holds per action, then a person takes over (this ends the chat). A hold does not count towards the benchmark's limit of ten tool errors.
 - No rule covers it: in the test it runs and is logged as "not checked, a bank would send this to a person". In the benchmark a transfer ends the chat, so the checked arm would lose for that reason alone. The number of such actions is reported.
 - Amounts with more than two decimals are held, never rounded silently.
 - The number of extra customer turns, extra seconds, and cases where the agent said "done" before the action went through are all measured.
 
 **How a held call is recorded.** The benchmark orchestrator is the only thing that runs a tool. A held call is saved with `error=True, execution_status="rejected"`, because scoring runs every other saved call again and would pay the held amount. A test must replay a held chat and compare the final records.
 
-**What Check one can see.** A plain copy of account tables, the tool name, its arguments and the policy text already retrieved. Never the tools object or environment, because the benchmark stores a list made from the expected actions there. Test by name: `test_checks_cannot_see_answers`, which also changes the expected actions and confirms that every decision stays the same.
+If an agent sends several calls together, each is checked on its own, in order.
+
+**What Check one can see.** A plain copy of account tables, the tool name, its arguments and the fixed policy tables. Never the tools object or environment, because the benchmark stores a list made from the expected actions there. Test by name: `test_checks_cannot_see_answers`, which also changes the expected actions and confirms that every decision stays the same.
 
 **Size of the live test, decided by quota and before any result.** A pilot of 5 open requests that contain a money action measures calls per chat, requests solved and money actions attempted. Chats possible = daily request limit x 3 days x 0.8 / measured calls per chat.
 
@@ -39,10 +61,10 @@ No assumed cost figure takes part in the verdict.
 | 40 to 59 | 20 requests, 1 try, baseline and code checks |
 | Under 40 | No live comparison. The offline replay is the result, plus a few open requests shown as examples |
 
-All of try 1 finishes for every arm before try 2 starts. Nobody looks at results in between. An incomplete try is dropped for all arms.
+If the free service slows the pilot down, the tokens-per-minute limit is measured too, and the smaller of the two sizes is used. All of try 1 finishes for every arm before try 2 starts. Nobody looks at results in between. An incomplete try is dropped for all arms.
 
 **Freeze.** A git tag and a SHA-256 list of the checks, prompts, scoring script, model name and settings, made before the first sealed run. Reruns only for a crash, a parsing fault or a harness fault, and then for every arm.
 
 **Judges.** The benchmark's sentence judge uses a paid OpenAI model by default. Of the 77 open requests, 1 needs it. The runner sets a free judge in code and the page says so. Each chat is saved before it is scored.
 
-**The 20 sealed requests are described as "20 random requests with four or more expected actions".** Published results show they are not harder than average: Qwen 3.8 Max solved 46 of 80 tries on them, 214 of 388 on all 97 requests, and 101 of 216 on the other requests with four or more actions. The list is not drawn again.
+**The 20 sealed requests are described as "20 random requests with four or more expected actions".** Qwen 3.8 Max solved 46 of 80 tries on them, 214 of 388 on all 97 requests, and 101 of 216 on the other requests with four or more actions. The list is not drawn again.

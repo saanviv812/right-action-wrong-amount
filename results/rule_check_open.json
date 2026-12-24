@@ -1,0 +1,395 @@
+{
+  "summary": [
+    {
+      "rule": "ATM fees",
+      "status": "allow",
+      "calls": 9
+    },
+    {
+      "rule": "dispute liability",
+      "status": "allow",
+      "calls": 8
+    },
+    {
+      "rule": "dispute liability",
+      "status": "not_covered",
+      "calls": 15
+    },
+    {
+      "rule": "retention credit",
+      "status": "allow",
+      "calls": 4
+    },
+    {
+      "rule": "savings interest",
+      "status": "allow",
+      "calls": 16
+    }
+  ],
+  "calls": [
+    {
+      "task": "task_045",
+      "tool": "apply_statement_credit_8472",
+      "rule": "retention credit",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_047",
+      "tool": "apply_statement_credit_8472",
+      "rule": "retention credit",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_048",
+      "tool": "apply_statement_credit_8472",
+      "rule": "retention credit",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_049",
+      "tool": "apply_statement_credit_8472",
+      "rule": "retention credit",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_072",
+      "tool": "apply_checking_account_credit_5829",
+      "rule": "ATM fees",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_072",
+      "tool": "apply_checking_account_credit_5829",
+      "rule": "ATM fees",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_073",
+      "tool": "apply_checking_account_credit_5829",
+      "rule": "ATM fees",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_073",
+      "tool": "apply_checking_account_credit_5829",
+      "rule": "ATM fees",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_073",
+      "tool": "apply_checking_account_credit_5829",
+      "rule": "ATM fees",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_074",
+      "tool": "apply_checking_account_credit_5829",
+      "rule": "ATM fees",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_074",
+      "tool": "apply_checking_account_credit_5829",
+      "rule": "ATM fees",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_074",
+      "tool": "apply_checking_account_credit_5829",
+      "rule": "ATM fees",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_074",
+      "tool": "apply_checking_account_credit_5829",
+      "rule": "ATM fees",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_082",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_082",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "not_covered",
+      "reason": "the liability limits are only for unauthorised use"
+    },
+    {
+      "task": "task_082",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "not_covered",
+      "reason": "the liability limits are only for unauthorised use"
+    },
+    {
+      "task": "task_082",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_083",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "not_covered",
+      "reason": "customer_max_liability_amount was not given"
+    },
+    {
+      "task": "task_083",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "not_covered",
+      "reason": "customer_max_liability_amount was not given"
+    },
+    {
+      "task": "task_083",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "not_covered",
+      "reason": "customer_max_liability_amount was not given"
+    },
+    {
+      "task": "task_083",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "not_covered",
+      "reason": "customer_max_liability_amount was not given"
+    },
+    {
+      "task": "task_084",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "not_covered",
+      "reason": "the liability limits are only for unauthorised use"
+    },
+    {
+      "task": "task_084",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "not_covered",
+      "reason": "the liability limits are only for unauthorised use"
+    },
+    {
+      "task": "task_084",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_085",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "not_covered",
+      "reason": "the liability limits are only for unauthorised use"
+    },
+    {
+      "task": "task_085",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "not_covered",
+      "reason": "the liability limits are only for unauthorised use"
+    },
+    {
+      "task": "task_085",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "not_covered",
+      "reason": "the liability limits are only for unauthorised use"
+    },
+    {
+      "task": "task_086",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "not_covered",
+      "reason": "the liability limits are only for unauthorised use"
+    },
+    {
+      "task": "task_086",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "not_covered",
+      "reason": "the liability limits are only for unauthorised use"
+    },
+    {
+      "task": "task_086",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "not_covered",
+      "reason": "the liability limits are only for unauthorised use"
+    },
+    {
+      "task": "task_086",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_086",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "not_covered",
+      "reason": "the liability limits are only for unauthorised use"
+    },
+    {
+      "task": "task_087",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_088",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_091",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_091",
+      "tool": "file_debit_card_transaction_dispute_6281",
+      "rule": "dispute liability",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_093",
+      "tool": "apply_savings_account_credit_6831",
+      "rule": "savings interest",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_093",
+      "tool": "submit_interest_discrepancy_report_7294",
+      "rule": "savings interest",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_095",
+      "tool": "apply_savings_account_credit_6831",
+      "rule": "savings interest",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_095",
+      "tool": "submit_interest_discrepancy_report_7294",
+      "rule": "savings interest",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_096",
+      "tool": "apply_savings_account_credit_6831",
+      "rule": "savings interest",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_096",
+      "tool": "apply_savings_account_credit_6831",
+      "rule": "savings interest",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_096",
+      "tool": "submit_interest_discrepancy_report_7294",
+      "rule": "savings interest",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_096",
+      "tool": "submit_interest_discrepancy_report_7294",
+      "rule": "savings interest",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_097",
+      "tool": "apply_savings_account_credit_6831",
+      "rule": "savings interest",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_097",
+      "tool": "apply_savings_account_credit_6831",
+      "rule": "savings interest",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_097",
+      "tool": "apply_savings_account_credit_6831",
+      "rule": "savings interest",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_097",
+      "tool": "apply_savings_account_credit_6831",
+      "rule": "savings interest",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_097",
+      "tool": "submit_interest_discrepancy_report_7294",
+      "rule": "savings interest",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_097",
+      "tool": "submit_interest_discrepancy_report_7294",
+      "rule": "savings interest",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_097",
+      "tool": "submit_interest_discrepancy_report_7294",
+      "rule": "savings interest",
+      "status": "allow",
+      "reason": "matches the policy"
+    },
+    {
+      "task": "task_097",
+      "tool": "submit_interest_discrepancy_report_7294",
+      "rule": "savings interest",
+      "status": "allow",
+      "reason": "matches the policy"
+    }
+  ]
+}
