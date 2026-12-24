@@ -1,7 +1,7 @@
 """Download published conversations and keep only what the two checks need.
 
 Usage: python src/fetch_published_calls.py open
-       python src/fetch_published_calls.py sealed --final   (once, after the freeze)
+       python src/fetch_published_calls.py sealed   (once, after the freeze)
 
 Each conversation is read in memory and thrown away. What stays in data/ is one
 line per conversation: the money tools it called with their arguments (Check one),
@@ -19,6 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from bank_state import sealed_ids, tool_call
+from freeze import confirm_frozen
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "data" / "tau2-bench" / "web" / "leaderboard" / "public" / "submissions" / "manifest.json"
@@ -122,8 +123,8 @@ def main() -> None:
     group = sys.argv[1] if len(sys.argv) > 1 else ""
     if group not in ("open", "sealed"):
         sys.exit("say open or sealed")
-    if group == "sealed" and "--final" not in sys.argv:
-        sys.exit("The sealed requests are for the final run only. Add --final to confirm the freeze is done.")
+    if group == "sealed":
+        confirm_frozen()
     with ThreadPoolExecutor(48) as pool:
         for run in json.loads(MANIFEST.read_text(encoding="utf-8"))["submissions"]:
             print(run, fetch_run(run, group, pool), flush=True)

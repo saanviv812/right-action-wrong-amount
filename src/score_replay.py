@@ -1,6 +1,7 @@
 """Compare Check one's decisions with the benchmark's correct actions.
 
 Usage: python src/score_replay.py open
+       python src/score_replay.py sealed   (once, after the freeze)
 This script may read the correct answers. The checks and the agent never import it.
 Writes results/replay_<group>.json
 """
@@ -12,7 +13,7 @@ from collections import Counter, defaultdict
 from decimal import Decimal
 from pathlib import Path
 
-from bank_state import load_open_tasks, starting_tables, tool_call
+from bank_state import load_open_tasks, load_sealed_tasks, starting_tables, tool_call
 from checks.recalculate import COVERED, MOVES_MONEY, check_amount, money
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -144,10 +145,12 @@ def score_group(group: str, tasks: list[dict]) -> dict:
 
 def main() -> None:
     group = sys.argv[1] if len(sys.argv) > 1 else ""
-    if group != "open":
-        sys.exit("Only the open group can be scored before the freeze.")
-    report = score_group(group, load_open_tasks())
+    if group not in ("open", "sealed"):
+        sys.exit("say open or sealed")
     out = ROOT / "results" / f"replay_{group}.json"
+    if group == "sealed" and out.exists():
+        sys.exit("The sealed requests were already scored. That is done once.")
+    report = score_group(group, load_sealed_tasks() if group == "sealed" else load_open_tasks())
     out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     for part in ("money_moving", "recorded_figures"):
         print(part, json.dumps(report[part], indent=1))

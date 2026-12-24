@@ -1,9 +1,11 @@
-"""Load requests and the bank's starting tables. Sealed requests are refused."""
+"""Load requests and the bank's starting tables. Sealed requests need the freeze."""
 
 import copy
 import json
 from functools import lru_cache
 from pathlib import Path
+
+from freeze import confirm_frozen
 
 ROOT = Path(__file__).resolve().parent.parent
 BANK = ROOT / "data" / "tau2-bench" / "data" / "tau2" / "domains" / "banking_knowledge"
@@ -19,6 +21,12 @@ def sealed_ids() -> frozenset:
 def load_open_tasks() -> list[dict]:
     tasks = json.loads(OPEN_TASKS.read_text(encoding="utf-8"))["tasks"]
     return [task for task in tasks if task["id"] not in sealed_ids()]
+
+
+def load_sealed_tasks() -> list[dict]:
+    """The 20 sealed requests, for the final run only."""
+    confirm_frozen()
+    return [json.loads((BANK / "tasks" / f"{name}.json").read_text(encoding="utf-8")) for name in sorted(sealed_ids())]
 
 
 @lru_cache

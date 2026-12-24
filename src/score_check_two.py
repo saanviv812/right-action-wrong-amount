@@ -1,6 +1,7 @@
 """Run Check two over published conversations and count what it raises.
 
 Usage: python src/score_check_two.py open
+       python src/score_check_two.py sealed   (once, after the freeze)
 Writes results/check_two_<group>.json and data/check_two_<group>_findings.json
 """
 
@@ -11,6 +12,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from checks.commitments import unfinished
+from freeze import confirm_frozen
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -42,15 +44,20 @@ def score_run(file: Path) -> tuple[str, Counter, list[dict]]:
 
 def main() -> None:
     group = sys.argv[1] if len(sys.argv) > 1 else ""
-    if group != "open":
-        sys.exit("Only the open group can be scored before the freeze.")
+    if group not in ("open", "sealed"):
+        sys.exit("say open or sealed")
+    out = ROOT / "results" / f"check_two_{group}.json"
+    if group == "sealed" and out.exists():
+        sys.exit("The sealed requests were already scored. That is done once.")
+    if group == "sealed":
+        confirm_frozen()
     with ProcessPoolExecutor(4) as pool:
         runs = list(pool.map(score_run, sorted((ROOT / "data" / "replay" / group).glob("*.json"))))
     findings = [f for _, _, found in runs for f in found]
     report = {"group": group, "totals": dict(sum((count for _, count, _ in runs), Counter())),
               "kinds": dict(Counter(f"{f['type']}: {f['kind']}" for f in findings).most_common()),
               "by_run": {name: dict(count) for name, count, _ in runs}}
-    (ROOT / "results" / f"check_two_{group}.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     (ROOT / "data" / f"check_two_{group}_findings.json").write_text(json.dumps(findings, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in report.items() if k != "by_run"}, indent=1))
 
