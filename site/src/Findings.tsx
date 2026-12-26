@@ -135,7 +135,7 @@ const STEPS = [
   ],
   [
     "My check calculates the amount again",
-    "This part is normal Python code, not AI. It takes the balance, interest rate and fees from the bank's records and calculates the payment by the bank's rules.",
+    "This part is normal Python code, not AI. It takes the balance, interest rate and fees from the bank's records and calculates the payment by the bank's rules. It covers savings interest, ATM fee refunds and card credits.",
   ],
   [
     "The two amounts are compared",
@@ -183,7 +183,7 @@ export function Findings({ results, repo, children }: { results: Results; repo: 
           stopped {correct.held === 0 ? "no" : count(correct.held)} correct payments.
         </p>
         <p className="lead">
-          I tested it on {count(main.conversations)} chats from{" "}
+          I tested it on {count(main.conversations)} saved chats from{count(main.conversations)} chats from{" "}
           <a href="https://github.com/sierra-research/tau2-bench">tau2-bench</a>, a public benchmark by Sierra for
           testing AI agents with simulated customers.
         </p>
@@ -207,19 +207,21 @@ export function Findings({ results, repo, children }: { results: Results; repo: 
         )}
       </section>
 
-      {final && (
-        <section className="band" aria-labelledby="decision-title">
-          <h2 id="decision-title">How I would launch it in a bank</h2>
-          <p className="lead">
-            First, the check only lists the payments it finds wrong, and the bank's staff review the list. No payment is
-            stopped at this stage.
-          </p>
-          <p className="lead">
-            Once the list is correct for three different customer requests, the check can start stopping payments on its
-            own. The final test above covers the first one.
-          </p>
-        </section>
-      )}
+      <section className="band" aria-labelledby="decision-title">
+        <h2 id="decision-title">How I would launch it in a bank</h2>
+        <p className="lead">
+          Every bank has its own rules and records, so I would first add that bank's rules to the check. Then the staff
+          would approve every payment themselves, with the check's amount shown next to the AI agent's amount.
+        </p>
+        <p className="lead">
+          For each type of payment, the staff would review at least 20 wrong and 20 correct ones. The check can start
+          stopping payments on its own if it catches at least half of the wrong ones and stops at most 10% of the
+          correct ones. If it crosses that 10% in any week, it goes back to staff approval.
+        </p>
+        <p className="code-link">
+          <a href={`${repo}/blob/main/LAUNCH.md`}>Read the full launch plan</a>
+        </p>
+      </section>
 
       <section className="band" aria-labelledby="tools-title">
         <h2 id="tools-title">What I built it with</h2>
