@@ -200,13 +200,14 @@ export function Findings({ results, repo, children }: { results: Results; repo: 
         <section className="band" aria-labelledby="decision-title">
           <h2 id="decision-title">How I would launch it in a bank</h2>
           <p className="lead">
-            In the final test, on requests I had kept aside, the check stopped {final.money_moving.wrong.held} of{" "}
-            {final.money_moving.wrong.amounts} wrong payments and {final.money_moving.correct.held} of{" "}
-            {final.money_moving.correct.amounts} correct ones.
+            I would first let the check only list wrong payments, and the bank's staff would review that list. After it
+            works on three different customer requests, it can stop payments on its own.
           </p>
           <p className="lead">
-            All of these came from one customer request. So in a bank, I would first let the check list wrong payments for
-            the staff to review. After it works on three different requests, it can stop payments on its own.
+            The first of the three is done. For the final test, I picked 20 requests at random and kept them aside. One
+            of them needed a payment that the check covers. AI models answered it many times, and the check stopped all{" "}
+            {final.money_moving.wrong.held} wrong payments and {final.money_moving.correct.held} of the{" "}
+            {final.money_moving.correct.amounts} correct ones.
           </p>
         </section>
       )}
