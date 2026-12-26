@@ -31,7 +31,7 @@ export const STORIES: Record<Case["id"], Story> = {
   "task_095-claude-fable-5-2": {
     name: "Savings interest",
     quote: "I only got $450 in interest last month. That seems really low.",
-    why: "This is the first customer's request, given to a different AI agent. It calculated correctly, so the money is sent.",
+    why: "Another AI agent got the same request as the $203.40 payment. It calculated correctly, so the money is sent.",
     slip: [["Correct interest for the month", 4], ["Already paid to the customer", 5]],
   },
   "task_097-claude-opus-4-5-2": {
