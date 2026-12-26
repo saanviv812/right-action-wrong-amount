@@ -108,7 +108,7 @@ function Effect({ replay }: { replay: Replay }) {
   const rows = [
     { label: "Wrong payments without my check", value: wrong.amounts, of: "", kind: "wrong" },
     { label: "Wrong payments with my check", value: wrong.amounts - wrong.held, of: "", kind: "wrong" },
-    { label: "Correct payments stopped by mistake", value: correct.held, of: ` of ${count(correct.amounts)}`, kind: "" },
+    { label: "Correct payments stopped", value: correct.held, of: ` of ${count(correct.amounts)}`, kind: "" },
   ];
   return (
     <ul className="effect">
@@ -178,9 +178,14 @@ export function Findings({ results, repo, children }: { results: Results; repo: 
           It stopped {count(wrong.held)} of {count(wrong.amounts)} wrong payments
         </h2>
         <p className="lead">
-          I tested the check on {count(main.conversations)} chats from{" "}
+          The wrong payments were off by {dollars(total)} in total. The check caught{" "}
+          {dollars(size.dollars_wrong_and_held)} of that ({percent(Number(size.dollars_wrong_and_held), total)}) and
+          stopped {correct.held === 0 ? "no" : count(correct.held)} correct payments.
+        </p>
+        <p className="lead">
+          I tested it on {count(main.conversations)} chats from{" "}
           <a href="https://github.com/sierra-research/tau2-bench">tau2-bench</a>, a public benchmark by Sierra for
-          testing AI agents. In these chats, AI agents handle requests from simulated bank customers.
+          testing AI agents with simulated customers.
         </p>
         <Effect replay={main} />
         <p className="note">
@@ -195,13 +200,13 @@ export function Findings({ results, repo, children }: { results: Results; repo: 
         <section className="band" aria-labelledby="decision-title">
           <h2 id="decision-title">How I would launch it in a bank</h2>
           <p className="lead">
-            I would start by letting the check list wrong payments for bank staff to review. Once it has worked on at
-            least three different customer requests, it can start stopping payments on its own.
+            In the final test, on requests I had kept aside, the check stopped {final.money_moving.wrong.held} of{" "}
+            {final.money_moving.wrong.amounts} wrong payments and {final.money_moving.correct.held} of{" "}
+            {final.money_moving.correct.amounts} correct ones.
           </p>
           <p className="lead">
-            In the final test, it stopped {final.money_moving.wrong.held} of {final.money_moving.wrong.amounts} wrong
-            payments and {final.money_moving.correct.held} of {final.money_moving.correct.amounts} correct ones. All of
-            these came from one customer request, so two more are needed.
+            All of these came from one customer request. So in a bank, I would first let the check list wrong payments for
+            the staff to review. After it works on three different requests, it can stop payments on its own.
           </p>
         </section>
       )}
@@ -225,7 +230,7 @@ export function Findings({ results, repo, children }: { results: Results; repo: 
         <h2 id="more-title">More details</h2>
         {children}
         <details>
-          <summary>Which payments the check can and cannot test</summary>
+          <summary>What the check covers</summary>
           <p>
             It can test savings interest, ATM fee refunds and the credit a bank gives to a customer who keeps a card.
             That is {count(decided)} of the {count(calls)} times money moved in the chats ({percent(decided, calls)}).
