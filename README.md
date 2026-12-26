@@ -86,13 +86,13 @@ Every number has the command that produced it in [EVIDENCE.md](EVIDENCE.md).
 ## How it works
 
 ```mermaid
-flowchart LR
-    C["Customer<br/>sends a message"] --> A["AI agent<br/>decides the payment"]
-    A --> G{"Check calculates<br/>the amount again"}
-    G -- "same amount" --> B["Money is sent"]
+flowchart TD
+    C["Customer sends a message"] --> A["AI agent decides the payment"]
+    A --> G["Check calculates the amount again"]
     G -- "different amount" --> S["Payment is stopped"]
+    G -- "same amount" --> B["Money is sent"]
     S -- "agent checks again" --> A
-    S -- "after two stops" --> P["Bank employee<br/>decides"]
+    S -- "after two stops" --> P["Bank employee decides"]
 
     classDef plain fill:#ffffff,stroke:#14201c,color:#14201c
     classDef check fill:#cfe5d8,stroke:#14201c,stroke-width:2px,color:#14201c
