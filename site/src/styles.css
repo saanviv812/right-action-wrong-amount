@@ -127,14 +127,6 @@ button {
   padding-top: var(--s5);
 }
 
-.intro p {
-  font-size: var(--size-lead);
-  line-height: 1.4;
-  max-width: 54ch;
-  color: var(--ink-2);
-  text-wrap: pretty;
-}
-
 .demo-place {
   scroll-margin-top: var(--s3);
   min-width: 0;
@@ -371,6 +363,7 @@ button {
 }
 
 summary {
+  padding-block: var(--s2);
   min-height: 52px;
   display: flex;
   align-items: center;
@@ -526,27 +519,39 @@ cite {
 }
 
 /* How it works */
-.how {
-  padding-bottom: var(--s4);
+.how,
+.tools {
+  margin-top: var(--s4);
   max-width: 940px;
 }
 
-.how > div {
+.how li,
+.tools div {
   padding-block: var(--s4);
   display: grid;
   gap: var(--s1) var(--s6);
 }
 
-.how > div + div {
+.how li + li,
+.tools div + div {
   border-top: 1px solid var(--rule);
 }
 
-.how dt {
+.how h3,
+.tools dt {
   font: 700 var(--size-lead) / 1.3 var(--heading);
 }
 
-.how dd {
+.how p,
+.tools dd {
   max-width: 58ch;
+}
+
+.code-link a {
+  display: inline-grid;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
 }
 
 /* More details */
@@ -699,7 +704,7 @@ footer.band {
   }
 
   .effect li {
-    grid-template-columns: 16.5rem 1fr 8.5rem;
+    grid-template-columns: 18.5rem 1fr 8.5rem;
     align-items: center;
   }
 
@@ -708,7 +713,8 @@ footer.band {
     height: 32px;
   }
 
-  .how > div {
+  .how li,
+  .tools div {
     grid-template-columns: 17rem 1fr;
     align-items: baseline;
   }

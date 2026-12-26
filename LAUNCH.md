@@ -1,6 +1,6 @@
 # Launch document: amount check for a bank's support agent
 
-A proposal for a bank whose AI agent can already pay small credits. The measured numbers come from published test chats with a made-up bank ([EVIDENCE.md](EVIDENCE.md)). The limits and stages are proposals.
+A proposal for a bank whose AI agent can already pay small credits. The measured numbers come from tau2-bench, a public benchmark by Sierra with a simulated bank ([EVIDENCE.md](EVIDENCE.md)). The limits and stages are proposals.
 
 ## The problem
 The agent often picks the right credit and enters the wrong amount. In 8,023 test chats it did so in 753 of 1,668 credits. 490 paid the customer too much and 263 paid too little. A customer who is paid too little may never notice.

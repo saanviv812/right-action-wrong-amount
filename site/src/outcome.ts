@@ -9,6 +9,6 @@ export function outcomeOf(c: Case): Outcome {
   const gap = Number(c.agent) - Number(c.correct[0]);
   const size = `${dollars(Math.abs(gap))} too ${gap > 0 ? "much" : "little"}`;
   if (c.decision === "hold") return { held: true, wrong, short: "Stopped", stamp: "Stopped", reason: size };
-  if (wrong) return { held: false, wrong, short: "Missed", stamp: "Paid", reason: size };
-  return { held: false, wrong, short: "Right, so paid", stamp: "Paid", reason: "amounts match" };
+  if (wrong) return { held: false, wrong, short: "Not stopped", stamp: "Paid", reason: size };
+  return { held: false, wrong, short: "Correct, paid", stamp: "Paid", reason: "correct amount" };
 }

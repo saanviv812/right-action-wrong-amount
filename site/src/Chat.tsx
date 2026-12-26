@@ -43,12 +43,12 @@ export function Chat({ messages }: { messages: Case["chat"] }) {
   const after = messages.filter((m) => m.after);
   return (
     <section className="chat" aria-labelledby="chat-title">
-      <h3 id="chat-title">The chat</h3>
+      <h3 id="chat-title">Chat with the customer</h3>
       <ol>
         {before.map((m, i) => (
           <Message key={i} {...m} />
         ))}
-        <li className="entry">The agent enters the amount</li>
+        <li className="entry">The AI agent enters the payment here</li>
         {after.map((m, i) => (
           <Message key={i} {...m} />
         ))}

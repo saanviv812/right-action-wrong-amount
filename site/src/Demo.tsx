@@ -32,7 +32,7 @@ function Cheque({ c }: { c: Case }) {
 function Slip({ c }: { c: Case }) {
   return (
     <section className="slip" aria-labelledby="slip-title">
-      <h2 id="slip-title">Should be</h2>
+      <h2 id="slip-title">Correct amount</h2>
       <p className="amount">{dollars(c.correct[0])}</p>
       <dl>
         {STORIES[c.id].slip.map(([label, line]) => (
@@ -63,11 +63,11 @@ export function Demo({ c }: { c: Case }) {
 export function Proof({ c }: { c: Case }) {
   return (
     <details key={c.id}>
-      <summary>The chat, the full sum and the bank's rule for this case</summary>
+      <summary>Full chat, calculation and bank rule for the payment shown above</summary>
       <div className="sides">
         <Chat messages={c.chat} />
         <section aria-labelledby="sum-title">
-          <h3 id="sum-title">The full sum</h3>
+          <h3 id="sum-title">Full calculation</h3>
           <table className="working">
             <tbody>
               {c.working.map((line) => (
@@ -79,7 +79,7 @@ export function Proof({ c }: { c: Case }) {
             </tbody>
             <tfoot>
               <tr>
-                <th scope="row">The check's answer</th>
+                <th scope="row">Correct amount by the check</th>
                 <td>{c.allowed.map(dollars).join(" or ")}</td>
               </tr>
             </tfoot>
@@ -90,7 +90,7 @@ export function Proof({ c }: { c: Case }) {
               already paid in the accounts. A real bank would use its own method.
             </p>
           )}
-          <h3>The bank's rule</h3>
+          <h3>Rule from the bank's documents</h3>
           {c.policy.map((p) => (
             <blockquote key={p.title + p.text}>
               <p>{p.text.replace(/^\|\s*|\s*\|$/g, "").replace(/\s*\|\s*/g, ": ")}</p>

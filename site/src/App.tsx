@@ -17,7 +17,7 @@ async function load<T>(name: string): Promise<T> {
 function CaseList({ cases, chosen, choose }: { cases: Case[]; chosen: string; choose: (id: string) => void }) {
   return (
     <nav className="cases" aria-labelledby="cases-title">
-      <h2 id="cases-title">Try another payment</h2>
+      <h2 id="cases-title">See other payments</h2>
       <ul>
         {cases.map((c) => {
           const outcome = outcomeOf(c);
@@ -66,21 +66,21 @@ export function App() {
     <>
       <div className="opening-page">
         <header className="top">
-          <p>Right action, wrong amount</p>
+          <p>Saanvi Varma</p>
           <a href={REPO}>See the code</a>
         </header>
         <main className="opening">
           <div className="intro">
             <h1>
-              <span>A bank's AI agent can pay the wrong amount.</span> <span>This check catches it.</span>
+              <span>AI agents can pay bank customers the wrong amount.</span> <span>I built a check to stop that.</span>
             </h1>
           </div>
           <div className="demo-place" ref={demo}>
             {current && <Demo c={current} />}
-            {!data && !failed && <p className="waiting">Loading the first case.</p>}
+            {!data && !failed && <p className="waiting">Loading the payments.</p>}
             {failed && (
               <div className="waiting">
-                <p>The cases did not load. Please check your internet and try again.</p>
+                <p>The payments did not load. Please check your internet and try again.</p>
                 <button onClick={fetchAll}>Try again</button>
               </div>
             )}
@@ -89,19 +89,21 @@ export function App() {
         </main>
       </div>
       {data && current && (
-        <Findings results={data.results}>
+        <Findings results={data.results} repo={REPO}>
           <Proof c={current} />
         </Findings>
       )}
-      <footer className="band">
-        <p>
-          Built by Saanvi Varma. <a href={REPO}>The code, the tests and the source of every number</a> are on GitHub.
-        </p>
-        <p>
-          Rho-Bank and its customers are made up for testing. The requests, bank rules and chats come from{" "}
-          <a href="https://github.com/sierra-research/tau2-bench">tau2-bench</a> by Sierra Research (MIT licence).
-        </p>
-      </footer>
+      {(data || failed) && (
+        <footer className="band">
+          <p>
+            Built by Saanvi Varma. <a href={REPO}>The code, the tests and the source of every number</a> are on GitHub.
+          </p>
+          <p>
+            Data: <a href="https://github.com/sierra-research/tau2-bench">tau2-bench</a>, a public benchmark by Sierra
+            Research (MIT licence). The bank in it, Rho-Bank, is simulated.
+          </p>
+        </footer>
+      )}
     </>
   );
 }

@@ -9,13 +9,15 @@
 
 **B. The approval queue.** A list of payments waiting for release. It could belong to any refund or ticket tool.
 
-**C. The cheque and the slip.** The AI agent's amount is on a cheque. The right amount is on a paper slip, like the one from a bank's adding machine. A stamp says if the payment was stopped or paid.
+**C. The cheque and the slip.** The AI agent's amount is on a cheque. The correct amount is on a paper slip, like the one from a bank's adding machine. A stamp says if the payment was stopped or paid.
 
 **Choice: C.** The two amounts sit side by side in the same size, so they can be compared without reading. A cheque and a stamp already mean "payment" and "stopped". Other cases are cheque stubs with tear lines between them.
 
 ## Rules for this page
 - One headline, two amounts and one stamp on the first screen. No opening paragraph.
 - One line of explanation for each case.
+- Sections in order: how it works, the result, how to launch it, what it is built with, more details.
+- Plain words: "payment", "correct amount", "stopped". The benchmark is always named.
 - Each section below has one point. Everything else opens on a click.
 - Every number still comes from the results files.
 
