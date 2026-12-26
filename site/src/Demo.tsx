@@ -32,7 +32,7 @@ function Cheque({ c }: { c: Case }) {
 function Slip({ c }: { c: Case }) {
   return (
     <section className="slip" aria-labelledby="slip-title">
-      <h2 id="slip-title">Correct amount</h2>
+      <h2 id="slip-title">{c.allowed.length > 1 ? "Correct in the benchmark" : "Correct amount"}</h2>
       <p className="amount">{dollars(c.correct[0])}</p>
       <dl>
         {STORIES[c.id].slip.map(([label, line]) => (
@@ -79,7 +79,7 @@ export function Proof({ c }: { c: Case }) {
             </tbody>
             <tfoot>
               <tr>
-                <th scope="row">Correct amount by the check</th>
+                <th scope="row">{c.allowed.length > 1 ? "Amounts the check allows" : "Correct amount by the check"}</th>
                 <td>{c.allowed.map(dollars).join(" or ")}</td>
               </tr>
             </tfoot>

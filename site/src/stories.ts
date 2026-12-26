@@ -37,7 +37,7 @@ export const STORIES: Record<Case["id"], Story> = {
   "task_097-claude-opus-4-5-2": {
     name: "Savings interest",
     quote: "Something is definitely wrong here.",
-    why: "The bank's bonus rule can be read in two ways, so the check allows both amounts. They differ by only $2.08.",
-    slip: [["Correct interest for the month", 5], ["Already paid to the customer", 6]],
+    why: "The bank's bonus rule can be read in two ways: $220.84 or $222.92. The check allows both until the bank confirms one.",
+    slip: [["Interest for the month", 5], ["Already paid to the customer", 6]],
   },
 };

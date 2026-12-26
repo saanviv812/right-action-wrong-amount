@@ -257,7 +257,7 @@ export function Findings({ results, repo, children }: { results: Results; repo: 
             Wrong payments stopped: {rules["ATM fees"].held} of {rules["ATM fees"].amounts} for ATM fees,{" "}
             {rules["savings interest"].held} of {rules["savings interest"].amounts} for savings interest and{" "}
             {rules["retention credit"].held} of {rules["retention credit"].amounts} for card credits. Most of the others
-            were not stopped because the bank's rule on one small bonus is not clear, so the check accepts both amounts.
+            were not stopped because one bonus rule of the bank can be read in two ways, and the check allows both amounts.
           </p>
           <p>
             Some numbers are only written in the bank's records and no money is sent, such as the most a customer can
@@ -270,7 +270,7 @@ export function Findings({ results, repo, children }: { results: Results; repo: 
           <summary>How big the wrong payments were</summary>
           <p>
             All the wrong payments together were off by {dollars(total)} in test money, and the check stopped{" "}
-            {dollars(size.dollars_wrong_and_held)} of that. Most mistakes were small: half of them were{" "}
+            {dollars(size.dollars_wrong_and_held)} of that. Half of them were off by{" "}
             {dollars(size.median_gap)} or less. The customer got too much {count(size.paid_too_much)} times and too
             little {count(size.paid_too_little)} times. Two customer requests gave {main.wrong_in_top_two_requests} of
             the {count(wrong.amounts)} wrong payments.
