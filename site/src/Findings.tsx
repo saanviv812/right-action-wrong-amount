@@ -194,20 +194,29 @@ export function Findings({ results, repo, children }: { results: Results; repo: 
           share stopped by mistake between 0% and {Math.round(100 * (correct.upper_95_by_payment ?? 1))}% (95% range). I
           built the check using these requests and kept 20 others for the final test.
         </p>
+        {final && (
+          <>
+            <h3 className="final-test">Final test</h3>
+            <p className="lead">
+              I picked 20 customer requests at random and kept them aside until the check was finished. One of them needed
+              a payment that the check covers. AI models answered it many times, and the check stopped{" "}
+              {final.money_moving.wrong.held} of {final.money_moving.wrong.amounts} wrong payments and{" "}
+              {final.money_moving.correct.held} of {final.money_moving.correct.amounts} correct ones.
+            </p>
+          </>
+        )}
       </section>
 
       {final && (
         <section className="band" aria-labelledby="decision-title">
           <h2 id="decision-title">How I would launch it in a bank</h2>
           <p className="lead">
-            I would first let the check only list wrong payments, and the bank's staff would review that list. After it
-            works on three different customer requests, it can stop payments on its own.
+            First, the check only lists the payments it finds wrong, and the bank's staff review the list. No payment is
+            stopped at this stage.
           </p>
           <p className="lead">
-            The first of the three is done. For the final test, I picked 20 requests at random and kept them aside. One
-            of them needed a payment that the check covers. AI models answered it many times, and the check stopped all{" "}
-            {final.money_moving.wrong.held} wrong payments and {final.money_moving.correct.held} of the{" "}
-            {final.money_moving.correct.amounts} correct ones.
+            Once the list is correct for three different customer requests, the check can start stopping payments on its
+            own. The final test above covers the first one.
           </p>
         </section>
       )}

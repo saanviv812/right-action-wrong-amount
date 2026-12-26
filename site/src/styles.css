@@ -518,6 +518,11 @@ cite {
   background: var(--wrong);
 }
 
+.final-test {
+  margin-block: var(--s6) var(--s2);
+  font: 700 var(--size-lead) / 1.3 var(--heading);
+}
+
 /* How it works */
 .how,
 .tools {
