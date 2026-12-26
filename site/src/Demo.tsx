@@ -35,10 +35,10 @@ function Slip({ c }: { c: Case }) {
       <h2 id="slip-title">{c.allowed.length > 1 ? "Correct in the benchmark" : "Correct amount"}</h2>
       <p className="amount">{dollars(c.correct[0])}</p>
       <dl>
-        {STORIES[c.id].slip.map(([label, line]) => (
+        {STORIES[c.id].slip.map(([label, value]) => (
           <div key={label}>
             <dt>{label}</dt>
-            <dd>{c.working[line].value}</dd>
+            <dd>{value(c)}</dd>
           </div>
         ))}
       </dl>
