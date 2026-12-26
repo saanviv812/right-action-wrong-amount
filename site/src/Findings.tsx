@@ -43,7 +43,7 @@ function Statement({ replay, title, shares = true }: { replay: Replay; title: st
         )}
         {wrong.not_covered > 0 && (
           <tr>
-            <th scope="row">not stopped, because the check has no rule for that payment type</th>
+            <th scope="row">not stopped, because the check has no rule for that card credit</th>
             <td>{count(wrong.not_covered)}</td>
             <td>{share(wrong.not_covered, wrong.amounts)}</td>
           </tr>
@@ -59,7 +59,7 @@ function Statement({ replay, title, shares = true }: { replay: Replay; title: st
           <td>{share(correct.held, correct.amounts)}</td>
         </tr>
         <tr className="group">
-          <th scope="row">Payment that is not in the test's answer key ({dollars(noMatch.dollars_proposed)})</th>
+          <th scope="row">Payment the benchmark does not expect ({dollars(noMatch.dollars_proposed)})</th>
           <td>{count(noMatch.amounts)}</td>
           <td />
         </tr>
@@ -135,18 +135,18 @@ const STEPS = [
   ],
   [
     "My check calculates the amount again",
-    "This part is normal Python code, not AI. It takes the balance, interest rate and fees from the bank's records and calculates the payment by the bank's rules. It covers savings interest, ATM fee refunds and card credits.",
+    "This part is normal Python code, not AI. It takes the balance, interest rate and fees from the bank's records and calculates the payment by the bank's rules. It covers savings interest, ATM fee refunds and the credit for keeping a card. Most other payments go through and are marked 'not checked'.",
   ],
   [
     "The two amounts are compared",
-    "If they are the same, the money is sent. If they are different, the payment is stopped and the AI agent is told to check again. After two stops, only a bank employee can approve it.",
+    "If they are the same, the money is sent. If they are different, the payment is stopped and the AI agent is told to check again. After two stops, the AI agent has to pass the customer to a bank employee.",
   ],
 ];
 
 const TOOLS = [
   ["Python", "calculates the correct amount, exact to the cent"],
   ["LangGraph", "runs the AI agent step by step"],
-  ["MCP (Model Context Protocol)", "connects the AI agent to the bank's tools. My check sits here, so every payment has to pass through it"],
+  ["MCP (Model Context Protocol)", "connects the AI agent to the bank's tools. My check sits here, so the AI agent cannot send a covered payment without it"],
   ["FastAPI", "lets another app send a payment and get back the check's answer"],
   ["React", "shows this page"],
 ];
@@ -183,25 +183,27 @@ export function Findings({ results, repo, children }: { results: Results; repo: 
           stopped {correct.held === 0 ? "no" : count(correct.held)} correct payments.
         </p>
         <p className="lead">
-          I tested it on {count(main.conversations)} saved chats from{count(main.conversations)} chats from{" "}
+          I tested it on {count(main.conversations)} saved chats from{" "}
           <a href="https://github.com/sierra-research/tau2-bench">tau2-bench</a>, a public benchmark by Sierra for
           testing AI agents with simulated customers.
         </p>
         <Effect replay={main} />
         <p className="note">
           The chats cover 77 customer requests, each answered many times by different AI models. The{" "}
-          {count(correct.amounts)} correct payments are {correct.different_payments} different payments, which puts the
-          share stopped by mistake between 0% and {Math.round(100 * (correct.upper_95_by_payment ?? 1))}% (95% range). I
+          {count(correct.amounts)} correct payments are repeats of {correct.different_payments} different ones. None was stopped, and
+          with {correct.different_payments} the true share could be up to{" "}
+          {Math.round(100 * (correct.upper_95_by_payment ?? 1))}% (95% range). I
           built the check using these requests and kept 20 others for the final test.
         </p>
         {final && (
           <>
             <h3 className="final-test">Final test</h3>
             <p className="lead">
-              I picked 20 customer requests at random and kept them aside until the check was finished. One of them needed
-              a payment that the check covers. AI models answered it many times, and the check stopped{" "}
+              I picked 20 customer requests at random, from the 74 that need four or more steps, and kept them aside until
+              the check was finished. One of them needed a payment that the check covers. AI models answered it many times, and the check stopped{" "}
               {final.money_moving.wrong.held} of {final.money_moving.wrong.amounts} wrong payments and{" "}
-              {final.money_moving.correct.held} of {final.money_moving.correct.amounts} correct ones.
+              {final.money_moving.correct.held} of {final.money_moving.correct.amounts} correct ones. My test plan asks for
+              three such requests before the check stops payments on its own. Until then, it lists them for a person.
             </p>
           </>
         )}
@@ -211,12 +213,13 @@ export function Findings({ results, repo, children }: { results: Results; repo: 
         <h2 id="decision-title">How I would launch it in a bank</h2>
         <p className="lead">
           Every bank has its own rules and records, so I would first add that bank's rules to the check. Then the staff
-          would approve every payment themselves, with the check's amount shown next to the AI agent's amount.
+          would approve every interest payment, refund and card credit themselves, with the check's amount shown next to
+          the AI agent's amount.
         </p>
         <p className="lead">
-          For each type of payment, the staff would review at least 20 wrong and 20 correct ones. The check can start
-          stopping payments on its own if it catches at least half of the wrong ones and stops at most 10% of the
-          correct ones. If it crosses that 10% in any week, it goes back to staff approval.
+          For each type of payment, the staff would review at least 20 wrong and 20 correct ones, from three or more kinds
+          of request. If the check catches at least half of the wrong ones and stops at most 10% of the correct ones, it
+          starts stopping payments, and the staff review each stop for the first four weeks. If it crosses that 10% in any week, it goes back to staff approval.
         </p>
         <p className="code-link">
           <a href={`${repo}/blob/main/LAUNCH.md`}>Read the full launch plan</a>
@@ -249,9 +252,8 @@ export function Findings({ results, repo, children }: { results: Results; repo: 
             Most of the others are card payments and transfers, where the customer decides the amount.
           </p>
           <p>
-            It tests the amount. Whether the customer should get the payment at all is a separate question. The chats
-            were already complete, so the test shows which payments are stopped, and what the AI agent does next is
-            outside it.
+            It tests the amount. Whether the customer should get the payment at all is a separate question. I tested on saved chats, so I have
+            not measured what the AI agent does after a payment is stopped.
           </p>
           <p>
             Wrong payments stopped: {rules["ATM fees"].held} of {rules["ATM fees"].amounts} for ATM fees,{" "}
@@ -261,9 +263,8 @@ export function Findings({ results, repo, children }: { results: Results; repo: 
           </p>
           <p>
             Some numbers are only written in the bank's records and no money is sent, such as the most a customer can
-            lose in a card dispute. The check stopped {count(figures.wrong.held)} of {count(figures.wrong.amounts)} wrong
-            numbers of this type. It also stopped {count(figures.correct.held)} of {count(figures.correct.amounts)}{" "}
-            correct ones by mistake. For most dispute numbers it has no rule yet.
+            lose in a card dispute. The check flagged {count(figures.wrong.held)} of {count(figures.wrong.amounts)} wrong
+            numbers of this type and {count(figures.correct.held)} of {count(figures.correct.amounts)} correct ones. For most dispute numbers it has no rule yet.
           </p>
         </details>
         <details>

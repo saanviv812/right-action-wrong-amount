@@ -21,8 +21,10 @@ function Text({ text }: { text: string }) {
 function Message({ who, text }: { who: "customer" | "agent"; text: string }) {
   const [open, setOpen] = useState(false);
   const long = text.length > LONG;
-  const cut = text.lastIndexOf(" ", LONG);
-  const shown = long && !open ? `${text.slice(0, cut)} ...` : text;
+  // A table cannot be read when it is cut in the middle, so the short version ends before it.
+  const table = text.search(/^\|/m);
+  const cut = table > 0 && table < LONG ? table : text.lastIndexOf(" ", LONG);
+  const shown = long && !open ? `${text.slice(0, cut).trimEnd()} ...` : text;
   return (
     <li className={`message ${who}`}>
       <span className="who">{who === "customer" ? "Customer" : "AI agent"}</span>

@@ -14,26 +14,26 @@ I ran it on 8,023 saved chats from [tau2-bench](https://github.com/sierra-resear
 
 <img src="images/result.png" width="860" alt="Wrong payments without the check: 753. With the check: 102. Correct payments stopped: 0 of 915.">
 
-Of the 102 it let through, 98 are because one bonus rule of the bank can be read in two ways. The check allows both amounts, and they differ by $3 or less. The other 4 are payments it has no rule for.
+Of the 102 it let through, 98 are because one bonus rule of the bank can be read in two ways. The check allows both amounts, and they differ by $3 or less. The other 4 are card credits it has no rule for.
 
-The same requests were answered many times by different AI models, so those 915 correct payments are really 21 different ones. With 21, the share of correct payments stopped can be anywhere from 0% to 16% (95% range).
+The same requests were answered many times by different AI models, so those 915 correct payments are repeats of 21 different ones. None was stopped, and with 21 the true share could be up to 16% (95% range).
 
-I also kept 20 requests aside and opened them only once, after locking the code. One of them needed a payment the check covers. It stopped all 58 wrong payments for that request and none of the 27 correct ones.
+I also picked 20 requests at random, from the 74 that need four or more steps, and kept them aside. I ran them only once, after locking the code. One of them needed a payment the check covers. It stopped all 58 wrong payments for that request and none of the 27 correct ones. My test plan asks for three such requests before the check stops payments on its own. Until then, it lists wrong payments for a person to decide.
 
 <details>
 <summary>Numbers from both tests</summary>
 
-First test, 77 customer requests, 27 published runs of AI models. I built the check using these requests.
+First test, 77 customer requests, 27 published runs. In a run, one AI model answers all the requests, several times. I built the check using these requests.
 
 | Payments by the AI agents | Count | Stopped |
 |---|---:|---:|
 | Wrong amount | 753 | 651 (86%) |
 | Correct amount | 915 | 0 |
-| Payment that is not in the benchmark's answer | 56 | 3 |
+| Payment the benchmark does not expect | 56 | 3 |
 
-The check stopped 371 of 371 wrong ATM fee refunds, 274 of 372 wrong interest payments and 6 of 10 wrong card credits. Half of the errors are $3 or less, and two of the 11 requests with a wrong payment gave 438 of the 753. It could decide on 1,712 of the 2,501 times money moved (68%). Most of the others are card payments and transfers, where the customer chooses the amount.
+The check stopped 371 of 371 wrong ATM fee refunds, 274 of 372 wrong interest payments and 6 of 10 wrong card credits. Half of the errors are $3 or less, and two of the 11 requests with a wrong payment gave 438 of the 753. It had a rule for 1,712 of the 2,501 times money moved (68%). Most of the others are card payments and transfers, where the customer chooses the amount.
 
-It also checks two figures that are only written in the records: the interest difference in a report, and the most a customer can lose in a debit card dispute. There it stopped 403 of 1,168 wrong ones and 4 of 1,022 correct ones.
+It also checks two figures that are only written in the records: the interest difference in a report, and the most a customer can lose in a debit card dispute. These are not payments. It flagged 403 of 1,168 wrong figures and 4 of 1,022 correct ones.
 
 Final test, 20 requests kept aside.
 
@@ -41,9 +41,9 @@ Final test, 20 requests kept aside.
 |---|---:|---:|
 | Wrong amount | 58 | 58 |
 | Correct amount | 27 | 0 |
-| Payment that is not in the benchmark's answer | 1 | 0 |
+| Payment the benchmark does not expect | 1 | 0 |
 
-All 85 wrong and correct payments here are for the same request. My test plan asks for three such requests before the check stops payments on its own, so for now it should only list wrong payments for a person to decide. It could decide on 87 of the 218 times money moved. Most of the others were transfers between accounts.
+All 85 wrong and correct payments here are for the same request. The check had a rule for 87 of the 218 times money moved. Most of the others were transfers between accounts.
 
 </details>
 
@@ -54,7 +54,7 @@ Before building, I looked at why the agents fail. An automated pipeline sorted 4
 
 I also wrote a second check, for replies where the agent says something is done but the records do not show it. It was right in 8 of the 21 chats it raised in the final test. I had set 80% as the pass mark, so it only keeps a record for now.
 
-I ran 10 live chats with a free model. It solved 1, which was under my limit for a bigger live test.
+I ran 10 live chats with a free model. It solved 1. The free limit had room for 38 chats in all, and my plan needed at least 40, so I did not run a bigger live test.
 
 </details>
 
@@ -62,13 +62,13 @@ Every number here has the command that produced it in [EVIDENCE.md](EVIDENCE.md)
 
 ## How it works
 
-<img src="images/flow.svg" width="620" alt="The customer sends a message. The AI agent decides the payment. The check calculates the amount again. Same amount: the money is sent. Different amount: the payment is stopped and the agent checks again. After two stops, a bank employee decides.">
+<img src="images/flow.svg" width="620" alt="The customer sends a message. The AI agent decides the payment. The check calculates the amount again. Same amount: the money is sent. Different amount: the payment is stopped and the agent checks again. After two stops, a bank employee takes over.">
 
 The agent is a chatbot that runs on a language model. It reads the bank's rules and decides what to pay. The check is normal Python code. It takes the balance, interest rate and fees from the bank's records and calculates the payment using the same rules. Even a one cent difference stops the payment.
 
 The check sits inside the server that gives the agent its bank tools, so the agent has no other way to send money. It also remembers payments by account. If an amount is stopped, the agent cannot pay it later under another name.
 
-It covers savings interest, ATM fee refunds and card credits. Anything else goes through and is recorded as "not checked".
+It covers savings interest, ATM fee refunds and the credit for keeping a card. Most other payments go through and are recorded as "not checked".
 
 The agent is built with LangGraph, and the bank's tools are connected through the Model Context Protocol (MCP). There is a small FastAPI service, so another app can send a payment and get the check's answer. The page is in React.
 
@@ -76,13 +76,15 @@ The calculations are in `src/checks`, and the agent and the step that stops paym
 
 ## Using it in a real bank
 
-A bank has its own rules and records, so those have to be added first. After that, I would let the staff approve every payment, with the check's amount shown beside the agent's. It should stop payments on its own only after it does well on the bank's own payments. The limits I would use are in the [launch plan](LAUNCH.md).
+A bank has its own rules and records, so those have to be added first. After that, I would let the staff approve every interest payment, refund and card credit, with the check's amount shown beside the agent's. It should stop payments on its own only after it does well on the bank's own payments. The limits I would use are in the [launch plan](LAUNCH.md).
 
 ## Run it
 
 You need Python 3.12. No API key is needed for the tests or the results.
 
 ```
+git clone https://github.com/saanviv812/right-action-wrong-amount
+cd right-action-wrong-amount
 git clone https://github.com/sierra-research/tau2-bench data/tau2-bench
 git -C data/tau2-bench checkout 9daa383b5fe51615248e320759c86a9e100ba5fa
 pip install -r requirements.lock.txt
@@ -99,9 +101,9 @@ python src/fetch_published_calls.py sealed    # chats for the final test
 python src/score_replay.py sealed             # runs once: remove results/replay_sealed.json to repeat it
 ```
 
-To start the web service, run `uvicorn api:app --app-dir src` and open `/docs`. On Windows, set `PYTHONUTF8=1` first and keep the folder path short.
+To start the web service, run `uvicorn api:app --app-dir src` and open `/docs`. To open the page on your computer, run `npm ci` and `npm run dev` in the `site` folder. On Windows, set `PYTHONUTF8=1` first and keep the folder path short.
 
-The [test plan](TEST_PLAN.md) has the pass marks, which I set before scoring any chat. The bank's rules do not say how a month of interest is counted, so I used one twelfth of the yearly rate. It matches the interest already paid in the accounts.
+The [test plan](TEST_PLAN.md) has the pass marks. I set the ones for the amount check before running it on any chat, and the 80% for the second check before the final test. The bank's rules do not say how a month of interest is counted, so I used one twelfth of the yearly rate. It matches the interest already paid in the accounts.
 
 ## Credits
 

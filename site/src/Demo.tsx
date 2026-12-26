@@ -55,6 +55,7 @@ export function Demo({ c }: { c: Case }) {
         <Slip c={c} />
       </div>
       <p className="why">{story.why}</p>
+      <p className="note">From a saved test chat. The stamp shows what my check does with this payment.</p>
     </article>
   );
 }
@@ -87,7 +88,12 @@ export function Proof({ c }: { c: Case }) {
           {c.rule === "savings interest" && (
             <p className="note">
               The bank's rules do not say how a month is counted. One twelfth of the yearly rate matches the interest
-              already paid in the accounts. A real bank would use its own method.
+              already paid in the accounts. A real bank would use its own method. In the chat, APY means Annual Percentage Yield, the interest rate for a year.
+            </p>
+          )}
+          {c.rule === "ATM fees" && (
+            <p className="note">
+              In this chat, the AI agent refunded three accounts. The payment above is for the Light Green Account.
             </p>
           )}
           <h3>Rule from the bank's documents</h3>
@@ -98,9 +104,7 @@ export function Proof({ c }: { c: Case }) {
             </blockquote>
           ))}
           <p className="note">
-            Request {c.request.replace("task_", "")}, answered by {modelName(c.run)}, attempt {c.try}. The cheque and
-            the slip are drawings. The amounts, the request and the sum come from the published test. There was no check
-            in that test, so the amount the AI agent entered went through.
+            Request {c.request.replace("task_", "")}, answered by {modelName(c.run)}, attempt {c.try}. The two cards at the top are drawings. The amounts, the request and the sum come from the published test. The chat was recorded without my check, so there the AI agent's amount went through.
           </p>
         </section>
       </div>

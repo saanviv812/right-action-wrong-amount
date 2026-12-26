@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 590" role="img" aria-labelledby="t">
-  <title id="t">The customer sends a message. The AI agent decides the payment. The check calculates the amount again. Same amount: the money is sent. Different amount: the payment is stopped and the agent checks again. After two stops, a bank employee decides.</title>
+  <title id="t">The customer sends a message. The AI agent decides the payment. The check calculates the amount again. Same amount: the money is sent. Different amount: the payment is stopped and the agent checks again. After two stops, a bank employee takes over.</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0 0 10 5 0 10z" fill="#14201c"/>
@@ -29,7 +29,7 @@
       <text x="320" y="246">Check calculates the amount again</text>
       <text x="200" y="386" fill="#b3261e">Payment is stopped</text>
       <text x="485" y="386">Money is sent</text>
-      <text x="225" y="526">Bank employee decides</text>
+      <text x="225" y="526">Bank employee takes over</text>
     </g>
     <g font-size="18" fill="#465650">
       <text x="242" y="315">different amount</text>
