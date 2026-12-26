@@ -80,7 +80,7 @@ A bank has its own rules and records, so those have to be added first. After tha
 
 ## Run it
 
-You need Python 3.12. No API key is needed for the tests or the results.
+You need Python 3.12. The check is normal code and the chats are already saved, so the tests and the results run without an API key. Only live chats need one, because an AI model has to reply. For those, copy `.env.example` to `.env` and add a Gemini key.
 
 ```
 git clone https://github.com/saanviv812/right-action-wrong-amount
@@ -107,6 +107,8 @@ The [test plan](TEST_PLAN.md) has the pass marks. I set the ones for the amount 
 
 ## Credits
 
-The requests, bank rules and chats are from [tau2-bench](https://github.com/sierra-research/tau2-bench) by Sierra Research (MIT licence) and the [tau-Knowledge paper](https://arxiv.org/abs/2603.04370). [DFAH-Bench](https://arxiv.org/abs/2607.20491) tests checks on the same banking requests, and [refund-guard](https://pypi.org/project/refund-guard/) sets refund limits in code.
+The customer requests, bank rules and saved chats come from [tau2-bench](https://github.com/sierra-research/tau2-bench) by Sierra Research (MIT licence). Their [paper](https://arxiv.org/abs/2603.04370) explains how the banking part was made.
+
+Two other projects work on a similar problem. [DFAH-Bench](https://arxiv.org/abs/2607.20491) compares different ways of checking an AI agent's actions, using the same banking requests. [refund-guard](https://pypi.org/project/refund-guard/) is a Python package that blocks refunds that are above a set limit or too late. My check calculates the exact amount from the bank's rules.
 
 Saanvi Varma
