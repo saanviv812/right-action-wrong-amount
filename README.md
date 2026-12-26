@@ -85,22 +85,9 @@ Every number has the command that produced it in [EVIDENCE.md](EVIDENCE.md).
 
 ## How it works
 
-```mermaid
-flowchart TD
-    C["Customer sends a message"] --> A["AI agent decides the payment"]
-    A --> G["Check calculates the amount again"]
-    G -- "different amount" --> S["Payment is stopped"]
-    G -- "same amount" --> B["Money is sent"]
-    S -- "agent checks again" --> A
-    S -- "after two stops" --> P["Bank employee decides"]
-
-    classDef plain fill:#ffffff,stroke:#14201c,color:#14201c
-    classDef check fill:#cfe5d8,stroke:#14201c,stroke-width:2px,color:#14201c
-    classDef stop fill:#ffffff,stroke:#b3261e,stroke-width:2px,color:#b3261e
-    class C,A,B,P plain
-    class G check
-    class S stop
-```
+<p align="center">
+  <img src="images/flow.svg" width="620" alt="The customer sends a message. The AI agent decides the payment. The check calculates the amount again. Same amount: the money is sent. Different amount: the payment is stopped and the agent checks again. After two stops, a bank employee decides.">
+</p>
 
 1. **The customer sends a message.** For example, their savings interest is too low.
 2. **The AI agent decides the payment.** It is a chatbot that runs on a language model. It reads the bank's rules and enters an amount.
