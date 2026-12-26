@@ -1,45 +1,44 @@
 # Design
 
-**Question the screen answers:** did the agent get the amount right, and what happened when it did not?
-**Reader:** an engineer or product manager who has one minute.
+**Question the screen answers:** how much did the AI agent want to pay, how much should it be, and what happened?
+**Reader:** someone who gives the page five seconds first, and one minute if it is clear.
 
-## Two directions
+## Directions tried
 
-**A. The reconciliation sheet.** Bank staff compare two records of the same money, line by line, and mark the line that does not agree. The page is that sheet. The left side holds the conversation. The right side holds the working: balance, each part of the rate, interest due, interest already paid. The last line sets the agent's amount directly above the recalculated amount with the digits in the same columns. The digits that differ are marked, and the credit is held across the full width.
+**A. The accounts sheet.** Two amounts one below the other, the chat on the left and the working on the right. This was built first. It needed too much reading before the idea was clear.
 
-**B. The approval queue.** A list of credits waiting for release, like the screen a bank supervisor uses. Selecting one opens its details. The wrong ones sit in a "held" tray.
+**B. The approval queue.** A list of payments waiting for release. It could belong to any refund or ticket tool.
 
-| Test | A | B |
-|---|---|---|
-| Does the first screen show the finding? | Yes, the two amounts are the largest thing on it | Only after a row is opened |
-| Does the layout belong to this subject only? | Yes. It needs two amounts for one payment | A queue suits refunds, tickets or leave requests |
-| Can the reader see why the amounts differ? | Yes, the working is on the sheet | Behind a click |
-| Small phone | Conversation folds above the sheet | Table needs a second layout |
-| Several cases | A plain list of cases under the sheet | Better than A |
+**C. The cheque and the slip.** The AI agent's amount is on a cheque. The right amount is on a paper slip, like the one from a bank's adding machine. A stamp says if the payment was stopped or paid.
 
-**Choice: A**, with the list of cases taken from B in a simple form. The sheet explains the difference without a click, and the title could be hidden without the page losing its subject.
+**Choice: C.** The two amounts sit side by side in the same size, so they can be compared without reading. A cheque and a stamp already mean "payment" and "stopped". Other cases are cheque stubs with tear lines between them.
 
-## Principles taken from the reference
-Quiet screens with one accent for the one thing that matters. Thin rules instead of boxes and shadows. Normal text weight, with size and space doing the work. None of its colours, fonts or layouts are used.
+## Rules for this page
+- One headline, two amounts and one stamp on the first screen. No opening paragraph.
+- One line of explanation for each case.
+- Each section below has one point. Everything else opens on a click.
+- Every number still comes from the results files.
+
+## Principles taken from the references
+Wise: one heavy headline with one money object. Revolut: one idea in each section. Ramp: a quiet screen with one accent. None of their colours, fonts or layouts are used.
 
 ## Tokens
 | Token | Value | Use |
 |---|---|---|
-| `--paper` | `#f6f8f7` | page |
-| `--sheet` | `#ffffff` | the sheet |
-| `--ink` | `#14201c` | text (15.7:1 on paper) |
-| `--ink-2` | `#4a5852` | second text (7.0:1) |
-| `--rule` | `#cdd6d1` | lines between rows |
-| `--held` | `#b3261e` | only for "does not agree, held" (6.5:1 on white) |
-| `--held-wash` | `#fbe9e7` | behind differing digits |
+| `--page` | `#f1f5f2` | page |
+| `--slip` | `#ffffff` | the slip and the stubs |
+| `--cheque` | `#cfe5d8` | the cheque and the chosen stub |
+| `--cheque-print` | `#5f9a80` | the fine printed pattern |
+| `--ink` | `#14201c` | text |
+| `--ink-2` | `#465650` | second text |
+| `--wrong` | `#b3261e` | only for a wrong amount or a stopped payment |
 
-One accent, red, with one meaning, and always with a word or a mark beside it. "Agrees" is black with a tick.
-Dark mode is left out: a printed sheet is the idea, and one theme is tested fully.
+All text has a contrast of at least 4.5:1. Red always comes with a word. There is one light theme, because paper is the idea.
 
-- **Type:** Urbanist for headings and the two amounts. Figtree for text. Sizes 14, 16, 18, 22, 32, and the amounts from 44 to 88 by screen width. Tabular figures everywhere.
-- **Space:** 4, 8, 12, 16, 24, 40, 64.
-- **Corners:** 2px everywhere. **Shadows:** none.
-- **Motion:** one sequence. When a case opens, the recalculated amount slides under the agent's amount, then the differing digits are marked. 200 ms each. With reduced motion the final state shows at once.
+- **Type:** Urbanist for headings and amounts, Figtree for text, tabular figures.
+- **Corners:** 6px on the cheque and the stubs. The slip has straight sides and a torn edge. **Shadows:** none.
+- **Pattern:** the loops on the cheque are drawn from one formula in `Rosette.tsx`.
+- **Motion:** when a case opens, the slip comes out and then the stamp comes down. With reduced motion, the final state shows at once.
 
 ## States
-Loading, a file that cannot be loaded, a case with no rule, a case the check got wrong, amounts from $0.38 to thousands, long replies, 360 px phone.
+Loading, a file that cannot be loaded, stopped, paid, missed, long replies, and a 360 px phone.

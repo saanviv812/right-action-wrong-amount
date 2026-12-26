@@ -1,7 +1,5 @@
 export const dollars = (value: string | number) =>
-  Number(value) === -1
-    ? "No limit"
-    : `$${Number(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  `$${Number(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export const count = (value: number) => value.toLocaleString("en-US");
 

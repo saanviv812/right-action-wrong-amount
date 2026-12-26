@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Demo, Proof } from "./Demo";
 import { Findings } from "./Findings";
-import { count, dollars, modelName } from "./format";
+import { dollars } from "./format";
 import { outcomeOf } from "./outcome";
-import { Sheet } from "./Sheet";
+import { STORIES } from "./stories";
 import type { Case, Results } from "./types";
 
 const REPO = "https://github.com/saanviv812/right-action-wrong-amount";
@@ -15,18 +16,17 @@ async function load<T>(name: string): Promise<T> {
 
 function CaseList({ cases, chosen, choose }: { cases: Case[]; chosen: string; choose: (id: string) => void }) {
   return (
-    <nav className="cases" aria-label="Published test cases">
-      <h2>Open another case</h2>
+    <nav className="cases" aria-labelledby="cases-title">
+      <h2 id="cases-title">Try another payment</h2>
       <ul>
         {cases.map((c) => {
           const outcome = outcomeOf(c);
           return (
             <li key={c.id}>
               <button aria-current={c.id === chosen} onClick={() => choose(c.id)}>
-                <span className="case-rule">{c.rule[0].toUpperCase() + c.rule.slice(1)}</span>
-                <span className="case-model">{modelName(c.run)}</span>
-                <span className="case-amount">{dollars(c.agent)}</span>
-                <span className={`case-outcome ${outcome.mistake ? "mistake" : outcome.held ? "held" : ""}`}>{outcome.short}</span>
+                <span>{STORIES[c.id].name}</span>
+                <strong className={outcome.wrong ? "wrong" : undefined}>{dollars(c.agent)}</strong>
+                <span>{outcome.short}</span>
               </button>
             </li>
           );
@@ -40,6 +40,7 @@ export function App() {
   const [data, setData] = useState<{ cases: Case[]; results: Results }>();
   const [failed, setFailed] = useState(false);
   const [chosen, setChosen] = useState(() => location.hash.slice(1));
+  const demo = useRef<HTMLDivElement>(null);
 
   const fetchAll = () => {
     setFailed(false);
@@ -54,66 +55,51 @@ export function App() {
     return () => removeEventListener("hashchange", follow);
   }, []);
 
-  if (failed) {
-    return (
-      <main className="message-page">
-        <h1>Right action, wrong amount</h1>
-        <p>The saved results did not load. Check the connection and try again.</p>
-        <button className="text-button" onClick={fetchAll}>
-          Load the results again
-        </button>
-      </main>
-    );
-  }
-  if (!data) {
-    return (
-      <main className="message-page" aria-busy="true">
-        <h1>Right action, wrong amount</h1>
-        <p>Loading the saved results.</p>
-      </main>
-    );
-  }
-
-  const { wrong, correct } = data.results.open.money_moving;
-  const final = data.results.sealed?.money_moving;
-  const current = data.cases.find((c) => c.id === chosen) ?? data.cases[0];
+  const current = data?.cases.find((c) => c.id === chosen) ?? data?.cases[0];
   const choose = (id: string) => {
     location.hash = id;
-    document.getElementById("sheet")?.scrollIntoView({ block: "start" });
+    // On a phone the cheque can be above the screen when a case is chosen.
+    if (demo.current && demo.current.getBoundingClientRect().top < 0) demo.current.scrollIntoView({ block: "start" });
   };
 
   return (
     <>
-      <main>
-        <header>
-          <h1>Right action, wrong amount</h1>
-          <p>
-            In published tests at a made-up bank, AI agents chose the right credit{" "}
-            {count(wrong.amounts + correct.amounts)} times and entered the wrong amount in {count(wrong.amounts)} of
-            them. This check works the amount out again before the money moves. On the requests used to build it, it
-            stops {count(wrong.held)} of the {count(wrong.amounts)} and{" "}
-            {correct.held === 0 ? "none" : count(correct.held)} of the correct ones.
-          </p>
-          {final && (
-            <p>
-              <strong>Decision: log first.</strong> On 20 requests kept locked until the end, it stopped{" "}
-              {final.wrong.held} of {final.wrong.amounts} wrong credits and {final.correct.held} of{" "}
-              {final.correct.amounts} correct ones. They are all the same payment, so a person should review what it
-              holds before it may block anything.
-            </p>
-          )}
+      <div className="opening-page">
+        <header className="top">
+          <p>Right action, wrong amount</p>
+          <a href={REPO}>See the code</a>
         </header>
-        <div id="sheet">
-          <Sheet c={current} />
-        </div>
-        <CaseList cases={data.cases} chosen={current.id} choose={choose} />
-        <Findings results={data.results} />
-      </main>
-      <footer>
+        <main className="opening">
+          <div className="intro">
+            <h1>
+              <span>A bank's AI agent can pay the wrong amount.</span> <span>This check catches it.</span>
+            </h1>
+          </div>
+          <div className="demo-place" ref={demo}>
+            {current && <Demo c={current} />}
+            {!data && !failed && <p className="waiting">Loading the first case.</p>}
+            {failed && (
+              <div className="waiting">
+                <p>The cases did not load. Please check your internet and try again.</p>
+                <button onClick={fetchAll}>Try again</button>
+              </div>
+            )}
+          </div>
+          {data && current && <CaseList cases={data.cases} chosen={current.id} choose={choose} />}
+        </main>
+      </div>
+      {data && current && (
+        <Findings results={data.results}>
+          <Proof c={current} />
+        </Findings>
+      )}
+      <footer className="band">
         <p>
-          Built by Saanvi Varma. <a href={REPO}>Code, tests and every number's source</a>. Requests, policies and chats
-          come from <a href="https://github.com/sierra-research/tau2-bench">tau2-bench</a> by Sierra Research (MIT
-          licence).
+          Built by Saanvi Varma. <a href={REPO}>The code, the tests and the source of every number</a> are on GitHub.
+        </p>
+        <p>
+          Rho-Bank and its customers are made up for testing. The requests, bank rules and chats come from{" "}
+          <a href="https://github.com/sierra-research/tau2-bench">tau2-bench</a> by Sierra Research (MIT licence).
         </p>
       </footer>
     </>

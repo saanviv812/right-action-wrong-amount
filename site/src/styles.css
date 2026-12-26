@@ -4,9 +4,13 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-padding-top: var(--s4);
+}
+
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--page);
   color: var(--ink);
   font: 400 var(--size-body) / 1.5 var(--text);
   font-variant-numeric: tabular-nums;
@@ -35,17 +39,29 @@ h1,
 h2,
 h3 {
   font-family: var(--heading);
-  font-weight: 650;
-  line-height: 1.2;
+  line-height: 1.1;
   text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--size-h1);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.04;
+}
+
+h1 span {
+  display: block;
 }
 
 h2 {
   font-size: var(--size-h2);
+  font-weight: 750;
 }
 
 h3 {
   font-size: var(--size-lead);
+  font-weight: 700;
 }
 
 a {
@@ -62,8 +78,8 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 2px;
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
 }
 
 .sr-only {
@@ -75,134 +91,327 @@ button {
   white-space: nowrap;
 }
 
-main,
-footer {
+.top,
+.opening,
+.band {
   width: min(100% - 2 * var(--s4), 1180px);
   margin-inline: auto;
 }
 
 /* Opening */
-header {
-  padding-block: var(--s5) var(--s5);
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s4);
+  min-height: 56px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.top a {
   display: grid;
-  gap: var(--s2);
+  align-items: center;
+  min-height: 44px;
+  white-space: nowrap;
 }
 
-h1 {
-  font-size: var(--size-h1);
+.opening {
+  display: grid;
+  gap: var(--s5);
 }
 
-header p + p {
-  margin-top: var(--s1);
+.intro {
+  display: grid;
+  gap: var(--s4);
+  padding-top: var(--s5);
 }
 
-header p {
-  max-width: 60ch;
+.intro p {
   font-size: var(--size-lead);
+  line-height: 1.4;
+  max-width: 54ch;
+  color: var(--ink-2);
   text-wrap: pretty;
 }
 
-/* The sheet */
-.sheet {
-  background: var(--sheet);
-  border: 1px solid var(--rule);
+.demo-place {
+  scroll-margin-top: var(--s3);
+  min-width: 0;
+}
+
+.waiting {
+  min-height: 340px;
+}
+
+.waiting button {
+  min-height: 44px;
+  text-decoration: underline;
+  padding: 0;
+  font-weight: 650;
+}
+
+/* The cheque and the slip: two amounts of the same size, side by side */
+.desk {
+  display: grid;
+  gap: var(--s3);
+}
+
+.cheque,
+.slip {
+  position: relative;
+  padding: var(--s5) var(--s4);
+  display: grid;
+  align-content: start;
+}
+
+.cheque {
+  overflow: hidden;
+  background: var(--cheque);
   border-radius: var(--corner);
 }
 
-.amounts {
-  border-bottom: 2px solid var(--ink);
+.desk h2 {
+  font: 650 var(--size-lead) / 1.2 var(--heading);
+}
+
+.amount {
+  font: 800 var(--size-amount) / 1.05 var(--heading);
+  letter-spacing: -0.025em;
+}
+
+.amount.wrong {
+  color: var(--wrong);
+}
+
+.amount small {
+  font: 500 var(--size-body) / 1.2 var(--text);
+  letter-spacing: 0;
+}
+
+.desk dl {
+  margin-top: var(--s4);
   display: grid;
+  gap: var(--s3);
 }
 
-.amounts dl {
-  padding: var(--s4) var(--s4) var(--s3);
+.desk dt {
+  color: var(--ink-2);
 }
 
-.amounts dl > div {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: var(--s4);
+.cheque dt {
+  font-size: var(--size-label);
 }
 
-.amounts dl > div + div {
-  border-top: 1px solid var(--rule);
+.cheque dd {
+  text-wrap: pretty;
 }
 
-.amounts dt {
-  font-size: var(--size-lead);
+.signed {
+  font: 650 italic 1.25rem / 1.3 var(--heading);
 }
 
-.amounts dd {
-  font: 600 var(--size-amount) / 1.1 var(--heading);
-  text-align: right;
+.rosette {
+  position: absolute;
+  width: 280px;
+  right: -120px;
+  top: -130px;
+  color: var(--cheque-print);
+  opacity: 0.4;
+}
+
+.cheque > :not(.rosette, .stamp) {
   position: relative;
 }
 
-.digits {
-  display: inline-grid;
-  grid-auto-flow: column;
-}
-
-.digits span {
-  width: 0.66em;
-  text-align: center;
-  white-space: pre;
-}
-
-.digits .point {
-  width: 0.3em;
-}
-
-.is-held .differs {
-  background: var(--held-wash);
-  color: var(--held);
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 0.12em;
-}
-
-.words {
-  font-size: 0.6em;
-}
-
-.also {
-  display: block;
-  font: 400 var(--size-body) / 1.4 var(--text);
-}
-
 .stamp {
-  padding: var(--s4);
-  background: var(--ink);
-  color: #fff;
-}
-
-.is-held .stamp {
-  background: var(--held);
+  position: relative;
+  justify-self: end;
+  margin-top: var(--s3);
+  text-align: center;
+  border: 3px solid;
+  border-radius: var(--corner);
+  padding: var(--s1) var(--s3) var(--s2);
+  transform: rotate(-5deg);
+  line-height: 1.2;
 }
 
 .stamp strong {
   display: block;
-  font: 650 var(--size-h2) / 1.2 var(--heading);
+  font: 850 1.875rem / 1.05 var(--heading);
+  text-transform: uppercase;
 }
 
-.stamp p {
-  margin-top: var(--s1);
-  max-width: 68ch;
+.stamp span {
+  font-weight: 650;
+}
+
+.stamp.held {
+  color: var(--wrong);
+}
+
+.slip {
+  --tooth: 9px;
+  background: var(--slip);
+  padding-bottom: calc(var(--s5) + var(--tooth));
+  /* a paper edge torn into small teeth */
+  clip-path: polygon(0 0, 100% 0, 100.00% 100%, 97.92% calc(100% - var(--tooth)), 95.83% 100%, 93.75% calc(100% - var(--tooth)), 91.67% 100%, 89.58% calc(100% - var(--tooth)), 87.50% 100%, 85.42% calc(100% - var(--tooth)), 83.33% 100%, 81.25% calc(100% - var(--tooth)), 79.17% 100%, 77.08% calc(100% - var(--tooth)), 75.00% 100%, 72.92% calc(100% - var(--tooth)), 70.83% 100%, 68.75% calc(100% - var(--tooth)), 66.67% 100%, 64.58% calc(100% - var(--tooth)), 62.50% 100%, 60.42% calc(100% - var(--tooth)), 58.33% 100%, 56.25% calc(100% - var(--tooth)), 54.17% 100%, 52.08% calc(100% - var(--tooth)), 50.00% 100%, 47.92% calc(100% - var(--tooth)), 45.83% 100%, 43.75% calc(100% - var(--tooth)), 41.67% 100%, 39.58% calc(100% - var(--tooth)), 37.50% 100%, 35.42% calc(100% - var(--tooth)), 33.33% 100%, 31.25% calc(100% - var(--tooth)), 29.17% 100%, 27.08% calc(100% - var(--tooth)), 25.00% 100%, 22.92% calc(100% - var(--tooth)), 20.83% 100%, 18.75% calc(100% - var(--tooth)), 16.67% 100%, 14.58% calc(100% - var(--tooth)), 12.50% 100%, 10.42% calc(100% - var(--tooth)), 8.33% 100%, 6.25% calc(100% - var(--tooth)), 4.17% 100%, 2.08% calc(100% - var(--tooth)), 0.00% 100%);
+}
+
+.slip dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s4);
+}
+
+.slip dl {
+  gap: var(--s2);
+  border-top: 1px solid var(--rule);
+  padding-top: var(--s3);
+}
+
+.slip dd {
+  text-align: right;
+}
+
+.why {
+  margin-top: var(--s4);
+  font-size: var(--size-lead);
+  line-height: 1.4;
+  max-width: 54ch;
+  text-wrap: pretty;
+}
+
+/* Cases: a strip of cheque stubs with tear lines between them */
+.cases h2 {
+  font: 650 var(--size-lead) / 1.2 var(--heading);
+  margin-bottom: var(--s3);
+}
+
+.cases ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--slip);
+  border-radius: var(--corner);
+  overflow: hidden;
+}
+
+.cases li {
+  border: 0 dashed var(--stub-line);
+}
+
+.cases li:nth-child(even) {
+  border-left-width: 2px;
+}
+
+.cases li:nth-child(n + 3) {
+  border-top-width: 2px;
+}
+
+/* Five stubs in two columns on a phone: the last one takes the full row */
+.cases li:nth-child(5) {
+  grid-column: 1 / -1;
+}
+
+.cases button {
+  width: 100%;
+  height: 100%;
+  padding: var(--s3) var(--s4);
+  text-align: left;
+  display: grid;
+  align-content: start;
+  line-height: 1.3;
+  font-size: 1rem;
+}
+
+.cases strong {
+  font: 800 1.5rem / 1.25 var(--heading);
+}
+
+.cases .wrong {
+  color: var(--wrong);
+}
+
+.cases button:hover {
+  background: #e6f0ea;
+}
+
+.cases button[aria-current="true"] {
+  background: var(--cheque);
+}
+
+.cases button:focus-visible {
+  outline-offset: -4px;
+}
+
+/* Below the opening */
+.band {
+  padding-block: var(--s7) 0;
+}
+
+.band > h2 {
+  max-width: 40ch;
+}
+
+.band p {
+  max-width: 54ch;
+  text-wrap: pretty;
+}
+
+.band .lead {
+  font-size: var(--size-lead);
+  line-height: 1.45;
+  margin-top: var(--s4);
+}
+
+.note,
+.by-model figcaption p {
+  color: var(--ink-2);
+  font-size: 1rem;
+}
+
+summary {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  content: "+";
+  font: 700 1.5rem / 1 var(--heading);
+  width: 1rem;
+  text-align: center;
+}
+
+details[open] > summary::before {
+  content: "\2212";
+}
+
+summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sides h3:not(:first-child) {
+  margin-top: var(--s5);
 }
 
 .sides {
   display: grid;
+  gap: var(--s6);
+  padding-block: var(--s4) var(--s6);
 }
 
-.chat,
-.working {
-  padding: var(--s5) var(--s4);
+.sides section {
   min-width: 0;
-}
-
-.working {
-  border-top: 1px solid var(--rule);
 }
 
 .chat ol {
@@ -214,29 +423,16 @@ header p {
 .message p {
   white-space: pre-line;
   overflow-wrap: anywhere;
-  max-width: 62ch;
 }
 
 .who {
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .entry {
-  border-block: 1px solid var(--ink);
-  padding-block: var(--s2);
+  background: var(--cheque);
+  padding: var(--s2) var(--s3);
   font-weight: 650;
-}
-
-.note,
-.source,
-.by-model figcaption p {
-  color: var(--ink-2);
-  font-size: var(--size-label);
-}
-
-.source {
-  border-top: 1px solid var(--rule);
-  padding: var(--s3) var(--s4);
 }
 
 .text-button {
@@ -245,6 +441,125 @@ header p {
   text-decoration: underline;
   text-underline-offset: 3px;
   font-weight: 600;
+}
+
+blockquote {
+  margin-top: var(--s4);
+}
+
+blockquote p::before {
+  content: "\201c";
+}
+
+blockquote p::after {
+  content: "\201d";
+}
+
+cite {
+  font-style: normal;
+  font-size: var(--size-label);
+  color: var(--ink-2);
+}
+
+.working {
+  margin-block: var(--s2) var(--s5);
+}
+
+.working :is(th, td) {
+  padding-block: 6px;
+}
+
+.working td {
+  padding-left: var(--s4);
+  white-space: normal;
+}
+
+.working tfoot :is(th, td) {
+  border-top: 1px solid var(--ink);
+  font-weight: 700;
+}
+
+.sides .note {
+  margin-top: var(--s4);
+}
+
+/* Result: three lengths on one scale */
+.effect {
+  margin-block: var(--s6) var(--s5);
+  display: grid;
+  gap: var(--s4);
+}
+
+.effect li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: var(--s1) var(--s4);
+}
+
+.effect strong {
+  font: 800 2.25rem / 1 var(--heading);
+}
+
+.effect small {
+  font: 500 var(--size-body) / 1 var(--text);
+}
+
+.effect-bar {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  height: 28px;
+  border-left: 2px solid var(--ink);
+}
+
+.effect-bar::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: left;
+  transform: scaleX(var(--share));
+}
+
+.effect-bar.wrong::before {
+  background: var(--wrong);
+}
+
+/* How it works */
+.how {
+  padding-bottom: var(--s4);
+  max-width: 940px;
+}
+
+.how > div {
+  padding-block: var(--s4);
+  display: grid;
+  gap: var(--s1) var(--s6);
+}
+
+.how > div + div {
+  border-top: 1px solid var(--rule);
+}
+
+.how dt {
+  font: 700 var(--size-lead) / 1.3 var(--heading);
+}
+
+.how dd {
+  max-width: 58ch;
+}
+
+/* More details */
+.more details {
+  border-bottom: 1px solid var(--rule);
+}
+
+.more > h2 {
+  margin-bottom: var(--s3);
+}
+
+.more details > p {
+  padding-bottom: var(--s4);
 }
 
 table {
@@ -262,163 +577,40 @@ td {
   white-space: nowrap;
 }
 
-.working table {
-  margin-block: var(--s4) var(--s5);
-}
-
-.working :is(th, td) {
-  padding-block: var(--s2);
-  vertical-align: baseline;
-}
-
-.working td {
-  padding-left: var(--s4);
-  white-space: normal;
-}
-
-.working tfoot :is(th, td) {
-  border-top: 1px solid var(--ink);
-  border-bottom: 3px double var(--ink);
-  font-weight: 650;
-}
-
-.working .note {
-  text-wrap: pretty;
-  margin-block: calc(-1 * var(--s3)) var(--s5);
-}
-
-blockquote {
-  margin-top: var(--s3);
-  max-width: 62ch;
-}
-
-blockquote p::before {
-  content: "\201c";
-}
-
-blockquote p::after {
-  content: "\201d";
-}
-
-cite {
-  font-style: normal;
-  font-size: var(--size-label);
-  color: var(--ink-2);
-}
-
-/* Cases */
-.cases {
-  padding-block: var(--s6) var(--s7);
-}
-
-.cases ul {
-  margin-top: var(--s3);
-  border-top: 1px solid var(--ink);
-}
-
-.cases li {
-  border-bottom: 1px solid var(--rule);
-}
-
-.cases button {
-  width: 100%;
-  min-height: 56px;
-  padding: var(--s3) var(--s2);
-  text-align: left;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0 var(--s4);
-  align-items: baseline;
-}
-
-.cases button:hover {
-  background: var(--sheet);
-}
-
-.cases button[aria-current="true"] {
-  background: var(--sheet);
-  font-weight: 650;
-}
-
-.case-model {
-  grid-row: 2;
-  color: var(--ink-2);
-}
-
-.case-amount,
-.case-outcome {
-  text-align: right;
-}
-
-.case-outcome {
-  grid-row: 2;
-  grid-column: 2;
-}
-
-.case-outcome.held {
-  color: var(--held);
-}
-
-/* The check itself was wrong: held a correct figure, or missed an error */
-.case-outcome.mistake {
-  font-weight: 650;
-  text-decoration: underline dotted;
-  text-underline-offset: 4px;
-}
-
-/* Findings */
-.findings {
-  border-top: 2px solid var(--ink);
-  padding-block: var(--s5) var(--s7);
-  display: grid;
-  gap: var(--s5);
-}
-
-.findings p {
-  max-width: 60ch;
-  text-wrap: pretty;
-}
-
-.side {
+.tables {
   display: grid;
   gap: var(--s6);
-  align-content: start;
+  padding-block: var(--s3) var(--s5);
 }
 
 .statement {
   table-layout: fixed;
+  align-self: start;
 }
 
 .statement thead th:not(:first-child) {
   width: 4.5rem;
+  text-align: right;
 }
 
 .statement caption {
   text-align: left;
-  font: 650 var(--size-lead) / 1.3 var(--heading);
+  font: 700 var(--size-lead) / 1.3 var(--heading);
   padding-bottom: var(--s2);
 }
 
 .statement :is(th, td) {
-  padding: var(--s2) 0 var(--s2) var(--s4);
+  padding: 6px 0;
+  vertical-align: baseline;
 }
 
-.statement th {
-  padding-left: 0;
-}
-
-.statement thead :is(th, td) {
+.statement thead th {
   font-size: var(--size-label);
   color: var(--ink-2);
-  border-bottom: 1px solid var(--ink);
-}
-
-.statement thead th:not(:first-child) {
-  text-align: right;
 }
 
 .statement .group > * {
-  font-weight: 650;
+  font-weight: 700;
   border-top: 1px solid var(--rule);
 }
 
@@ -426,23 +618,33 @@ cite {
   padding-left: var(--s4);
 }
 
+.by-model {
+  padding-block: var(--s2) var(--s5);
+}
+
 .by-model ol {
-  margin-top: var(--s3);
+  margin-top: var(--s4);
+  max-width: 860px;
 }
 
 .by-model li {
   display: grid;
-  grid-template-columns: minmax(0, 11rem) 1fr 5.5rem;
-  gap: var(--s3);
+  grid-template-columns: 1fr auto;
+  gap: 2px var(--s3);
   align-items: center;
-  min-height: 28px;
+  margin-bottom: var(--s3);
+}
+
+.by-model .bar {
+  grid-row: 2;
+  grid-column: 1 / -1;
 }
 
 .bar::before {
   content: "";
   display: block;
-  height: 12px;
-  background: var(--ink);
+  height: 10px;
+  background: var(--wrong);
   transform-origin: left;
   transform: scaleX(var(--share));
 }
@@ -451,147 +653,108 @@ cite {
   text-align: right;
 }
 
-.limits p {
-  margin-top: var(--s2);
-}
-
-footer {
-  border-top: 1px solid var(--rule);
-  padding-block: var(--s5) var(--s6);
-}
-
-.message-page {
-  padding-block: var(--s7);
+footer.band {
+  padding-block: var(--s7) var(--s6);
   display: grid;
-  gap: var(--s3);
-  justify-items: start;
+  gap: var(--s2);
 }
 
-@media (max-width: 599px) {
-  /* Name and amount on one line, model and outcome under them, whatever their length */
-  .cases button {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+@media (min-width: 640px) {
+  .cases ul {
+    grid-template-columns: repeat(5, 1fr);
   }
 
-  .case-rule {
-    flex: 1 0 60%;
+  .cases li:nth-child(n) {
+    grid-column: auto;
+    border-width: 0 0 0 2px;
   }
 
-  .case-model {
-    order: 1;
+  .cases li:first-child {
+    border-left-width: 0;
   }
 
-  .case-outcome {
-    order: 2;
-    margin-left: auto;
-  }
-}
-
-@media (max-width: 599px) {
-  /* The bar gets the full width under its label, so lengths can be compared */
-  .by-model li {
-    grid-template-columns: 1fr auto;
-    gap: 2px var(--s3);
-    margin-bottom: var(--s3);
+  .desk {
+    grid-template-columns: 1.25fr 1fr;
+    gap: var(--s4);
   }
 
-  .bar {
-    grid-row: 2;
-    grid-column: 1 / -1;
-  }
-
-  .bar::before {
-    height: 8px;
-  }
-}
-
-@media (min-width: 800px) {
-  .amounts {
-    grid-template-columns: 1.6fr 1fr;
-  }
-
-  .amounts dl {
-    padding: var(--s4) var(--s5);
+  .cheque,
+  .slip {
+    padding-inline: var(--s5);
   }
 
   .stamp {
-    padding: var(--s5);
-    display: grid;
-    align-content: center;
+    position: absolute;
+    right: var(--s5);
+    bottom: var(--s5);
+    margin: 0;
+  }
+
+  .cheque dl {
+    padding-right: 13rem;
+  }
+
+  .tables {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .effect li {
+    grid-template-columns: 16.5rem 1fr 8.5rem;
+    align-items: center;
+  }
+
+  .effect-bar {
+    grid-area: 1 / 2;
+    height: 32px;
+  }
+
+  .how > div {
+    grid-template-columns: 17rem 1fr;
+    align-items: baseline;
+  }
+
+  .by-model li {
+    grid-template-columns: 12rem 1fr 5.5rem;
+    margin-bottom: var(--s1);
+  }
+
+  .by-model .bar {
+    grid-area: auto;
+  }
+}
+
+@media (min-width: 960px) {
+  .rosette {
+    width: 340px;
+    right: -110px;
   }
 
   .sides {
     grid-template-columns: 1fr 1fr;
   }
 
-  .chat,
-  .working {
-    padding: var(--s5);
-  }
-
-  .working {
-    border-top: 0;
-    border-left: 1px solid var(--rule);
-  }
-
-  .source {
-    padding-inline: var(--s5);
-  }
-
-  .cases button {
-    grid-template-columns: 1.2fr 1.4fr 0.8fr 1.8fr;
-  }
-
-  .case-model {
-    grid-area: 1 / 2;
-  }
-
-  .case-amount {
-    grid-area: 1 / 3;
-  }
-
-  .case-outcome {
-    grid-area: 1 / 4;
-    text-align: left;
-    padding-left: var(--s4);
-  }
-
-  .findings {
-    grid-template-columns: 1fr 1fr;
-    gap: var(--s6);
-  }
-
-  .findings > h2,
-  .finding-text {
-    grid-column: 1 / -1;
-  }
-
-  .findings > h2 {
-    margin-bottom: calc(-1 * var(--s5));
-  }
 }
 
-/* Opening a case: the recalculated amount slides under the agent's, then the digits are marked. */
+/* A new case: the slip prints out, then the stamp comes down on the cheque. */
 @media (prefers-reduced-motion: no-preference) {
-  .recalculated {
-    animation: slide-under 200ms ease-out both;
+  .slip {
+    animation: print 240ms ease-out both;
   }
 
   .stamp {
-    animation: appear 200ms 250ms ease-out both;
+    animation: press 180ms 260ms ease-in both;
   }
 
-  @keyframes slide-under {
+  @keyframes print {
     from {
-      transform: translateY(-40%);
+      transform: translateY(-24px);
       opacity: 0;
     }
   }
 
-  @keyframes appear {
+  @keyframes press {
     from {
+      transform: rotate(-5deg) scale(1.5);
       opacity: 0;
     }
   }

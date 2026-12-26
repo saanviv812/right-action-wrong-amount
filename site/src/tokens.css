@@ -1,20 +1,23 @@
 :root {
-  --paper: #f6f8f7;
-  --sheet: #ffffff;
+  --page: #f1f5f2;
+  --slip: #ffffff;
+  --cheque: #cfe5d8;
+  --stub-line: #b4c6bc;
+  --cheque-print: #5f9a80; /* fine printed pattern */
   --ink: #14201c;
-  --ink-2: #4a5852;
-  --rule: #cdd6d1;
-  --held: #b3261e; /* one meaning: the amounts do not agree, or a credit was held */
-  --held-wash: #fbe9e7;
+  --ink-2: #465650;
+  --rule: #cbd6d0;
+  --wrong: #b3261e; /* one meaning: the amount is wrong, or a payment was stopped */
 
   --heading: "Urbanist Variable", system-ui, sans-serif;
   --text: "Figtree Variable", system-ui, sans-serif;
   --size-label: 0.875rem;
-  --size-body: 1rem;
-  --size-lead: 1.125rem;
-  --size-h2: 1.5rem;
-  --size-h1: clamp(1.75rem, 1.3rem + 1.6vw, 2.25rem);
-  --size-amount: clamp(2.5rem, 1.4rem + 5vw, 5.25rem);
+  --size-body: 1.0625rem;
+  --size-lead: 1.25rem;
+  --size-h2: clamp(1.625rem, 1.2rem + 1.8vw, 2.5rem);
+  --size-h1: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+
+  --size-amount: clamp(3.25rem, 1.9rem + 4.6vw, 5.75rem);
 
   --s1: 4px;
   --s2: 8px;
@@ -22,6 +25,6 @@
   --s4: 16px;
   --s5: 24px;
   --s6: 40px;
-  --s7: 64px;
-  --corner: 2px;
+  --s7: 104px;
+  --corner: 6px;
 }

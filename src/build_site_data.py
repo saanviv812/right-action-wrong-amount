@@ -31,7 +31,6 @@ CASES = [
     ("claude-opus-4-5", "task_048", 3, "apply_statement_credit_8472", "20"),
     ("claude-fable-5", "task_095", 1, "apply_savings_account_credit_6831", "98"),
     ("claude-opus-4-5", "task_097", 1, "apply_savings_account_credit_6831", "222.92"),
-    ("gpt-5-2_", "task_086", 0, "file_debit_card_transaction_dispute_6281", "500"),
 ]
 
 
@@ -63,8 +62,7 @@ def find_call(messages: list[dict], tool: str, amount: str | None, right: dict, 
             proposed = money(args[COVERED[tool][0]])
             verdict = check_amount(tool, args, tables)
             if (amount is None and verdict.status == "hold") or (amount is not None and proposed == Decimal(amount)):
-                if amount is None or tool != "file_debit_card_transaction_dispute_6281" or verdict.status == "hold":
-                    return position, args
+                return position, args
     raise SystemExit(f"no matching call for {tool} {amount}")
 
 
@@ -134,15 +132,7 @@ def retention_working(tables: dict, args: dict) -> tuple[list, list]:
         policy_line("doc_credit_cards_credit_card_account_logistics_003", f"${P.RETENTION_CREDIT[tier]}")]
 
 
-def liability_working(tables: dict, args: dict) -> tuple[list, list]:
-    payment = tables["bank_account_transaction_history"][args["transaction_id"]]
-    return [{"label": "Payment", "value": f"${abs(money(payment['amount'])):,.2f} on {payment['date']}"},
-            {"label": "Date noticed, as the agent typed it", "value": args["discovery_date"]}], [
-        policy_line("doc_bank_accounts_bank_accounts_(general)_031", "Reported after 60 days")]
-
-
-WORKING = {"savings interest": interest_working, "ATM fees": fee_working,
-           "retention credit": retention_working, "dispute liability": liability_working}
+WORKING = {"savings interest": interest_working, "ATM fees": fee_working, "retention credit": retention_working}
 
 
 def words(message: dict) -> str:
