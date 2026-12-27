@@ -58,7 +58,7 @@ Before building, I looked at why the agents fail. An automated pipeline sorted 4
 
 I also wrote a second check, for replies where the agent says something is done but the records do not show it. It was right in 8 of the 21 chats it raised in the final test. I had set 80% as the pass mark, so it only keeps a record for now.
 
-I ran the full agent, with LangGraph and MCP, in 10 live chats with a free model. It solved 1. The free limit had room for 38 chats in all, and my plan needed at least 40, so I did not run a bigger live test.
+I ran my own agent, built with LangGraph and MCP, in 10 live chats with a free model, 5 with the checks and 5 without. It solved 1. The free limit had room for 38 chats in all, and my plan needed at least 40, so I did not run a bigger live test.
 
 </details>
 
@@ -72,9 +72,9 @@ The agent is a chatbot that runs on a language model. It reads the bank's rules 
 
 It covers savings interest, ATM fee refunds and the credit for keeping a card. The check sits inside the server that gives the agent its bank tools, so the agent cannot make a payment the check covers without passing it. In version 1, payments with no rule still go through and are recorded as "not checked", and a stop is remembered for that one account.
 
-After the final test I wrote version 2, in `src/v2`. A refund or credit with no rule now waits for a bank employee to approve it. Stops are remembered for the customer, so a stopped amount cannot be paid to another of their accounts without an employee. After two stops, every refund or credit to that customer needs an employee. Card payments and transfers, where the customer chooses the amount, still go through. Version 2 also uses the state or country in the record to decide if an ATM is abroad.
+After the final test I wrote version 2, in `src/v2`. A refund or credit with no rule now waits for a bank employee to approve it. Stops are remembered for the customer, so a stopped amount can go to another of their accounts only if the bank's rules give that amount there, or an employee approves it. After two stops, every refund or credit to that customer needs an employee. Card payments and transfers, where the customer chooses the amount, still go through. Version 2 also uses the state or country in the record to decide if an ATM is abroad.
 
-On the same saved chats, version 2 held back 658 of the 753 wrong payments and 13 of the 915 correct ones. All 13 came after two wrong payments to the same customer. I have not used version 2 in live chats or in the final test.
+On the same saved chats, version 2 held back 658 of the 753 wrong payments and 13 of the 915 correct ones. All 13 came after two stops for the same customer. I have not used version 2 in live chats or in the final test.
 
 The agent is built with LangGraph, and the bank's tools are connected through the Model Context Protocol (MCP). There is a small FastAPI service, so another app can send a payment and get the check's answer. The page is in React.
 
@@ -86,7 +86,7 @@ A bank has its own rules and records, so those have to be added first. After tha
 
 ## Run it
 
-You need Python 3.12 on Windows, Linux or Mac. The tests run on Windows and Linux after every push. The check is normal code and the chats are already saved, so the tests and the results run without an API key. Only live chats need one, because an AI model has to reply. For those, copy `.env.example` to `.env` and add a Gemini key.
+You need Python 3.12 on Windows or Linux. The tests run on Windows and Linux after every push. The check is normal code and the chats are already saved, so the tests and the results run without an API key. Only live chats need one, because an AI model has to reply. For those, copy `.env.example` to `.env` and add a Gemini key.
 
 ```
 git clone https://github.com/saanviv812/right-action-wrong-amount
