@@ -1,0 +1,38 @@
+{
+  "group": "open",
+  "runs": 27,
+  "version_1_share_of_wrong_money": {
+    "wrong_amounts": "13541.50",
+    "wrong_amounts_stopped": "13266.26",
+    "not_due": "3934.62",
+    "not_due_stopped": "60.0",
+    "share_of_wrong_amounts": 0.9796743344533472,
+    "share_with_payments_not_due": 0.7625411132448163
+  },
+  "amount_check_compared_with_version_1": {
+    "same": 1751
+  },
+  "version_2_gate": {
+    "wrong": {
+      "stopped": 654,
+      "waiting": 4,
+      "paid": 95
+    },
+    "correct": {
+      "stopped": 13,
+      "waiting": 0,
+      "paid": 902
+    },
+    "no matching action": {
+      "stopped": 3,
+      "waiting": 23,
+      "paid": 30
+    },
+    "later credit": {
+      "stopped": 15,
+      "waiting": 12,
+      "paid": 0
+    }
+  },
+  "different_correct_payments_stopped": 5
+}

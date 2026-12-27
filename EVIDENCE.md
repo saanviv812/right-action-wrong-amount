@@ -16,6 +16,8 @@ Set `PYTHONUTF8=1` first on Windows. Run commands from the project folder.
 | 27 published runs, 8,023 conversations on open requests | `python src/fetch_published_calls.py open`, then `python src/score_replay.py open` | `results/replay_open.json` |
 | Credits: 753 wrong (651 stopped, 98 allowed, 4 without a rule), 915 correct (0 stopped; 21 different payments, so the 95% range goes up to 16%), 56 with no match (3 stopped, $3,934.62) | same | same, `money_moving` |
 | The check decided on 1,712 of 2,501 accepted calls that moved money (68%). No rule: 387 card payments, 363 transfers, 39 credits | same | same, `coverage` |
+| Counting the 56 credits that were not due: $13,326.26 of $17,476.12 stopped (76%). The 3 stopped ones were $20 each | `python src/score_v2.py` | `results/version_2_open.json`, `version_1_share_of_wrong_money` |
+| Version 2 on the open requests: 658 of 753 wrong credits held back (654 stopped, 4 waiting for a person), 13 of 915 correct ones stopped (5 different payments, all after two stops for the same customer). The amount check gave the same answer as version 1 on all 1,751 credits | same | same, `version_2_gate`, `amount_check_compared_with_version_1` |
 | 98 wrong credits were allowed, all where the policy has two readings, largest gap $3.00. 27 later credits to the same account ($4,547.00) are counted apart, and the whole gate holds all 27. It holds no correct credit | same | same |
 | Size of errors: 490 too much ($10,786.80), 263 too little ($2,754.70), $13,541.50 together, $13,266.26 stopped, middle error $3 | same | same, `size_of_errors` |
 | Open, recorded figures: 403 of 1,168 wrong stopped, 4 of 1,022 correct stopped. Of the wrong ones, 627 had no rule and 138 passed (126 where the policy has two readings, largest gap $501). Dispute liability alone: 116 of 782 wrong, 4 of 721 correct | same | same, `recorded_figures`, `by_rule` |
@@ -49,6 +51,7 @@ From `by_request` in `results/replay_open.json`. The share of wrong amounts runs
 | 097 | 215 | 118 |
 
 ## How to read these numbers
+- Every number is from version 1, the frozen code, unless the row says version 2.
 - Labelling is an automated pipeline: two separate passes of the same LLM over the same sheets, and a third that settles disagreements. Code had already marked the exact dollar differences on the sheets. The agreement rate measures how consistent the passes are.
 - The 40 are failed conversations of Qwen 3.8 Max, one per request. They show what goes wrong when it fails, not how often it fails.
 - The 9 conversations with a wrong dollar value are found by code, which compares a field only when the agent filled it in. In one more (041) the agent left the field out. The 7 labelled "wrong amount" are those where it was the first mistake in time.

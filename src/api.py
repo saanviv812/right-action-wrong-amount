@@ -5,6 +5,9 @@ Run:  uvicorn api:app --app-dir src        then open http://127.0.0.1:8000/docs
 POST /check               works out one amount again. No model, no key, nothing stored.
 POST /conversations       runs the agent on one open request. Needs the access code.
 GET  /conversations/{id}  the result, once the chat has finished.
+
+/check uses version 2 of the amount check. Live chats use version 1, which was
+frozen for the final test.
 """
 
 import os
@@ -20,7 +23,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from bank_state import load_open_tasks
-from checks.recalculate import COVERED, check_amount
+from checks.recalculate import COVERED
+from v2.amounts import check_payment
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 MOST_ROWS = 500
@@ -89,7 +93,7 @@ def check(proposal: Proposal) -> Decision:
         return Decision(decision="not_covered", rule="", reason="no money rule for this tool", proposed=None, allowed=[])
     tables = proposal.model_dump(include={"accounts", "credit_card_accounts", "bank_account_transaction_history"})
     try:
-        verdict = check_amount(proposal.tool, proposal.arguments, tables)
+        verdict = check_payment(proposal.tool, proposal.arguments, tables)
     except (KeyError, TypeError, AttributeError) as error:
         raise HTTPException(422, f"A record is missing a field the rule needs: {type(error).__name__}") from error
     return Decision(decision=verdict.status, rule=verdict.rule, reason=verdict.reason,

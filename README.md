@@ -10,7 +10,11 @@ I built a check that calculates the amount again before the money is sent, and s
 
 ## Does it work?
 
-I ran it on 8,023 saved chats from [tau2-bench](https://github.com/sierra-research/tau2-bench), a public benchmark by Sierra where AI agents handle requests from simulated bank customers. The agents entered 753 wrong amounts. The check stopped 651 of them, which is $13,266.26 of the $13,541.50 in errors (98%). It did not stop any of the 915 correct payments.
+I ran it on 8,023 saved chats from [tau2-bench](https://github.com/sierra-research/tau2-bench), a public benchmark by Sierra where AI agents handle requests from simulated bank customers. The agents entered 753 wrong amounts, which came from 11 customer requests, and two of those requests gave 438 of them. The check stopped 651 of the 753 and none of the 915 correct payments.
+
+On payments that were due, it stopped $13,266.26 of the $13,541.50 in errors (98%). The agents also made 56 payments, worth $3,934.62, that the benchmark does not expect at all. The check tests the amount and not whether a payment is due, so it stopped 3 of those. Counting them too, it stopped 76% of the wrong money.
+
+These numbers come from the check alone, run over the saved chats. They belong to version 1, which I locked before the final test.
 
 <img src="images/result.png" width="860" alt="Wrong payments without the check: 753. With the check: 102. Correct payments stopped: 0 of 915.">
 
@@ -31,7 +35,7 @@ First test, 77 customer requests, 27 published runs. In a run, one AI model answ
 | Correct amount | 915 | 0 |
 | Payment the benchmark does not expect | 56 | 3 |
 
-The check stopped 371 of 371 wrong ATM fee refunds, 274 of 372 wrong interest payments and 6 of 10 wrong card credits. Half of the errors are $3 or less, and two of the 11 requests with a wrong payment gave 438 of the 753. It had a rule for 1,712 of the 2,501 times money moved (68%). Most of the others are card payments and transfers, where the customer chooses the amount.
+The check stopped 371 of 371 wrong ATM fee refunds, 274 of 372 wrong interest payments and 6 of 10 wrong card credits. Half of the errors are $3 or less. It had a rule for 1,712 of the 2,501 times money moved (68%). Most of the others are card payments and transfers, where the customer chooses the amount.
 
 It also checks two figures that are only written in the records: the interest difference in a report, and the most a customer can lose in a debit card dispute. These are not payments. It flagged 403 of 1,168 wrong figures and 4 of 1,022 correct ones.
 
@@ -54,7 +58,7 @@ Before building, I looked at why the agents fail. An automated pipeline sorted 4
 
 I also wrote a second check, for replies where the agent says something is done but the records do not show it. It was right in 8 of the 21 chats it raised in the final test. I had set 80% as the pass mark, so it only keeps a record for now.
 
-I ran 10 live chats with a free model. It solved 1. The free limit had room for 38 chats in all, and my plan needed at least 40, so I did not run a bigger live test.
+I ran the full agent, with LangGraph and MCP, in 10 live chats with a free model. It solved 1. The free limit had room for 38 chats in all, and my plan needed at least 40, so I did not run a bigger live test.
 
 </details>
 
@@ -66,13 +70,15 @@ Every number here has the command that produced it in [EVIDENCE.md](EVIDENCE.md)
 
 The agent is a chatbot that runs on a language model. It reads the bank's rules and decides what to pay. The check is normal Python code. It takes the balance, interest rate and fees from the bank's records and calculates the payment using the same rules. Even a one cent difference stops the payment.
 
-The check sits inside the server that gives the agent its bank tools, so the agent has no other way to send money. It also remembers payments by account. If an amount is stopped, the agent cannot pay it later under another name.
+It covers savings interest, ATM fee refunds and the credit for keeping a card. The check sits inside the server that gives the agent its bank tools, so the agent cannot make a payment the check covers without passing it. In version 1, payments with no rule still go through and are recorded as "not checked", and a stop is remembered for that one account.
 
-It covers savings interest, ATM fee refunds and the credit for keeping a card. Most other payments go through and are recorded as "not checked".
+After the final test I wrote version 2, in `src/v2`. A refund or credit with no rule now waits for a bank employee to approve it. Stops are remembered for the customer, so a stopped amount cannot be paid to another of their accounts without an employee. After two stops, every refund or credit to that customer needs an employee. Card payments and transfers, where the customer chooses the amount, still go through. Version 2 also uses the state or country in the record to decide if an ATM is abroad.
+
+On the same saved chats, version 2 held back 658 of the 753 wrong payments and 13 of the 915 correct ones. All 13 came after two wrong payments to the same customer. I have not used version 2 in live chats or in the final test.
 
 The agent is built with LangGraph, and the bank's tools are connected through the Model Context Protocol (MCP). There is a small FastAPI service, so another app can send a payment and get the check's answer. The page is in React.
 
-The calculations are in `src/checks`, and the agent and the step that stops payments are in `src/agent`.
+For version 1, the calculations are in `src/checks`, and the agent and the step that stops payments are in `src/agent`.
 
 ## Using it in a real bank
 
@@ -80,14 +86,16 @@ A bank has its own rules and records, so those have to be added first. After tha
 
 ## Run it
 
-You need Python 3.12. The check is normal code and the chats are already saved, so the tests and the results run without an API key. Only live chats need one, because an AI model has to reply. For those, copy `.env.example` to `.env` and add a Gemini key.
+You need Python 3.12 on Windows, Linux or Mac. The tests run on Windows and Linux after every push. The check is normal code and the chats are already saved, so the tests and the results run without an API key. Only live chats need one, because an AI model has to reply. For those, copy `.env.example` to `.env` and add a Gemini key.
 
 ```
 git clone https://github.com/saanviv812/right-action-wrong-amount
 cd right-action-wrong-amount
 git clone https://github.com/sierra-research/tau2-bench data/tau2-bench
 git -C data/tau2-bench checkout 9daa383b5fe51615248e320759c86a9e100ba5fa
-pip install -r requirements.lock.txt
+python -m venv .venv
+source .venv/bin/activate                      # on Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 pip install -e data/tau2-bench --no-deps
 python -m pytest
 ```
@@ -97,11 +105,12 @@ To get the results again:
 ```
 python src/fetch_published_calls.py open      # download the saved chats
 python src/score_replay.py open               # first test
+python src/score_v2.py                        # version 2 on the same chats
 python src/fetch_published_calls.py sealed    # chats for the final test
 python src/score_replay.py sealed             # runs once: remove results/replay_sealed.json to repeat it
 ```
 
-To start the web service, run `uvicorn api:app --app-dir src` and open `/docs`. To open the page on your computer, run `npm ci` and `npm run dev` in the `site` folder. On Windows, set `PYTHONUTF8=1` first and keep the folder path short.
+To start the web service, run `uvicorn api:app --app-dir src` and open `/docs`. To open the page on your computer, run `npm ci` and `npm run dev` in the `site` folder. On Windows, set `PYTHONUTF8=1` first and keep the folder path short. `requirements.txt` has the same versions as `requirements.lock.txt`, the Windows file I locked before the final test.
 
 The [test plan](TEST_PLAN.md) has the pass marks. I set the ones for the amount check before running it on any chat, and the 80% for the second check before the final test. The bank's rules do not say how a month of interest is counted, so I used one twelfth of the yearly rate. It matches the interest already paid in the accounts.
 
