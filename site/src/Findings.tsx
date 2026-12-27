@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { count, dollars, modelName, percent } from "./format";
+import share from "./share.json";
 import type { Replay, Results } from "./types";
 
 function Statement({ replay, title, shares = true }: { replay: Replay; title: string; shares?: boolean }) {
@@ -135,7 +136,7 @@ const STEPS = [
   ],
   [
     "My check calculates the amount again",
-    "This part is normal Python code, not AI. It takes the balance, interest rate and fees from the bank's records and calculates the payment by the bank's rules. It covers savings interest, ATM fee refunds and the credit for keeping a card. Most other payments go through and are marked 'not checked'.",
+    "This part is normal Python code, not AI. It takes the balance, interest rate and fees from the bank's records and calculates the payment by the bank's rules. It covers savings interest, ATM fee refunds and the credit for keeping a card. Payments with no rule go through and are marked 'not checked'.",
   ],
   [
     "The two amounts are compared",
@@ -154,7 +155,7 @@ const TOOLS = [
 export function Findings({ results, repo, children }: { results: Results; repo: string; children: ReactNode }) {
   const main = results.open;
   const final = results.sealed;
-  const { wrong, correct, size_of_errors: size } = main.money_moving;
+  const { wrong, correct, size_of_errors: size, "no matching action": notDue } = main.money_moving;
   const rules = main.wrong_by_rule;
   const figures = main.recorded_figures;
   const total = Number(size.dollars_too_much) + Number(size.dollars_too_little);
@@ -178,14 +179,21 @@ export function Findings({ results, repo, children }: { results: Results; repo: 
           It stopped {count(wrong.held)} of {count(wrong.amounts)} wrong payments
         </h2>
         <p className="lead">
-          The wrong payments were off by {dollars(total)} in total. The check caught{" "}
-          {dollars(size.dollars_wrong_and_held)} of that ({percent(Number(size.dollars_wrong_and_held), total)}) and
-          stopped {correct.held === 0 ? "no" : count(correct.held)} correct payments.
+          The wrong payments came from {wrong.requests} customer requests and were off by {dollars(total)} in total. The
+          check caught {dollars(size.dollars_wrong_and_held)} of that ({percent(Number(size.dollars_wrong_and_held), total)})
+          and stopped {correct.held === 0 ? "no" : count(correct.held)} correct payments.
+        </p>
+        <p className="lead">
+          The AI agents also made {count(notDue.amounts)} payments, worth {dollars(notDue.dollars_proposed)}, that the
+          benchmark does not expect at all. My check tests the amount and not whether a payment is due, so it stopped{" "}
+          {count(notDue.held)} of them. Counting these too, it caught {Math.round(100 * share.with_payments_not_due)}% of
+          the wrong money.
         </p>
         <p className="lead">
           I tested it on {count(main.conversations)} saved chats from{" "}
           <a href="https://github.com/sierra-research/tau2-bench">tau2-bench</a>, a public benchmark by Sierra for
-          testing AI agents with simulated customers.
+          testing AI agents with simulated customers. This result is from the check alone. My own AI agent ran
+          in 10 live chats, 5 of them with the check.
         </p>
         <Effect replay={main} />
         <p className="note">
