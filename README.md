@@ -120,4 +120,6 @@ The customer requests, bank rules and saved chats come from [tau2-bench](https:/
 
 Two other projects work on a similar problem. [DFAH-Bench](https://arxiv.org/abs/2607.20491) compares different ways of checking an AI agent's actions, using the same banking requests. [refund-guard](https://pypi.org/project/refund-guard/) is a Python package that blocks refunds that are above a set limit or too late. My check calculates the exact amount from the bank's rules.
 
+The code in this project is under the [MIT licence](LICENSE).
+
 Saanvi Varma
