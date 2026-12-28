@@ -172,6 +172,22 @@ export function HowItWorks() {
   );
 }
 
+const EXAMPLE = `from payment_check import PaymentCheck
+
+def refund_due(payment):
+    order = ORDERS[payment["order_id"]]
+    return order["price"] - order["used_coupon"]
+
+check = PaymentCheck(
+    rules={"refund": refund_due},
+    send=send_money,
+    customer=owner_of_order,
+    pays_to="order_id",
+)
+
+check.pay("refund", {"order_id": "A17", "amount": "900"})
+# stopped. The rule gives 750, not 900. No money was sent.`;
+
 const TOOLS = [
   ["Python", "calculates the correct amount, exact to the cent"],
   ["LangGraph", "runs the AI agent step by step"],
@@ -190,6 +206,30 @@ export function Findings({ results, repo }: { results: Results; repo: string }) 
   const total = Number(size.dollars_too_much) + Number(size.dollars_too_little);
   const { "money-moving calls": calls, decided } = main.coverage;
   const cents = (value: number) => `${(100 * value).toFixed(1)} cents`;
+  // The figure, what I noticed, and what I did about it.
+  const per1000 = (each: number) => `$${count(Math.round(1000 * each))}`;
+  const decisions = [
+    [
+      `${(100 * share.share_version_2).toFixed(1)}%`,
+      "less wrong money sent out.",
+      `Checking only the amount left ${dollars(share.sent_version_1)} going out, mostly in payments that should not have been made. So payments with no fixed amount now go to an employee, and ${dollars(share.sent_version_2)} goes out.`,
+    ],
+    [
+      `${Math.round(100 * cost.saving)}%`,
+      "lower model cost for each chat.",
+      `An AI agent sends the bank's rules to the model again at every step, and each reading is charged. I kept the start of every prompt the same, so the model could reuse ${percent(cost.share_from_cache, 1)} of the text at a lower price. This is called prompt caching. One chat costs ${cents(cost.dollars_per_chat_with_cache)}, and would cost ${cents(cost.dollars_per_chat_without_cache)} without it. For 1,000 such chats, that is ${per1000(cost.dollars_per_chat_with_cache)} and not ${per1000(cost.dollars_per_chat_without_cache)}.`,
+    ],
+    [
+      `${speed.version_2.average_ms.toFixed(1)} ms`,
+      "to check a payment, with no model cost.",
+      `A second AI model could have checked the first one, but it would add a cost and a wait to every payment, and it can get a sum wrong too. The bank's rules are fixed, so I used code. 95% of payments are checked within ${speed.version_2.p95_ms.toFixed(1)} ms.`,
+    ],
+    [
+      `${share.payment_tests}`,
+      "stopped payments became tests.",
+      "Each one is saved with its bank records and the correct answer. They all run again after every change, so a mistake that was fixed once does not come back unnoticed.",
+    ],
+  ];
   return (
     <>
       <section className="tile deep" id="result" aria-labelledby="result-title">
@@ -265,43 +305,52 @@ export function Findings({ results, repo }: { results: Results; repo: string }) 
               </p>
               <p>
                 <strong>After the chat, the payment can become a test.</strong> It is saved with its bank records, and the correct
-                answer is added with one command. {share.payment_tests} stopped payments are now tested again
-                after every change in the code.
+                answer is added with one command.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="tile deep" aria-labelledby="cost-title">
+      <section className="tile soft" id="numbers" aria-labelledby="numbers-title">
         <div className="wrap">
-          <h2 id="cost-title">I also made my AI agent {Math.round(100 * cost.saving)}% cheaper to run</h2>
-          <Bars
-            rows={[
-              { label: "One chat, before", value: cost.dollars_per_chat_without_cache, shown: cents(cost.dollars_per_chat_without_cache) },
-              { label: "One chat, after", value: cost.dollars_per_chat_with_cache, shown: cents(cost.dollars_per_chat_with_cache) },
-            ]}
-          />
-          <div className="story">
-            <p>
-              A language model charges for the text it reads, and my agent sends it the bank's rules and the full chat again at
-              every step. I used prompt caching, which means the model reuses the part it has already read, at a lower price. I add new
-              messages only at the end, so {percent(cost.share_from_cache, 1)} of the text was reused.
-            </p>
-            <p>
-              My check uses no AI model, so it adds no model cost and almost no waiting. It takes{" "}
-              {speed.version_2.average_ms.toFixed(1)} milliseconds for a payment on average, and 95% of payments are checked within{" "}
-              {speed.version_2.p95_ms.toFixed(1)}. A millisecond is a thousandth of a second.
-            </p>
-          </div>
+          <h2 id="numbers-title">Four decisions, and what each one changed</h2>
+          <dl className="numbers">
+            {decisions.map(([figure, what, why]) => (
+              <div key={figure}>
+                <dt>{figure}</dt>
+                <dd>
+                  <strong>{what}</strong> {why}
+                </dd>
+              </div>
+            ))}
+          </dl>
           <p className="note">
-            Cost is the average of {cost.chats} live chats at the public price of Gemini 3.5 Flash-Lite. I used the free plan. Speed
-            is for {count(speed.payments)} saved payments, {speed.rounds} times each, on my laptop.
+            Cost is the average of {cost.chats} live chats, worked out from the text the model read, at the public price of Gemini 3.5
+            Flash-Lite. I used the free plan. Speed is for {count(speed.payments)} saved payments, {speed.rounds} times each, on my
+            laptop. A millisecond is a thousandth of a second.
           </p>
         </div>
       </section>
 
-      <section className="tile" aria-labelledby="launch-title">
+      <section className="tile" id="use" aria-labelledby="use-title">
+        <div className="wrap">
+          <h2 id="use-title">Use it with your own AI agent</h2>
+          <p className="lead">
+            A bank, a payments app or a shop can write its own rule in a few lines. The check, the two stops and the employee's
+            approval work around it.
+          </p>
+          <pre tabIndex={0} aria-label="Python example">
+            <code>{EXAMPLE}</code>
+          </pre>
+          <p className="note">
+            I tested the bank's rules on the saved chats. The shop is an example with sample orders.{" "}
+            <a href={`${repo}/blob/main/examples/shop_refund.py`}>Run the full example</a>
+          </p>
+        </div>
+      </section>
+
+      <section className="tile soft" aria-labelledby="launch-title">
         <div className="wrap launch">
           <div>
             <h2 id="launch-title">How I would launch it in a bank</h2>
@@ -331,7 +380,7 @@ export function Findings({ results, repo }: { results: Results; repo: string }) 
         </div>
       </section>
 
-      <section className="tile soft more" aria-labelledby="more-title">
+      <section className="tile more" aria-labelledby="more-title">
         <div className="wrap">
           <h2 id="more-title">More details</h2>
           <details>

@@ -10,7 +10,7 @@ It chose the right action and entered the wrong amount. I built a check that cal
 
 [![The customer's message, the $203.40 the AI agent wants to pay, the $98.00 my check calculates, and a stamp that says stopped. Four more payments follow.](images/demo.gif)](https://saanviv812.github.io/right-action-wrong-amount/)
 
-[See the project page](https://saanviv812.github.io/right-action-wrong-amount/)
+[Try to get a wrong payment past the check](https://saanviv812.github.io/right-action-wrong-amount/). It runs in the browser, with no sign-in.
 
 ## The first version
 
@@ -57,13 +57,48 @@ A guardrail stops a bad result before it reaches a person. Here it is the check 
 A feedback loop uses a mistake to make the next result better. There are two:
 
 - During the chat, the agent is told why its payment was stopped and tries again. In my live chats this happened with two payments. In one, the agent first entered $18.25, was stopped, and then entered the correct $17.50. It corrected the other one too.
-- After the chat, a stopped payment is saved with the bank records it needs. One command adds the correct answer and turns it into a test. 309 stopped payments are now tested again after every change in the code. This is in [`src/v2/feedback.py`](src/v2/feedback.py).
+- After the chat, a stopped payment is saved with the bank records it needs. One command adds the correct answer and turns it into a test. This is in [`src/v2/feedback.py`](src/v2/feedback.py).
 
-## Cost and speed
+## Four decisions, and what each one changed
 
-An AI agent sends the bank's rules and the whole chat to the model again at every step, and the model charges for reading it each time. With prompt caching, the model reuses the part it has already read, at a lower price. I add new messages only at the end, so 76% of the text could be reused. This brought the cost of one chat from 34.5 cents to 11.2 cents, which is 67% lower. It is the average of 10 live chats, at the public price of Gemini 3.5 Flash-Lite. I used the free plan.
+**95.8% less wrong money sent out.** Checking only the amount left $8,408.54 going out, mostly in payments that should not have been made. I sent payments with no fixed amount to an employee, and $909.90 goes out now, on the same 8,023 chats.
 
-The check does not use an AI model. It takes 1.5 milliseconds for a payment on average, and 95% of payments are done within 5.2 milliseconds. I measured this on my laptop with 1,754 saved payments.
+**67% lower model cost for each chat.** An AI agent sends the bank's rules to the model again at every step, and each reading is charged. I kept the start of every prompt the same and added new messages only at the end, so the model could reuse 76% of the text at a lower price. This is called prompt caching. One chat costs 11.2 cents, as an average of 10 live chats, and would cost 34.5 without it. For 1,000 such chats, that is $112 and not $345.
+
+**1.5 milliseconds to check a payment, with no model cost.** A second AI model could have checked the first one, but it would add a cost and a wait to every payment, and it can get a sum wrong too. The bank's rules are fixed, so I used code. I timed it on 1,754 payments, and 95% were checked within 5.2 milliseconds.
+
+**309 stopped payments became tests.** Each one is saved with its bank records and the correct answer. They all run again after every change, so a mistake that was fixed once does not come back unnoticed.
+
+The cost is worked out from the text the model read, at the public price of Gemini 3.5 Flash-Lite. I used the free plan. I measured the speed on my laptop.
+
+## Use it with your own AI agent
+
+Any company whose AI agent gives refunds or credits can use the check with its own rules, for example a bank, a payments app or a shop. It is one file, [`src/payment_check.py`](src/payment_check.py), and needs no other package.
+
+```
+pip install git+https://github.com/saanviv812/right-action-wrong-amount
+```
+
+You write a function that gives the correct amount from your own records:
+
+```python
+from payment_check import PaymentCheck
+
+def refund_due(payment):
+    order = ORDERS[payment["order_id"]]
+    return order["price"] - order["used_coupon"]
+
+check = PaymentCheck(rules={"refund": refund_due}, send=send_money,
+                     customer=owner_of_order, pays_to="order_id")
+
+answer = check.pay("refund", {"order_id": "A17", "amount": "900"})
+# answer.status: stopped
+# answer.reason: The rule gives 750, not 900. No money was sent.
+```
+
+Let the agent call `check.pay` and not your payment system. Give `answer.reason` back to the agent so it can try again. If the function returns `None`, or after two stops for one customer, the payment waits until a person calls `check.approve`.
+
+The full example, a shop with sample orders, is in [`examples/shop_refund.py`](examples/shop_refund.py). The code that counts stops is the same one my bank check uses. The numbers above are for the bank's rules, so a company would first test its own rule on its own past payments. The check remembers stops in memory, so a service with many servers would keep them in a database.
 
 ## More about the tests
 
