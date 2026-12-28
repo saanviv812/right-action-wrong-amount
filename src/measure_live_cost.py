@@ -27,19 +27,32 @@ def payments_with_the_check() -> list[dict]:
     return found
 
 
+def tokens(calls: list[dict]) -> tuple[int, int, int]:
+    """Read by the model, how much of that came from the cache, and written by the model."""
+    return (sum(call["usage"]["prompt_tokens"] for call in calls),
+            sum((call["usage"].get("prompt_tokens_details") or {}).get("cached_tokens") or 0 for call in calls),
+            sum(call["usage"]["completion_tokens"] for call in calls))
+
+
+def dollars(calls: list[dict], price: dict, use_cache: bool) -> float:
+    sent, cached, written = tokens(calls)
+    if not use_cache:
+        cached = 0
+    return ((sent - cached) * price["input_cost_per_token"] + cached * price["cache_read_input_token_cost"]
+            + written * price["output_cost_per_token"])
+
+
 def main() -> None:
-    calls = [m["raw_data"] for file in sorted((ROOT / "data" / "live" / "pilot").glob("*/*.json"))
-             for m in json.loads(file.read_text(encoding="utf-8"))["simulation"]["messages"]
-             if m["role"] == "assistant" and m.get("raw_data")]
-    chats = len(list((ROOT / "data" / "live" / "pilot").glob("*/*.json")))
+    by_chat = [[m["raw_data"] for m in json.loads(file.read_text(encoding="utf-8"))["simulation"]["messages"]
+                if m["role"] == "assistant" and m.get("raw_data")]
+               for file in sorted((ROOT / "data" / "live" / "pilot").glob("*/*.json"))]
+    calls = [call for chat in by_chat for call in chat]
+    chats = len(by_chat)
     model, = {call["model"] for call in calls}
     price = litellm.model_cost[f"gemini/{model}"]
-    sent = sum(call["usage"]["prompt_tokens"] for call in calls)
-    cached = sum((call["usage"].get("prompt_tokens_details") or {}).get("cached_tokens") or 0 for call in calls)
-    written = sum(call["usage"]["completion_tokens"] for call in calls)
-    writing = written * price["output_cost_per_token"]
-    without = sent * price["input_cost_per_token"] + writing
-    with_cache = (sent - cached) * price["input_cost_per_token"] + cached * price["cache_read_input_token_cost"] + writing
+    sent, cached, written = tokens(calls)
+    without, with_cache = dollars(calls, price, False), dollars(calls, price, True)
+    each = [round(dollars(chat, price, True), 3) for chat in by_chat]
     report = {"model": model, "chats": chats, "agent_calls": len(calls), "prompt_tokens": sent, "from_cache": cached,
               "share_from_cache": round(cached / sent, 3), "written_tokens": written,
               "dollars_per_million": {"prompt": price["input_cost_per_token"] * 1e6,
@@ -47,6 +60,7 @@ def main() -> None:
                                       "written": price["output_cost_per_token"] * 1e6},
               "dollars_per_chat_without_cache": round(without / chats, 3),
               "dollars_per_chat_with_cache": round(with_cache / chats, 3),
+              "cheapest_and_costliest_chat": [min(each), max(each)],
               "saving": round(1 - with_cache / without, 3), "actually_paid": 0}
     (ROOT / "results" / "live_cost.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     payments = payments_with_the_check()

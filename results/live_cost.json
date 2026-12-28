@@ -13,6 +13,10 @@
   },
   "dollars_per_chat_without_cache": 0.345,
   "dollars_per_chat_with_cache": 0.112,
+  "cheapest_and_costliest_chat": [
+    0.015,
+    0.462
+  ],
   "saving": 0.674,
   "actually_paid": 0
 }
