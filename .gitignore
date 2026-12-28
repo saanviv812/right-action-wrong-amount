@@ -13,6 +13,8 @@ LEARNING.md
 # generated
 node_modules/
 dist/
+build/
+*.egg-info/
 __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/

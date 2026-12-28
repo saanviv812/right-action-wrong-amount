@@ -1,0 +1,16 @@
+# Only the reusable check is installed: src/payment_check.py. The rest of the project runs from its folder.
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "right-action-wrong-amount"
+version = "2.0.0"
+description = "Checks the amount of an AI agent's payment with your own rules before the money is sent."
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Saanvi Varma" }]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["payment_check"]

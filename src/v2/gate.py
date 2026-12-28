@@ -15,9 +15,8 @@ from typing import Callable
 from agent.gate import Answer, Gate
 from bank_state import tool_call
 from checks.recalculate import MOVES_MONEY, Verdict
+from payment_check import Stops
 from v2.amounts import ID_FIELD, check_payment
-
-MAX_STOPS = 2  # per customer. After that only a person can pay this customer.
 
 
 def customer_of(tool: str, args: dict, tables: dict) -> str:
@@ -34,9 +33,8 @@ def was_done(answer: Answer) -> bool:
 @dataclass
 class CustomerGate(Gate):
     save_for_review: Callable[..., None] = lambda *_: None
-    stopped: dict[str, list[str]] = field(default_factory=dict)  # customer: amounts that were stopped
-    waiting: list[dict] = field(default_factory=list)            # payments that need a person
-    paid: set[str] = field(default_factory=set)                  # accounts and cards that got a checked payment
+    stops: Stops = field(default_factory=Stops)        # stops for each customer, and accounts already paid
+    waiting: list[dict] = field(default_factory=list)  # payments that need a person
 
     def call(self, name: str, arguments: dict) -> Answer:
         tool, args = tool_call(name, arguments)
@@ -46,10 +44,10 @@ class CustomerGate(Gate):
         customer = customer_of(tool, args, tables)
         verdict = check_payment(tool, args, tables)
         place = str(args.get(ID_FIELD[tool]))
-        if verdict.status == "allow" and place in self.paid:
+        if verdict.status == "allow" and place in self.stops.paid:
             verdict = Verdict("hold", verdict.rule, "this account already received this credit in this chat",
                               verdict.proposed, verdict.allowed)
-        locked = len(self.stopped.get(customer, [])) >= MAX_STOPS
+        locked = self.stops.locked(customer)
         if self.checks_on and (locked or verdict.status == "not_covered"):
             answer = self.wait(name, arguments, customer, verdict, locked)
         elif self.checks_on and verdict.status == "hold":
@@ -57,7 +55,7 @@ class CustomerGate(Gate):
         else:
             answer = self.run_tool(name, arguments)
             if verdict.status == "allow" and was_done(answer):
-                self.paid.add(place)
+                self.stops.paid.add(place)
         if answer.held:
             self.save_for_review(tool, args, tables, verdict)
         self.log.append({"tool": tool, "args": args, "decision": verdict.status, "reason": verdict.reason,
@@ -66,10 +64,9 @@ class CustomerGate(Gate):
 
     def stop(self, args: dict, customer: str, verdict: Verdict) -> Answer:
         """The reason goes back to the agent, so it can correct the amount."""
-        stops = self.stopped.setdefault(customer, [])
-        stops.append(str(args.get("amount")))
+        self.stops.of(customer).append(str(args.get("amount")))
         text = f"STOPPED, NOT DONE: {verdict.reason}. No money moved. Check the policy and the account records again."
-        if len(stops) >= MAX_STOPS:
+        if self.stops.locked(customer):
             text += " From now on a person has to approve every payment to this customer."
         return Answer(text, error=True, held=True)
 
@@ -77,7 +74,7 @@ class CustomerGate(Gate):
         reason = "two payments to this customer were stopped" if locked else verdict.reason
         payment = {"name": name, "arguments": arguments, "customer": customer, "reason": reason,
                    "check": verdict.reason, "allowed": [str(a) for a in verdict.allowed],
-                   "stopped_before": list(self.stopped.get(customer, []))}
+                   "stopped_before": list(self.stops.of(customer))}
         if not any((p["name"], p["arguments"]) == (name, arguments) for p in self.waiting):
             self.waiting.append(payment)
         return Answer(f"WAITING, NOT DONE: {reason}. No money moved. A person has to approve this payment.",
