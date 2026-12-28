@@ -36,4 +36,5 @@ for kind, payment in [
     print(f"{kind} of {payment['amount']}: {answer.status}. {answer.reason}")
 
 print("A person approves the gift.")
-check.approve(0, "shop manager")
+for number in list(check.waiting):
+    check.approve(number, "shop manager")

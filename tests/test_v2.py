@@ -39,7 +39,7 @@ def test_a_credit_with_no_rule_waits_for_a_person():
     assert answer.held and "person" in answer.text and ran == []
     gate.call(STATEMENT, CARD_CREDIT)
     assert len(gate.waiting) == 1  # asking twice does not make two payments
-    gate.approve(0, "staff 1")
+    gate.approve(gate.waiting[0]["number"], "staff 1")
     assert ran == [(STATEMENT, CARD_CREDIT)] and gate.waiting == [] and gate.log[-1]["person"] == "staff 1"
 
 
@@ -58,7 +58,7 @@ def test_two_stops_on_different_accounts_lock_the_customer():
     assert answer.held and "A person has to approve" in answer.text and ran == []
     # The correct payment is on the employee's list, with the check's own amount beside it.
     assert gate.waiting[0]["allowed"] == ["98.00"]
-    gate.approve(0, "staff 1")
+    gate.approve(gate.waiting[0]["number"], "staff 1")
     assert ran == [(SAVINGS, interest(98))] and gate.waiting == []
 
 
@@ -106,11 +106,13 @@ def test_an_approved_payment_stays_on_the_list_until_the_bank_accepts_it():
 
     gate = CustomerGate(savings_bank, run)
     gate.call(STATEMENT, CARD_CREDIT)
-    gate.approve(0, "staff 1")
+    gate.approve(gate.waiting[0]["number"], "staff 1")
     with pytest.raises(ConnectionError):
-        gate.approve(0, "staff 1")
+        gate.approve(gate.waiting[0]["number"], "staff 1")
     assert len(gate.waiting) == 1 and [line["accepted"] for line in gate.log[1:]] == [False, False]
-    gate.approve(0, "staff 1")
+    with pytest.raises(ValueError, match="already"):  # the money may have left when it broke
+        gate.approve(gate.waiting[0]["number"], "staff 1")
+    gate.approve(gate.waiting[0]["number"], "staff 1", again=True)
     assert gate.waiting == [] and gate.log[-1]["accepted"]
 
 
@@ -187,3 +189,18 @@ def test_atm_refund_uses_the_new_place():
     assert check_payment(CHECKING, refund(2), tables("BARCLAYS ATM #2847 LONDON UK")).status == "hold"
     unclear = check_payment(CHECKING, refund(2), tables("QUICKCASH ATM #7749 WITHDRAWAL"))
     assert unclear.status == "not_covered" and "where an ATM is" in unclear.reason
+
+
+def test_staff_cannot_approve_a_negative_amount_or_pay_twice_without_knowing():
+    gate, ran = make()
+    gate.call(SAVINGS, interest(98))
+    for amount in (203.40, 200, -5, 98):
+        gate.call(SAVINGS, interest(amount))
+    negative, second = gate.waiting
+    with pytest.raises(ValueError, match="cannot|not an amount"):
+        gate.approve(negative["number"], "staff 1")
+    with pytest.raises(ValueError, match="already"):
+        gate.approve(second["number"], "staff 1")
+    assert ran == [(SAVINGS, interest(98))]
+    gate.reject(negative["number"], "staff 1")
+    assert gate.waiting == [second] and gate.log[-1]["decision"] == "rejected"

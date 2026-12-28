@@ -24,6 +24,16 @@ def test_saved_payments(payment):
         assert verdict.status != "allow" or len(verdict.allowed) == 2
 
 
+@pytest.mark.parametrize("payment", feedback.saved_payments(), ids=lambda p: f"{p['answer_from'][-8:]} {p['args']['amount']}")
+def test_saved_payments_through_the_gate(payment):
+    """The same payments through the whole of version 2, so a payment without a rule has to wait as well."""
+    sent = []
+    gate = CustomerGate(lambda: payment["records"], lambda *call: sent.append(call) or Answer("done"))
+    gate.call(payment["tool"], payment["args"])
+    two_readings = len(check_payment(payment["tool"], payment["args"], payment["records"]).allowed) == 2
+    assert bool(sent) == feedback.should_be_paid(payment) or two_readings
+
+
 def test_from_a_stopped_payment_to_a_test(tmp_path, monkeypatch):
     monkeypatch.setattr(feedback, "SAVED", tmp_path / "saved.json")
     gate = CustomerGate(savings_bank, lambda *_: Answer("done"), save_for_review=feedback.Review(tmp_path / "review"))
