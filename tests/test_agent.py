@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-pytest.importorskip("tau2")
-from bank_state import BANK, load_open_tasks  # noqa: E402
+from bank_state import BANK, load_open_tasks
 
+# Skipped only when the benchmark was never downloaded. A broken install has to fail.
 if not BANK.exists():
     pytest.skip("the benchmark is not downloaded", allow_module_level=True)
 

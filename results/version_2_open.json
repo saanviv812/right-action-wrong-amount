@@ -1,6 +1,7 @@
 {
   "group": "open",
   "runs": 27,
+  "chats_with_a_payment": 870,
   "version_1_share_of_wrong_money": {
     "wrong_amounts": "13541.50",
     "wrong_amounts_stopped": "13266.26",
@@ -16,11 +17,11 @@
     "share": 0.9581362607431401,
     "by_kind": {
       "not due, paid": "750.0",
-      "wrong, stopped": "13267.40",
+      "wrong, stopped": "6983.48",
       "not due, stopped": "60.0",
+      "wrong, waiting": "6398.12",
       "wrong, paid": "159.90",
-      "not due, waiting": "7383.30",
-      "wrong, waiting": "114.2"
+      "not due, waiting": "7383.30"
     }
   },
   "amount_check_compared_with_version_1": {
@@ -28,13 +29,13 @@
   },
   "version_2_gate": {
     "wrong": {
-      "stopped": 654,
-      "waiting": 4,
+      "stopped": 493,
+      "waiting": 165,
       "paid": 95
     },
     "correct": {
-      "stopped": 13,
-      "waiting": 0,
+      "stopped": 0,
+      "waiting": 13,
       "paid": 902
     },
     "no matching action": {
@@ -43,15 +44,20 @@
       "paid": 30
     },
     "later credit": {
-      "stopped": 15,
-      "waiting": 12,
+      "stopped": 9,
+      "waiting": 18,
       "paid": 0
     }
   },
-  "different_correct_payments_stopped": 5,
+  "different_correct_payments_held_back": 5,
   "largest_request": {
     "id": "task_097",
     "wrong_amounts": "10003.68",
     "share_of_wrong_amounts": 0.7387423845216556
+  },
+  "without_the_largest_request": {
+    "wrong_money": "11731.12",
+    "version_1": 0.2918408472507314,
+    "version_2": 0.9309528842940827
   }
 }

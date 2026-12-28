@@ -1,0 +1,18 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "chats": 10,
+  "agent_calls": 286,
+  "prompt_tokens": 11331994,
+  "from_cache": 8602287,
+  "share_from_cache": 0.759,
+  "written_tokens": 19099,
+  "dollars_per_million": {
+    "prompt": 0.3,
+    "cached": 0.03,
+    "written": 2.5
+  },
+  "dollars_per_chat_without_cache": 0.345,
+  "dollars_per_chat_with_cache": 0.112,
+  "saving": 0.674,
+  "actually_paid": 0
+}

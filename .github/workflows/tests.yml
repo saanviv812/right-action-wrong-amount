@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call: # the page is published only if the tests pass
 permissions:
   contents: read
 jobs:
@@ -49,4 +50,5 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - run: npm ci
+      - run: npm test
       - run: npm run build

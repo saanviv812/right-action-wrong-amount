@@ -35,7 +35,7 @@ def through_new_gate(calls: list[dict], tables: dict) -> dict[int, str]:
         if call["tool"] in COVERED:
             answer["now"] = Answer("done") if call["accepted"] else Answer("Error", error=True)
             text = gate.call(call["tool"], call["args"]).text
-            done[number] = "stopped" if text.startswith("HELD") else "waiting" if text.startswith("WAITING") else "paid"
+            done[number] = "stopped" if text.startswith("STOPPED") else "waiting" if text.startswith("WAITING") else "paid"
     return done
 
 
@@ -44,9 +44,9 @@ def score_file(file: Path) -> tuple[Counter, Counter, Counter, Counter, set]:
     for line in json.loads(file.read_text(encoding="utf-8")):
         tables, right = requests()[line["task"]]
         done = through_new_gate(line["calls"], tables)
-        for unit in score_conversation(line["calls"], right, tables):
-            if not unit["moves_money"]:
-                continue
+        payments = [unit for unit in score_conversation(line["calls"], right, tables) if unit["moves_money"]]
+        by_group["chats with a payment"] += bool(payments)
+        for unit in payments:
             args = line["calls"][unit["call"]]["args"]
             before, after = check_amount(unit["tool"], args, tables), check_payment(unit["tool"], args, tables)
             by_check["same" if (before.status, before.allowed) == (after.status, after.allowed)
@@ -58,10 +58,16 @@ def score_file(file: Path) -> tuple[Counter, Counter, Counter, Counter, set]:
                 not_due[unit["decision"]] += 1
                 money[("version 1", "not due", unit["decision"])] += Decimal(unit["proposed"])
                 money[("version 2", "not due", done[unit["call"]])] += Decimal(unit["proposed"])
+                money[("total", line["task"])] += Decimal(unit["proposed"])
+                money[("stopped by version 1", line["task"])] += Decimal(unit["proposed"]) * (unit["decision"] == "hold")
+                money[("held back by version 2", line["task"])] += Decimal(unit["proposed"]) * (done[unit["call"]] != "paid")
             if unit["group"] == "wrong":
                 money[("version 2", "wrong", done[unit["call"]])] += abs(Decimal(unit["gap"]))
                 money[("request", "wrong", line["task"])] += abs(Decimal(unit["gap"]))
-            if (unit["group"], done[unit["call"]]) == ("correct", "stopped"):
+                money[("total", line["task"])] += abs(Decimal(unit["gap"]))
+                money[("stopped by version 1", line["task"])] += abs(Decimal(unit["gap"])) * (unit["decision"] == "hold")
+                money[("held back by version 2", line["task"])] += abs(Decimal(unit["gap"])) * (done[unit["call"]] != "paid")
+            if unit["group"] == "correct" and done[unit["call"]] != "paid":
                 correct_stopped.add((line["task"], unit["tool"], unit["place"]))
     return by_group, by_check, not_due, money, correct_stopped
 
@@ -83,8 +89,11 @@ def main() -> None:
     not_due_stopped = money[("version 1", "not due", "hold")]
     held_2 = sum((v for k, v in money.items() if k[0] == "version 2" and k[2] != "paid"), Decimal(0))
     largest = max((k for k in money if k[0] == "request"), key=money.get)
+    # The same shares without the request that gave the most money.
+    others = {name: sum((v for k, v in money.items() if k[0] == name and k[1] != largest[2]), Decimal(0))
+              for name in ("total", "stopped by version 1", "held back by version 2")}
     report = {
-        "group": "open", "runs": len(files),
+        "group": "open", "runs": len(files), "chats_with_a_payment": by_group["chats with a payment"],
         "version_1_share_of_wrong_money": {
             "wrong_amounts": str(wrong), "wrong_amounts_stopped": str(stopped),
             "not_due_payments": sum(not_due.values()), "not_due_payments_stopped": not_due["hold"],
@@ -97,16 +106,28 @@ def main() -> None:
         "amount_check_compared_with_version_1": dict(by_check),
         "version_2_gate": {group: {what: by_group[(group, what)] for what in ("stopped", "waiting", "paid")}
                            for group in ("wrong", "correct", "no matching action", "later credit")},
-        "different_correct_payments_stopped": len(correct_stopped),
+        "different_correct_payments_held_back": len(correct_stopped),
         "largest_request": {"id": largest[2], "wrong_amounts": str(money[largest]),
                             "share_of_wrong_amounts": float(money[largest] / wrong)},
+        "without_the_largest_request": {"wrong_money": str(others["total"]),
+                                        "version_1": float(others["stopped by version 1"] / others["total"]),
+                                        "version_2": float(others["held back by version 2"] / others["total"])},
     }
     (ROOT / "results" / "version_2_open.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     first, second = report["version_1_share_of_wrong_money"], report["version_2_share_of_wrong_money"]
-    site = {"not_due_payments": first["not_due_payments"], "not_due_payments_stopped": first["not_due_payments_stopped"],
-            "not_due_dollars": first["not_due"], "with_payments_not_due": first["share_with_payments_not_due"],
-            "version_2": second["share"], "version_2_correct_stopped": by_group[("correct", "stopped")],
-            "largest_request": report["largest_request"]["share_of_wrong_amounts"]}
+    everything = wrong + all_not_due
+    site = {"wrong_money": str(everything), "sent_version_1": str(everything - stopped - not_due_stopped),
+            "sent_version_2": str(everything - held_2), "share_version_1": first["share_with_payments_not_due"],
+            "share_version_2": second["share"], "not_due_payments": first["not_due_payments"],
+            "not_due_payments_stopped": first["not_due_payments_stopped"], "not_due_dollars": first["not_due"],
+            "chats_with_a_payment": report["chats_with_a_payment"],
+            "stopped": sum(n for k, n in by_group.items() if k[1] == "stopped"),
+            "waiting": sum(n for k, n in by_group.items() if k[1] == "waiting"),
+            "payment_tests": len(json.loads((ROOT / "tests" / "saved_payments.json").read_text(encoding="utf-8"))["payments"]),
+            "correct_waiting": by_group[("correct", "waiting")], "correct_stopped": by_group[("correct", "stopped")],
+            "largest_request": report["largest_request"]["share_of_wrong_amounts"],
+            "others_version_1": report["without_the_largest_request"]["version_1"],
+            "others_version_2": report["without_the_largest_request"]["version_2"]}
     (ROOT / "site" / "src" / "share.json").write_text(json.dumps(site) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 

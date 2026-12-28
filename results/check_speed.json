@@ -1,0 +1,16 @@
+{
+  "payments": 1754,
+  "rounds": 5,
+  "version_1": {
+    "average_ms": 1.342,
+    "median_ms": 0.415,
+    "p95_ms": 4.998
+  },
+  "version_2": {
+    "average_ms": 1.458,
+    "median_ms": 0.409,
+    "p95_ms": 5.212
+  },
+  "model_calls": 0,
+  "machine": "Windows laptop, Python 3.12.15"
+}

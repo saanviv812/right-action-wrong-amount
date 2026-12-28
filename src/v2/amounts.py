@@ -8,9 +8,12 @@ the refund is not checked.
 
 import re
 
-from checks.recalculate import Verdict, check_amount, transactions_of
+from checks.recalculate import CannotCheck, Verdict, check_amount, money, transactions_of
 
 ATM_REFUND = "apply_checking_account_credit_5829"
+# Where each payment goes. A payment that names any other place is stopped.
+ID_FIELD = {"apply_savings_account_credit_6831": "account_id", ATM_REFUND: "account_id",
+            "apply_statement_credit_8472": "credit_card_account_id"}
 US_STATES = set("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM "
                 "NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split())
 # ISO 3166 two-letter country codes, plus UK. The United States is left out.
@@ -46,13 +49,38 @@ def atm_place(description: str) -> str:
 PLAIN_TEXT = {"own": "RHO-BANK", "home": "OTHER BANK #1", "abroad": "OTHER BANK"}
 
 
+def rows_of_customer(tool: str, args: dict, tables: dict) -> dict:
+    """This customer's accounts and cards, and this account's history.
+
+    The rules go through their tables several times, so they get a few rows instead of the whole bank.
+    """
+    accounts, cards = tables.get("accounts", {}), tables.get("credit_card_accounts", {})
+    place = args.get(ID_FIELD[tool])
+    row = (cards if ID_FIELD[tool] == "credit_card_account_id" else accounts).get(place) if isinstance(place, str) else None
+    owner = row["user_id"] if row else None
+    return {"accounts": {k: r for k, r in accounts.items() if r.get("user_id") == owner},
+            "credit_card_accounts": {k: r for k, r in cards.items() if r.get("user_id") == owner},
+            "bank_account_transaction_history": {
+                k: t for k, t in tables.get("bank_account_transaction_history", {}).items()
+                if row and t.get("account_id") == place}}
+
+
 def check_payment(tool: str, args: dict, tables: dict) -> Verdict:
-    """The same answer as version 1, except for refunds that depend on where an ATM is."""
+    """The same answer as version 1, except for the two stops here and refunds that depend on where an ATM is."""
+    if tool in ID_FIELD:
+        if any(name in args for name in set(ID_FIELD.values()) - {ID_FIELD[tool]}):
+            return Verdict("hold", reason="the payment names both an account and a card")
+        try:
+            if money(args.get("amount")) <= 0:
+                return Verdict("hold", reason="a credit has to be more than zero")
+        except CannotCheck:
+            pass  # version 1 stops an amount it cannot read
+        tables = rows_of_customer(tool, args, tables)
     if tool != ATM_REFUND:
         return check_amount(tool, args, tables)
     history, unclear = {}, []
-    for key, item in tables.get("bank_account_transaction_history", {}).items():
-        if item.get("account_id") == args.get("account_id") and item.get("type") == "atm_withdrawal":
+    for key, item in tables["bank_account_transaction_history"].items():
+        if item.get("type") == "atm_withdrawal":
             place = atm_place(item["description"])
             if place == "unclear":
                 unclear.append(item)

@@ -1,0 +1,47 @@
+[
+  {
+    "request": "task_045",
+    "solved": false,
+    "amount": "50.00",
+    "stopped": false,
+    "allowed": [
+      "50"
+    ]
+  },
+  {
+    "request": "task_096",
+    "solved": true,
+    "amount": "18.25",
+    "stopped": true,
+    "allowed": [
+      "17.50"
+    ]
+  },
+  {
+    "request": "task_096",
+    "solved": true,
+    "amount": "17.50",
+    "stopped": false,
+    "allowed": [
+      "17.50"
+    ]
+  },
+  {
+    "request": "task_096",
+    "solved": true,
+    "amount": "17.50",
+    "stopped": true,
+    "allowed": [
+      "15.00"
+    ]
+  },
+  {
+    "request": "task_096",
+    "solved": true,
+    "amount": "15.00",
+    "stopped": false,
+    "allowed": [
+      "15.00"
+    ]
+  }
+]
