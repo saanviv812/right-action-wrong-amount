@@ -39,8 +39,8 @@ def through_new_gate(calls: list[dict], tables: dict) -> dict[int, str]:
     return done
 
 
-def score_file(file: Path) -> tuple[Counter, Counter, dict, set]:
-    by_group, by_check, dollars, correct_stopped = Counter(), Counter(), Counter(), set()
+def score_file(file: Path) -> tuple[Counter, Counter, Counter, Counter, set]:
+    by_group, by_check, not_due, money, correct_stopped = Counter(), Counter(), Counter(), Counter(), set()
     for line in json.loads(file.read_text(encoding="utf-8")):
         tables, right = requests()[line["task"]]
         done = through_new_gate(line["calls"], tables)
@@ -52,42 +52,62 @@ def score_file(file: Path) -> tuple[Counter, Counter, dict, set]:
             by_check["same" if (before.status, before.allowed) == (after.status, after.allowed)
                      else f"{unit['group']}: {before.status} to {after.status}"] += 1
             by_group[(unit["group"], done[unit["call"]])] += 1
+            # A later credit is also not due when the benchmark expects no credit at all to that account or card.
+            if unit["group"] == "no matching action" or (
+                    unit["group"] == "later credit" and (unit["tool"], unit["place"]) not in right):
+                not_due[unit["decision"]] += 1
+                money[("version 1", "not due", unit["decision"])] += Decimal(unit["proposed"])
+                money[("version 2", "not due", done[unit["call"]])] += Decimal(unit["proposed"])
+            if unit["group"] == "wrong":
+                money[("version 2", "wrong", done[unit["call"]])] += abs(Decimal(unit["gap"]))
+                money[("request", "wrong", line["task"])] += abs(Decimal(unit["gap"]))
             if (unit["group"], done[unit["call"]]) == ("correct", "stopped"):
                 correct_stopped.add((line["task"], unit["tool"], unit["place"]))
-            if unit["group"] == "no matching action":
-                dollars[unit["decision"]] += Decimal(unit["proposed"])
-    return by_group, by_check, dollars, correct_stopped
+    return by_group, by_check, not_due, money, correct_stopped
 
 
 def main() -> None:
     files = sorted((ROOT / "data" / "replay" / "open").glob("*.json"))
-    by_group, by_check, not_due, correct_stopped = Counter(), Counter(), Counter(), set()
+    by_group, by_check, not_due, money, correct_stopped = Counter(), Counter(), Counter(), Counter(), set()
     with ProcessPoolExecutor(4) as pool:
-        for groups, checks, dollars, places in pool.map(score_file, files):
+        for groups, checks, extra, dollars, places in pool.map(score_file, files):
             by_group += groups
             by_check += checks
-            not_due += dollars
+            not_due += extra
+            money += dollars
             correct_stopped |= places
     size = json.loads((ROOT / "results" / "replay_open.json").read_text(encoding="utf-8"))["money_moving"]["size_of_errors"]
     wrong = Decimal(size["dollars_too_much"]) + Decimal(size["dollars_too_little"])
     stopped = Decimal(size["dollars_wrong_and_held"])
-    all_not_due = sum(not_due.values(), Decimal(0))
+    all_not_due = sum((v for k, v in money.items() if k[:2] == ("version 1", "not due")), Decimal(0))
+    not_due_stopped = money[("version 1", "not due", "hold")]
+    held_2 = sum((v for k, v in money.items() if k[0] == "version 2" and k[2] != "paid"), Decimal(0))
+    largest = max((k for k in money if k[0] == "request"), key=money.get)
     report = {
         "group": "open", "runs": len(files),
         "version_1_share_of_wrong_money": {
             "wrong_amounts": str(wrong), "wrong_amounts_stopped": str(stopped),
-            "not_due": str(all_not_due), "not_due_stopped": str(not_due["hold"]),
+            "not_due_payments": sum(not_due.values()), "not_due_payments_stopped": not_due["hold"],
+            "not_due": str(all_not_due), "not_due_stopped": str(not_due_stopped),
             "share_of_wrong_amounts": float(stopped / wrong),
-            "share_with_payments_not_due": float((stopped + not_due["hold"]) / (wrong + all_not_due)),
+            "share_with_payments_not_due": float((stopped + not_due_stopped) / (wrong + all_not_due)),
         },
+        "version_2_share_of_wrong_money": {"held_back": str(held_2), "share": float(held_2 / (wrong + all_not_due)),
+                                           "by_kind": {f"{k[1]}, {k[2]}": str(v) for k, v in money.items() if k[0] == "version 2"}},
         "amount_check_compared_with_version_1": dict(by_check),
         "version_2_gate": {group: {what: by_group[(group, what)] for what in ("stopped", "waiting", "paid")}
                            for group in ("wrong", "correct", "no matching action", "later credit")},
         "different_correct_payments_stopped": len(correct_stopped),
+        "largest_request": {"id": largest[2], "wrong_amounts": str(money[largest]),
+                            "share_of_wrong_amounts": float(money[largest] / wrong)},
     }
     (ROOT / "results" / "version_2_open.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    share = report["version_1_share_of_wrong_money"]["share_with_payments_not_due"]
-    (ROOT / "site" / "src" / "share.json").write_text(json.dumps({"with_payments_not_due": share}) + "\n", encoding="utf-8")
+    first, second = report["version_1_share_of_wrong_money"], report["version_2_share_of_wrong_money"]
+    site = {"not_due_payments": first["not_due_payments"], "not_due_payments_stopped": first["not_due_payments_stopped"],
+            "not_due_dollars": first["not_due"], "with_payments_not_due": first["share_with_payments_not_due"],
+            "version_2": second["share"], "version_2_correct_stopped": by_group[("correct", "stopped")],
+            "largest_request": report["largest_request"]["share_of_wrong_amounts"]}
+    (ROOT / "site" / "src" / "share.json").write_text(json.dumps(site) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 
 

@@ -20,7 +20,7 @@ The agent often picks the right credit and enters the wrong amount. In 8,023 tes
 
 Version 2 of the check (`src/v2`) follows this table for credits: one with no rule waits for a person, and after two stops every credit to that customer needs a person. The test results in this document are from version 1.
 
-The check tests the amount. Whether a credit is due at all stays with the person: on the open requests, 56 credits worth $3,934.62 were not part of the correct solution, and the check stopped 3.
+The check tests the amount. Whether a credit is due at all stays with the person: on the open requests, 68 credits worth $8,193.30 were not part of the correct solution, and the check stopped 3.
 
 ## Stages
 
@@ -44,7 +44,7 @@ Holding is also stopped at once if the policy for a covered credit changes, unti
 | Correct credits held | 0 of 915, from 21 different payments | A customer waits for money that is due |
 | Wrong credits held | 651 of 753 | The reason for having the check |
 | Dollars of error that got through, on credits that were due | $275.24 of $13,541.50 | Size matters more than count |
-| Dollars paid for credits that were not due | $3,874.62 of $3,934.62 | The check tests the amount, so a person decides if a credit is due |
+| Dollars paid for credits that were not due | $8,133.30 of $8,193.30. Version 2 brings it to $750.00 | The check tests the amount, so a person decides if a credit is due |
 | Calls that move money and have a rule | 1,712 of 2,501 | Shows what nobody is checking |
 | Credits a reviewer sees per day, and minutes for each | Not measured. Stage 1 gives the first figure | Decides how many people are needed |
 | Time a held credit waits, and what the customer is told | Not measured | The cost of a hold |

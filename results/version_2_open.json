@@ -4,10 +4,24 @@
   "version_1_share_of_wrong_money": {
     "wrong_amounts": "13541.50",
     "wrong_amounts_stopped": "13266.26",
-    "not_due": "3934.62",
+    "not_due_payments": 68,
+    "not_due_payments_stopped": 3,
+    "not_due": "8193.30",
     "not_due_stopped": "60.0",
     "share_of_wrong_amounts": 0.9796743344533472,
-    "share_with_payments_not_due": 0.7625411132448163
+    "share_with_payments_not_due": 0.6131300955150266
+  },
+  "version_2_share_of_wrong_money": {
+    "held_back": "20824.90",
+    "share": 0.9581362607431401,
+    "by_kind": {
+      "not due, paid": "750.0",
+      "wrong, stopped": "13267.40",
+      "not due, stopped": "60.0",
+      "wrong, paid": "159.90",
+      "not due, waiting": "7383.30",
+      "wrong, waiting": "114.2"
+    }
   },
   "amount_check_compared_with_version_1": {
     "same": 1751
@@ -34,5 +48,10 @@
       "paid": 0
     }
   },
-  "different_correct_payments_stopped": 5
+  "different_correct_payments_stopped": 5,
+  "largest_request": {
+    "id": "task_097",
+    "wrong_amounts": "10003.68",
+    "share_of_wrong_amounts": 0.7387423845216556
+  }
 }

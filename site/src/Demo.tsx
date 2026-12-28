@@ -55,7 +55,7 @@ export function Demo({ c }: { c: Case }) {
         <Slip c={c} />
       </div>
       <p className="why">{story.why}</p>
-      <p className="note">From a saved test chat. The stamp shows what my check does with this payment.</p>
+      <p className="note">From a saved chat in tau2-bench, a public benchmark with simulated bank customers. The stamp shows what my check does with this payment.</p>
     </article>
   );
 }
@@ -87,8 +87,8 @@ export function Proof({ c }: { c: Case }) {
           </table>
           {c.rule === "savings interest" && (
             <p className="note">
-              The bank's rules do not say how a month is counted. One twelfth of the yearly rate matches the interest
-              already paid in the accounts. A real bank would use its own method. In the chat, APY means Annual Percentage Yield, the interest rate for a year.
+              The bank's rules say that interest is added daily. I used one twelfth of the yearly rate for a month, because it
+              matches the interest already paid in the accounts and the benchmark's own answers. A real bank would use its own method. In the chat, APY means Annual Percentage Yield, the yearly rate with compounding included.
             </p>
           )}
           {c.rule === "ATM fees" && (

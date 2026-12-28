@@ -155,7 +155,7 @@ const TOOLS = [
 export function Findings({ results, repo, children }: { results: Results; repo: string; children: ReactNode }) {
   const main = results.open;
   const final = results.sealed;
-  const { wrong, correct, size_of_errors: size, "no matching action": notDue } = main.money_moving;
+  const { wrong, correct, size_of_errors: size } = main.money_moving;
   const rules = main.wrong_by_rule;
   const figures = main.recorded_figures;
   const total = Number(size.dollars_too_much) + Number(size.dollars_too_little);
@@ -179,29 +179,27 @@ export function Findings({ results, repo, children }: { results: Results; repo: 
           It stopped {count(wrong.held)} of {count(wrong.amounts)} wrong payments
         </h2>
         <p className="lead">
-          The wrong payments came from {wrong.requests} customer requests and were off by {dollars(total)} in total. The
-          check caught {dollars(size.dollars_wrong_and_held)} of that ({percent(Number(size.dollars_wrong_and_held), total)})
-          and stopped {correct.held === 0 ? "no" : count(correct.held)} correct payments.
-        </p>
-        <p className="lead">
-          The AI agents also made {count(notDue.amounts)} payments, worth {dollars(notDue.dollars_proposed)}, that the
-          benchmark does not expect at all. My check tests the amount and not whether a payment is due, so it stopped{" "}
-          {count(notDue.held)} of them. Counting these too, it caught {Math.round(100 * share.with_payments_not_due)}% of
-          the wrong money.
-        </p>
-        <p className="lead">
           I tested it on {count(main.conversations)} saved chats from{" "}
           <a href="https://github.com/sierra-research/tau2-bench">tau2-bench</a>, a public benchmark by Sierra for
-          testing AI agents with simulated customers. This result is from the check alone. My own AI agent ran
-          in 10 live chats, 5 of them with the check.
+          testing AI agents with simulated customers.
         </p>
         <Effect replay={main} />
+        <p className="lead">
+          The wrong amounts were off by {dollars(total)} in total, and the check caught{" "}
+          {percent(Number(size.dollars_wrong_and_held), total)} of that. The AI agents also made {share.not_due_payments}{" "}
+          payments, worth {dollars(share.not_due_dollars)}, that the benchmark does not expect at all. Counting these too,
+          the first version of my check caught {percent(share.with_payments_not_due, 1)} of the wrong money.
+        </p>
+        <p className="lead">
+          In the second version, a refund or credit with no rule waits for a bank employee. On the same chats it held
+          back {(100 * share.version_2).toFixed(1)}% of the wrong money. It also stopped {share.version_2_correct_stopped} of the{" "}
+          {count(correct.amounts)} correct payments, all after two stops for the same customer.
+        </p>
         <p className="note">
-          The chats cover 77 customer requests, each answered many times by different AI models. The{" "}
-          {count(correct.amounts)} correct payments are repeats of {correct.different_payments} different ones. None was stopped, and
-          with {correct.different_payments} the true share could be up to{" "}
-          {Math.round(100 * (correct.upper_95_by_payment ?? 1))}% (95% range). I
-          built the check using these requests and kept 20 others for the final test.
+          The chats cover 77 customer requests, each answered many times by different AI models. The wrong payments came
+          from {wrong.requests} of these requests, and one request gave {percent(share.largest_request, 1)} of the wrong
+          amount in dollars. The {count(correct.amounts)} correct payments are repeats of {correct.different_payments}{" "}
+          different ones. I built the check using these requests and kept 20 others for the final test.
         </p>
         {final && (
           <>
@@ -260,8 +258,8 @@ export function Findings({ results, repo, children }: { results: Results; repo: 
             Most of the others are card payments and transfers, where the customer decides the amount.
           </p>
           <p>
-            It tests the amount. Whether the customer should get the payment at all is a separate question. I tested on saved chats, so I have
-            not measured what the AI agent does after a payment is stopped.
+            It tests the amount. Whether the customer should get the payment at all is a separate question. The results come from saved
+            chats. My own AI agent ran in 10 live chats, 5 of them with the check.
           </p>
           <p>
             Wrong payments stopped: {rules["ATM fees"].held} of {rules["ATM fees"].amounts} for ATM fees,{" "}

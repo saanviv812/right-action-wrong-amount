@@ -12,7 +12,7 @@ I built a check that calculates the amount again before the money is sent, and s
 
 I ran it on 8,023 saved chats from [tau2-bench](https://github.com/sierra-research/tau2-bench), a public benchmark by Sierra where AI agents handle requests from simulated bank customers. The agents entered 753 wrong amounts, which came from 11 customer requests, and two of those requests gave 438 of them. The check stopped 651 of the 753 and none of the 915 correct payments.
 
-On payments that were due, it stopped $13,266.26 of the $13,541.50 in errors (98%). The agents also made 56 payments, worth $3,934.62, that the benchmark does not expect at all. The check tests the amount and not whether a payment is due, so it stopped 3 of those. Counting them too, it stopped 76% of the wrong money.
+The wrong amounts were off by $13,541.50, and the check stopped 98% of that ($13,266.26). One request gave 74% of this money. The agents also made 68 payments, worth $8,193.30, that the benchmark does not expect at all. The check tests the amount and not whether a payment is due, so it stopped 3 of those. Counting them too, it stopped 61% of the wrong money. My second version holds back 95.8%.
 
 These numbers come from the check alone, run over the saved chats. They belong to version 1, which I locked before the final test.
 
@@ -20,9 +20,9 @@ These numbers come from the check alone, run over the saved chats. They belong t
 
 Of the 102 it let through, 98 are because one bonus rule of the bank can be read in two ways. The check allows both amounts, and they differ by $3 or less. The other 4 are card credits it has no rule for.
 
-The same requests were answered many times by different AI models, so those 915 correct payments are repeats of 21 different ones. None was stopped, and with 21 the true share could be up to 16% (95% range).
+The same requests were answered many times by different AI models, so those 915 correct payments are repeats of 21 different ones. I used these requests while building the check, so the final test uses requests I had kept aside.
 
-I also picked 20 requests at random, from the 74 that need four or more steps, and kept them aside. I ran them only once, after locking the code. One of them needed a payment the check covers. It stopped all 58 wrong payments for that request and none of the 27 correct ones. My test plan asks for three such requests before the check stops payments on its own. Until then, it lists wrong payments for a person to decide.
+I picked those 20 requests at random, from the 74 that need four or more steps, and kept them aside. I ran them only once, after locking the code. One of them needed a payment the check covers. It stopped all 58 wrong payments for that request and none of the 27 correct ones. My test plan asks for three such requests before the check stops payments on its own. Until then, it lists wrong payments for a person to decide.
 
 <details>
 <summary>Numbers from both tests</summary>
@@ -33,7 +33,7 @@ First test, 77 customer requests, 27 published runs. In a run, one AI model answ
 |---|---:|---:|
 | Wrong amount | 753 | 651 (86%) |
 | Correct amount | 915 | 0 |
-| Payment the benchmark does not expect | 56 | 3 |
+| Payment the benchmark does not expect | 68 | 3 |
 
 The check stopped 371 of 371 wrong ATM fee refunds, 274 of 372 wrong interest payments and 6 of 10 wrong card credits. Half of the errors are $3 or less. It had a rule for 1,712 of the 2,501 times money moved (68%). Most of the others are card payments and transfers, where the customer chooses the amount.
 
@@ -74,7 +74,7 @@ It covers savings interest, ATM fee refunds and the credit for keeping a card. T
 
 After the final test I wrote version 2, in `src/v2`. A refund or credit with no rule now waits for a bank employee to approve it. Stops are remembered for the customer, so a stopped amount can go to another of their accounts only if the bank's rules give that amount there, or an employee approves it. After two stops, every refund or credit to that customer needs an employee. Card payments and transfers, where the customer chooses the amount, still go through. Version 2 also uses the state or country in the record to decide if an ATM is abroad.
 
-On the same saved chats, version 2 held back 658 of the 753 wrong payments and 13 of the 915 correct ones. All 13 came after two stops for the same customer. I have not used version 2 in live chats or in the final test.
+On the same saved chats, version 2 held back 95.8% of the wrong money, against 61% for version 1. That includes payments that were not due. It held back 658 of the 753 wrong amounts, and also 13 of the 915 correct ones, all after two stops for the same customer. I have not used version 2 in live chats or in the final test.
 
 The agent is built with LangGraph, and the bank's tools are connected through the Model Context Protocol (MCP). There is a small FastAPI service, so another app can send a payment and get the check's answer. The page is in React.
 
@@ -112,7 +112,7 @@ python src/score_replay.py sealed             # runs once: remove results/replay
 
 To start the web service, run `uvicorn api:app --app-dir src` and open `/docs`. To open the page on your computer, run `npm ci` and `npm run dev` in the `site` folder. On Windows, set `PYTHONUTF8=1` first and keep the folder path short. `requirements.txt` has the same versions as `requirements.lock.txt`, the Windows file I locked before the final test.
 
-The [test plan](TEST_PLAN.md) has the pass marks. I set the ones for the amount check before running it on any chat, and the 80% for the second check before the final test. The bank's rules do not say how a month of interest is counted, so I used one twelfth of the yearly rate. It matches the interest already paid in the accounts.
+The [test plan](TEST_PLAN.md) has the pass marks. I set the ones for the amount check before running it on any chat, and the 80% for the second check before the final test. The bank's rules say that interest is added daily. I used one twelfth of the yearly rate for a month, because it matches the interest already paid in the accounts and the benchmark's own answers.
 
 ## Credits
 
