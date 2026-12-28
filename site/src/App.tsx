@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-import { Demo, Proof } from "./Demo";
-import { Findings } from "./Findings";
+import { useEffect, useState } from "react";
+import { Demo } from "./Demo";
+import { Findings, HowItWorks } from "./Findings";
 import { dollars } from "./format";
-import { outcomeOf } from "./outcome";
 import { STORIES } from "./stories";
+import { Try } from "./Try";
 import type { Case, Results } from "./types";
 
 const REPO = "https://github.com/saanviv812/right-action-wrong-amount";
@@ -14,24 +14,24 @@ async function load<T>(name: string): Promise<T> {
   return reply.json();
 }
 
-function CaseList({ cases, chosen, choose }: { cases: Case[]; chosen: string; choose: (id: string) => void }) {
+/** The saved payment named in the address. Other links on the page, such as #try, do not change it. */
+const inAddress = () => (location.hash.startsWith("#task_") ? location.hash.slice(1) : "");
+
+/** The list is below the payment, so on a phone the page moves back up to the one that was picked. */
+function choose(id: string) {
+  history.replaceState(null, "", `#${id}`);
+  dispatchEvent(new HashChangeEvent("hashchange"));
+  document.getElementById("payment")?.scrollIntoView({ block: "nearest" });
+}
+
+function CaseList({ cases, chosen }: { cases: Case[]; chosen: string }) {
   return (
-    <nav className="cases" aria-labelledby="cases-title">
-      <h2 id="cases-title">See other payments</h2>
-      <ul>
-        {cases.map((c) => {
-          const outcome = outcomeOf(c);
-          return (
-            <li key={c.id}>
-              <button aria-current={c.id === chosen} onClick={() => choose(c.id)}>
-                <span>{STORIES[c.id].name}</span>
-                <strong className={outcome.wrong ? "wrong" : undefined}>{dollars(c.agent)}</strong>
-                <span>{outcome.short}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+    <nav className="chips cases" aria-label="Payments from the test">
+      {cases.map((c) => (
+        <button key={c.id} aria-current={c.id === chosen} onClick={() => choose(c.id)}>
+          <strong>{dollars(c.agent)}</strong> <span>{STORIES[c.id].short}</span>
+        </button>
+      ))}
     </nav>
   );
 }
@@ -39,8 +39,7 @@ function CaseList({ cases, chosen, choose }: { cases: Case[]; chosen: string; ch
 export function App() {
   const [data, setData] = useState<{ cases: Case[]; results: Results }>();
   const [failed, setFailed] = useState(false);
-  const [chosen, setChosen] = useState(() => location.hash.slice(1));
-  const demo = useRef<HTMLDivElement>(null);
+  const [chosen, setChosen] = useState(inAddress);
 
   const fetchAll = () => {
     setFailed(false);
@@ -50,60 +49,76 @@ export function App() {
   };
   useEffect(fetchAll, []);
   useEffect(() => {
-    const follow = () => setChosen(location.hash.slice(1));
+    const follow = () => inAddress() && setChosen(inAddress());
     addEventListener("hashchange", follow);
     return () => removeEventListener("hashchange", follow);
   }, []);
 
   const current = data?.cases.find((c) => c.id === chosen) ?? data?.cases[0];
-  const choose = (id: string) => {
-    location.hash = id;
-    // On a phone the cheque can be above the screen when a case is chosen.
-    if (demo.current && demo.current.getBoundingClientRect().top < 0) demo.current.scrollIntoView({ block: "start" });
-  };
 
   return (
     <>
-      <div className="opening-page">
-        <header className="top">
+      <header className="top">
+        <div className="wrap">
           <p>Saanvi Varma</p>
-          <a href={REPO}>See the code</a>
-        </header>
-        <main className="opening">
-          <div className="intro">
+          <nav aria-label="Page">
+            <a href="#how" className="wide">How it works</a>
+            <a href="#try">Try it</a>
+            <a href="#result" className="wide">Result</a>
+            <a href={REPO}>Code</a>
+          </nav>
+        </div>
+      </header>
+      <main>
+        <section className="tile hero">
+          <div className="wrap">
             <h1>
-              <span>AI agents can pay bank customers the wrong amount.</span> <span>I built a check to stop that.</span>
+              <span>A bank's AI agent can pay the wrong amount.</span> <span>I built a check that stops it.</span>
             </h1>
-          </div>
-          <div className="demo-place" ref={demo}>
-            {current && <Demo c={current} />}
-            {!data && !failed && <p className="waiting">Loading the payments.</p>}
+            <p className="lead">
+              An AI agent is a chatbot that can also do things, such as send a refund. This one is from a public test with a
+              simulated bank.
+            </p>
+            {data && current && (
+              <>
+                <Demo c={current} />
+                <p className="others">See other payments from the test</p>
+                <CaseList cases={data.cases} chosen={current.id} />
+              </>
+            )}
+            {!data && !failed && <p className="loading">Loading the payments.</p>}
             {failed && (
-              <div className="waiting">
-                <p>The payments did not load. Please check your internet and try again.</p>
-                <button onClick={fetchAll}>Try again</button>
+              <div className="loading">
+                <p>The saved payments did not load. Please check your internet and try again.</p>
+                <button className="send" onClick={fetchAll}>Try again</button>
               </div>
             )}
           </div>
-          {data && current && <CaseList cases={data.cases} chosen={current.id} choose={choose} />}
-        </main>
-      </div>
-      {data && current && (
-        <Findings results={data.results} repo={REPO}>
-          <Proof c={current} />
-        </Findings>
-      )}
-      {(data || failed) && (
-        <footer className="band">
+        </section>
+
+        <HowItWorks />
+
+        <section className="tile" id="try" aria-labelledby="try-title">
+          <div className="wrap">
+            <h2 id="try-title">Try to get a wrong payment past my check</h2>
+            <p className="lead">You are the AI agent now. Send a payment and see what my check does.</p>
+            <Try />
+          </div>
+        </section>
+
+        {data && <Findings results={data.results} repo={REPO} />}
+      </main>
+      <footer className="tile soft">
+        <div className="wrap">
           <p>
             Built by Saanvi Varma. <a href={REPO}>The code, the tests and the source of every number</a> are on GitHub.
           </p>
           <p>
-            Data: <a href="https://github.com/sierra-research/tau2-bench">tau2-bench</a>, a public benchmark by Sierra
-            Research (MIT licence). The bank in it, Rho-Bank, is simulated.
+            Data: <a href="https://github.com/sierra-research/tau2-bench">tau2-bench</a>, a public benchmark by Sierra Research
+            (MIT licence). The bank in it, Rho-Bank, and its customers are simulated.
           </p>
-        </footer>
-      )}
+        </div>
+      </footer>
     </>
   );
 }

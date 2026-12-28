@@ -1,0 +1,182 @@
+{
+ "base": {
+  "Bronze Account": [
+   "2.0",
+   "0",
+   "2.0"
+  ],
+  "Silver Account": [
+   "2.5",
+   "10000",
+   "4.0"
+  ],
+  "Silver Plus Account": [
+   "3.0",
+   "15000",
+   "4.5"
+  ],
+  "Gold Account": [
+   "5.5",
+   "0",
+   "5.5"
+  ],
+  "Gold Plus Account": [
+   "6.0",
+   "0",
+   "6.0"
+  ],
+  "Green Account": [
+   "4.0",
+   "0",
+   "4.0"
+  ],
+  "Platinum Account": [
+   "6.5",
+   "0",
+   "6.5"
+  ],
+  "Platinum Plus Account": [
+   "7.0",
+   "0",
+   "7.0"
+  ],
+  "Diamond Elite Account": [
+   "7.5",
+   "0",
+   "7.5"
+  ]
+ },
+ "checking": {
+  "Blue Account": {
+   "Silver Plus Account": "0.35",
+   "Platinum Account": "0.8"
+  },
+  "Bluest Account": {
+   "Silver Account": "0.45",
+   "Bronze Account": "0.7"
+  },
+  "Dark Green Account": {
+   "Bronze Account": "0.85",
+   "Platinum Plus Account": "0.45"
+  },
+  "Evergreen Account": {
+   "Green Account": "0.55",
+   "Diamond Elite Account": "0.15"
+  },
+  "Gold Years Account": {
+   "Gold Plus Account": "0.5",
+   "Silver Account": "0.6"
+  },
+  "Green Account": {
+   "Gold Account": "0.75",
+   "Silver Account": "0.25"
+  },
+  "Green Fee-Free Account": {
+   "Bronze Account": "0.4",
+   "Gold Plus Account": "0.35"
+  },
+  "Light Green Account": {
+   "Platinum Account": "0.65",
+   "Diamond Elite Account": "0.2"
+  },
+  "Purple Account": {
+   "Platinum Plus Account": "0.3",
+   "Gold Account": "0.1"
+  }
+ },
+ "card": {
+  "Bronze Account": {
+   "Platinum Rewards Card": "0.55",
+   "Diamond Elite Card": "0.15",
+   "Bronze Rewards Card": "0.1",
+   "Gold Rewards Card": "0.25",
+   "Green Rewards Card": "0.2",
+   "Crypto-Cash Back Card": "0.3"
+  },
+  "Silver Account": {
+   "Silver Rewards Card": "0.1",
+   "Gold Rewards Card": "0.5",
+   "EcoCard": "2.2",
+   "Crypto-Cash Back Card": "0.5",
+   "Platinum Rewards Card": "0.2",
+   "Diamond Elite Card": "0.25"
+  },
+  "Silver Plus Account": {
+   "Bronze Rewards Card": "0.15",
+   "Silver Rewards Card": "0.15",
+   "Gold Rewards Card": "0.2",
+   "Platinum Rewards Card": "0.15",
+   "Diamond Elite Card": "0.4",
+   "EcoCard": "0.45",
+   "Green Rewards Card": "0.1"
+  },
+  "Gold Account": {
+   "Bronze Rewards Card": "0.15",
+   "Silver Rewards Card": "0.2",
+   "Gold Rewards Card": "0.025",
+   "Platinum Rewards Card": "0.15",
+   "Diamond Elite Card": "0.3",
+   "EcoCard": "0.6",
+   "Green Rewards Card": "0.35"
+  },
+  "Gold Plus Account": {
+   "Bronze Rewards Card": "0.15",
+   "Silver Rewards Card": "0.1",
+   "Gold Rewards Card": "0.35",
+   "Platinum Rewards Card": "0.2",
+   "Diamond Elite Card": "0.25",
+   "EcoCard": "0.1",
+   "Green Rewards Card": "0.05",
+   "Crypto-Cash Back Card": "0.3"
+  },
+  "Green Account": {
+   "EcoCard": "0.5",
+   "Silver Rewards Card": "0.45",
+   "Platinum Rewards Card": "0.35",
+   "Diamond Elite Card": "0.6",
+   "Green Rewards Card": "0.4"
+  },
+  "Platinum Account": {
+   "Gold Rewards Card": "0.15",
+   "Platinum Rewards Card": "0.25",
+   "Diamond Elite Card": "0.35"
+  },
+  "Platinum Plus Account": {
+   "Gold Rewards Card": "0.1",
+   "Platinum Rewards Card": "0.4",
+   "Diamond Elite Card": "0.6",
+   "EcoCard": "0.05",
+   "Crypto-Cash Back Card": "0.25"
+  },
+  "Diamond Elite Account": {
+   "Platinum Rewards Card": "0.1",
+   "Diamond Elite Card": "0.5",
+   "Crypto-Cash Back Card": "0.15"
+  }
+ },
+ "unclear": {
+  "Silver Account": "0.025",
+  "Silver Plus Account": "0.025"
+ },
+ "cards": [
+  "Bronze Rewards Card",
+  "Crypto-Cash Back Card",
+  "Diamond Elite Card",
+  "EcoCard",
+  "Gold Rewards Card",
+  "Green Rewards Card",
+  "Platinum Rewards Card",
+  "Silver Rewards Card"
+ ],
+ "keepCard": {
+  "Bronze Rewards Card": "5",
+  "Crypto-Cash Back Card": "5",
+  "Diamond Elite Card": "50",
+  "EcoCard": "5",
+  "Gold Rewards Card": "50",
+  "Green Rewards Card": "20",
+  "Platinum Rewards Card": "50",
+  "Silver Rewards Card": "20"
+ },
+ "goodwillLimit": "25"
+}

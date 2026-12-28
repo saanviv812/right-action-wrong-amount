@@ -1,43 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 590" role="img" aria-labelledby="t">
-  <title id="t">The customer sends a message. The AI agent decides the payment. The check calculates the amount again. Same amount: the money is sent. Different amount: the payment is stopped and the agent checks again. After two stops, a bank employee takes over.</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 760" role="img" aria-labelledby="t">
+  <title id="t">A customer says their savings interest is too low. The bank's AI agent wants to pay $203.40. My check calculates $98.00 from the bank's records. If the amounts are the same, the money is sent. If they are different, the payment is stopped, and the AI agent is told why and tries again. After two stops, a bank employee decides, and the payment can be saved as a new test for the check.</title>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M0 0 10 5 0 10z" fill="#14201c"/>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1 8 5 1 9" fill="none" stroke="#12211c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
   </defs>
-  <rect width="640" height="590" rx="6" fill="#f1f5f2"/>
-  <g fill="none" stroke="#14201c" stroke-width="2" marker-end="url(#arrow)">
-    <path d="M320 84V116"/>
-    <path d="M320 176V208"/>
-    <path d="M230 268V348"/>
-    <path d="M480 268V348"/>
-    <path d="M230 408V488"/>
-    <path d="M70 378H34V146H128"/>
+  <rect width="640" height="760" rx="18" fill="#eff5f2"/>
+  <g fill="none" stroke="#12211c" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M340 100V130"/>
+    <path d="M340 230V260"/>
+    <path d="M230 360V424"/>
+    <path d="M510 360V424"/>
+    <path d="M70 482H42Q30 482 30 470V194Q30 182 42 182H98"/>
+    <path d="M230 540V604"/>
   </g>
-  <g stroke="#14201c" stroke-width="2" fill="#ffffff">
-    <rect x="130" y="24" width="380" height="60" rx="6"/>
-    <rect x="130" y="118" width="380" height="58" rx="6"/>
-    <rect x="130" y="210" width="380" height="58" rx="6" fill="#cfe5d8"/>
-    <rect x="360" y="350" width="250" height="58" rx="6"/>
-    <rect x="70" y="490" width="310" height="58" rx="6"/>
-    <rect x="70" y="350" width="260" height="58" rx="6" stroke="#b3261e"/>
-  </g>
-  <g font-family="Figtree, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" fill="#14201c">
-    <g font-size="21" font-weight="600" text-anchor="middle">
-      <text x="320" y="61">Customer sends a message</text>
-      <text x="320" y="154">AI agent decides the payment</text>
-      <text x="320" y="246">Check calculates the amount again</text>
-      <text x="200" y="386" fill="#b3261e">Payment is stopped</text>
-      <text x="485" y="386">Money is sent</text>
-      <text x="225" y="526">Bank employee takes over</text>
+  <rect x="102" y="28" width="476" height="72" rx="18" fill="#ffffff"/>
+  <rect x="102" y="132" width="476" height="98" rx="18" fill="#cfe5d8"/>
+  <rect x="102" y="262" width="476" height="98" rx="18" fill="#0d2b23"/>
+  <rect x="70" y="426" width="320" height="114" rx="18" fill="#ffffff"/>
+  <rect x="410" y="426" width="200" height="114" rx="18" fill="#ffffff"/>
+  <rect x="70" y="606" width="540" height="114" rx="18" fill="#ffffff"/>
+  <g font-family="Figtree, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" fill="#12211c" text-anchor="middle">
+    <g font-size="24" font-weight="650">
+      <text x="340" y="72">Customer: my interest is too low</text>
+      <text x="340" y="174">AI agent wants to pay $203.40</text>
+      <text x="340" y="304" fill="#f1f7f4">My check calculates $98.00</text>
+      <text x="230" y="470" fill="#b3261e">Payment is stopped</text>
+      <text x="510" y="492">Money is sent</text>
+      <text x="340" y="652">Bank employee decides</text>
     </g>
-    <g font-size="18" fill="#465650">
-      <text x="242" y="315">different amount</text>
-      <text x="492" y="315">same amount</text>
-      <text x="242" y="455">after two stops</text>
-      <text x="44" y="222">agent</text>
-      <text x="44" y="246">checks</text>
-      <text x="44" y="270">again</text>
+    <g font-size="20" fill="#465650">
+      <text x="340" y="206">a chatbot that can send money</text>
+      <text x="340" y="336" fill="#a9c5b9">from the bank's records, before any money is sent</text>
+      <text x="230" y="499">AI agent is told why</text>
+      <text x="230" y="524">and tries again</text>
+      <text x="340" y="686">the payment can be saved as a new test for the check</text>
+      <g text-anchor="start">
+        <text x="244" y="399">if different</text>
+        <text x="524" y="399">if same</text>
+        <text x="244" y="579">after two stops</text>
+      </g>
     </g>
   </g>
 </svg>

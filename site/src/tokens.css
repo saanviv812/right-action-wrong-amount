@@ -1,23 +1,34 @@
 :root {
-  --page: #f1f5f2;
-  --slip: #ffffff;
+  /* Surfaces: white, a soft bank green and a deep bank green. The change of colour separates the sections. */
+  --white: #ffffff;
+  --soft: #f3f6f4;
+  --deep: #0d2b23;
   --cheque: #cfe5d8;
-  --stub-line: #b4c6bc;
-  --cheque-print: #5f9a80; /* fine printed pattern */
-  --ink: #14201c;
+  --cheque-print: #5f9a80;
+
+  --ink: #12211c;
   --ink-2: #465650;
-  --rule: #cbd6d0;
-  --wrong: #b3261e; /* one meaning: the amount is wrong, or a payment was stopped */
+  --on-deep: #f1f7f4;
+  --on-deep-2: #a9c5b9;
+  --rule: #cbd8d1;
+
+  --accent: #0b6b4f; /* one meaning: you can press it */
+  --accent-on-deep: #7fd0b0;
+  --wrong: #b3261e; /* one meaning: a wrong amount or a stopped payment */
+  --wrong-on-deep: #f08b7f;
 
   --heading: "Urbanist Variable", system-ui, sans-serif;
   --text: "Figtree Variable", system-ui, sans-serif;
+  /* Sizes from the Apple design file: 56 and 40 for headings, 24 for the lead, 21 for small headings, 17 for text */
   --size-label: 0.875rem;
   --size-body: 1.0625rem;
-  --size-lead: 1.25rem;
-  --size-h2: clamp(1.625rem, 1.2rem + 1.8vw, 2.5rem);
-  --size-h1: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  --size-h3: 1.3125rem;
+  --size-lead: clamp(1.1875rem, 1.05rem + 0.6vw, 1.5rem);
+  --size-h2: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+  --size-h1: clamp(1.75rem, 1.2rem + 2.6vw, 3.125rem);
+  --size-amount: clamp(min(3rem, 16vw), 1.9rem + 4vw, 5.25rem);
 
-  --size-amount: clamp(3.25rem, 1.9rem + 4.6vw, 5.75rem);
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%230b6b4f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");
 
   --s1: 4px;
   --s2: 8px;
@@ -25,6 +36,8 @@
   --s4: 16px;
   --s5: 24px;
   --s6: 40px;
-  --s7: 104px;
-  --corner: 6px;
+  --s7: clamp(48px, 34px + 3.6vw, 80px);
+  --corner: 18px;
+  --pill: 999px;
+  --lift: drop-shadow(3px 5px 15px rgb(0 0 0 / 0.22)); /* the one shadow, only under the cheque and the slip */
 }

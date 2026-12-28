@@ -1,46 +1,41 @@
 # Design
 
-**Question the screen answers:** how much did the AI agent want to pay, how much should it be, and what happened?
-**Reader:** someone who gives the page five seconds first, and one minute if it is clear.
+**Question the page answers:** what did the AI agent want to pay, what should it pay, and what happened?
+**Reader:** someone who has never heard of the project and gives the page a few seconds first.
 
-## Directions tried
+## The idea
+The AI agent's amount is on a cheque. The amount my check calculates is on a torn paper slip, like the one from a bank's adding machine. A stamp says if the payment was stopped or paid. Two other ideas were tried before this: an accounts sheet, which needed too much reading, and an approval list, which could belong to any refund tool.
 
-**A. The accounts sheet.** Two amounts one below the other, the chat on the left and the working on the right. This was built first. It needed too much reading before the idea was clear.
+## The order of the story
+1. Who is involved: a customer, a bank, and an AI agent, explained in one sentence.
+2. One payment, from the customer's message to the stamp.
+3. What happens after a payment is stopped.
+4. The visitor tries to send a wrong payment.
+5. What was tested, and the result.
+6. Guardrails, cost, launch and tools. The long tables open on a click.
 
-**B. The approval queue.** A list of payments waiting for release. It could belong to any refund or ticket tool.
+A word is explained before it is used. An example comes before the general rule.
 
-**C. The cheque and the slip.** The AI agent's amount is on a cheque. The correct amount is on a paper slip, like the one from a bank's adding machine. A stamp says if the payment was stopped or paid.
+## What was taken from the design files I read
+- **Apple** (main one): one idea in each full-width section, a change of background colour in place of lines and boxes, centred headings, large type with weight 600, pill buttons, 18px corners, 80px between sections, and one shadow kept for the main object.
+- **Wise:** one heavy amount next to one money object. **Revolut:** one point in each section.
 
-**Choice: C.** The two amounts sit side by side in the same size, so they can be compared without reading. A cheque and a stamp already mean "payment" and "stopped". Other cases are cheque stubs with tear lines between them.
-
-## Rules for this page
-- One headline, two amounts and one stamp on the first screen. No opening paragraph.
-- One line of explanation for each case.
-- Sections in order: how it works, the result, how to launch it, what it is built with, more details.
-- Plain words: "payment", "correct amount", "stopped". The benchmark is always named.
-- Each section below has one point. Everything else opens on a click.
-- Every number still comes from the results files.
-
-## Principles taken from the references
-Wise: one heavy headline with one money object. Revolut: one idea in each section. Ramp: a quiet screen with one accent. None of their colours, fonts or layouts are used.
+The colours are my own, in bank greens. No logo, font or layout is copied.
 
 ## Tokens
+All are in `site/src/tokens.css`.
+
 | Token | Value | Use |
 |---|---|---|
-| `--page` | `#f1f5f2` | page |
-| `--slip` | `#ffffff` | the slip and the stubs |
-| `--cheque` | `#cfe5d8` | the cheque and the chosen stub |
-| `--cheque-print` | `#5f9a80` | the fine printed pattern |
-| `--ink` | `#14201c` | text |
-| `--ink-2` | `#465650` | second text |
-| `--wrong` | `#b3261e` | only for a wrong amount or a stopped payment |
+| `--white`, `--soft`, `--deep` | `#ffffff`, `#f3f6f4`, `#0d2b23` | section backgrounds |
+| `--cheque` | `#cfe5d8` | the cheque and what the agent does |
+| `--ink`, `--ink-2` | `#12211c`, `#465650` | text and second text |
+| `--accent` | `#0b6b4f` | anything that can be pressed |
+| `--wrong` | `#b3261e` | a wrong amount or a stopped payment |
+| `--accent-on-deep`, `--wrong-on-deep` | `#7fd0b0`, `#f08b7f` | bars on the dark sections |
 
-All text has a contrast of at least 4.5:1. Red always comes with a word. There is one light theme, because paper is the idea.
-
-- **Type:** Urbanist for headings and amounts, Figtree for text, tabular figures.
-- **Corners:** 6px on the cheque and the stubs. The slip has straight sides and a torn edge. **Shadows:** none.
-- **Pattern:** the loops on the cheque are drawn from one formula in `Rosette.tsx`.
-- **Motion:** when a case opens, the slip comes out and then the stamp comes down. With reduced motion, the final state shows at once.
+- **Type:** Urbanist for headings and amounts, Figtree for text, figures of equal width.
+- **Motion:** the slip comes out, then the stamp comes down. With reduced motion, the final state shows at once.
 
 ## States
-Loading, a file that cannot be loaded, stopped, paid, missed, long replies, and a 360 px phone.
+Loading, a file that did not load, stopped, paid, waiting for an employee, a wrong or empty amount, long chats, a 360px phone, and text at 200%.

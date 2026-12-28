@@ -5,14 +5,14 @@
 }
 
 html {
-  scroll-padding-top: var(--s4);
+  scroll-padding-top: 44px;
 }
 
 body {
   margin: 0;
-  background: var(--page);
+  background: var(--white);
   color: var(--ink);
-  font: 400 var(--size-body) / 1.5 var(--text);
+  font: 400 var(--size-body) / 1.47 var(--text);
   font-variant-numeric: tabular-nums;
 }
 
@@ -25,9 +25,11 @@ ul,
 dl,
 dd,
 figure,
+fieldset,
 blockquote {
   margin: 0;
   padding: 0;
+  border: 0;
 }
 
 ol,
@@ -39,15 +41,14 @@ h1,
 h2,
 h3 {
   font-family: var(--heading);
-  line-height: 1.1;
   text-wrap: balance;
 }
 
 h1 {
   font-size: var(--size-h1);
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  line-height: 1.04;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.07;
 }
 
 h1 span {
@@ -56,29 +57,44 @@ h1 span {
 
 h2 {
   font-size: var(--size-h2);
-  font-weight: 750;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.1;
+  max-width: 24ch;
 }
 
 h3 {
-  font-size: var(--size-lead);
-  font-weight: 700;
+  overflow-wrap: anywhere;
+  font-size: var(--size-h3);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+p {
+  max-width: 62ch;
+  text-wrap: pretty;
 }
 
 a {
-  color: inherit;
+  color: var(--accent);
   text-underline-offset: 3px;
 }
 
-button {
+button,
+input,
+select {
   font: inherit;
   color: inherit;
+}
+
+button {
   background: none;
   border: 0;
   cursor: pointer;
 }
 
 :focus-visible {
-  outline: 3px solid currentColor;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -91,70 +107,239 @@ button {
   white-space: nowrap;
 }
 
-.top,
-.opening,
-.band {
-  width: min(100% - 2 * var(--s4), 1180px);
+.wrap {
+  width: min(100% - 2 * var(--s4), 1080px);
   margin-inline: auto;
 }
 
-/* Opening */
-.top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--s4);
-  min-height: 56px;
-  font-size: 1rem;
-  font-weight: 600;
+/* Sections: the colour runs from edge to edge */
+.tile {
+  padding-block: var(--s7);
 }
 
-.top a {
-  display: grid;
+.soft {
+  background: var(--soft);
+}
+
+.deep {
+  background: var(--deep);
+  color: var(--on-deep);
+}
+
+.deep a {
+  color: inherit;
+}
+
+.deep :focus-visible {
+  outline-color: var(--on-deep);
+}
+
+/* Every section opens the same way: a centred heading and one centred sentence */
+h1,
+.tile h2,
+.lead {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.lead {
+  margin-top: var(--s4);
+  max-width: 56ch;
+  text-wrap: balance;
+  font-size: var(--size-lead);
+  line-height: 1.4;
+}
+
+.note {
+  color: var(--ink-2);
+  font-size: 1rem;
+}
+
+.deep .note {
+  color: var(--on-deep-2);
+}
+
+/* Top bar */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--deep);
+  color: var(--on-deep);
+}
+
+.top .wrap,
+.top nav {
+  display: flex;
   align-items: center;
-  min-height: 44px;
+}
+
+.top .wrap {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.top p {
+  font-weight: 600;
   white-space: nowrap;
 }
 
-.opening {
-  display: grid;
+.top nav {
   gap: var(--s5);
 }
 
-.intro {
+.top a {
+  font-size: var(--size-label);
   display: grid;
-  gap: var(--s4);
-  padding-top: var(--s5);
-}
-
-.demo-place {
-  scroll-margin-top: var(--s3);
-  min-width: 0;
-}
-
-.waiting {
-  min-height: 340px;
-}
-
-.waiting button {
+  align-items: center;
   min-height: 44px;
-  text-decoration: underline;
-  padding: 0;
-  font-weight: 650;
+  min-width: 44px;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-/* The cheque and the slip: two amounts of the same size, side by side */
+.top a:hover {
+  text-decoration: underline;
+}
+
+.top :focus-visible {
+  outline-color: var(--on-deep);
+  outline-offset: -4px;
+}
+
+.wide {
+  display: none !important;
+}
+
+/* Buttons and choices */
+.send {
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: var(--pill);
+  background: var(--accent);
+  color: var(--white);
+}
+
+.send:active {
+  transform: scale(0.95);
+}
+
+.send:disabled {
+  background: var(--ink-2);
+  cursor: not-allowed;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+
+.chips button {
+  flex: none;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 var(--s4);
+  border-radius: var(--pill);
+}
+
+.chips button:hover {
+  background: var(--cheque);
+}
+
+.chips button:is([aria-current="true"], [aria-pressed="true"]) {
+  background: var(--deep);
+  color: var(--on-deep);
+}
+
+.text-button {
+  min-height: 44px;
+  padding: 0;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+/* Opening */
+.hero {
+  padding-top: clamp(32px, 20px + 2.4vw, 56px);
+}
+
+.loading {
+  min-height: 660px;
+  padding-top: var(--s6);
+}
+
+.loading .send {
+  margin-top: var(--s4);
+}
+
+.cases {
+  justify-content: center;
+}
+
+.cases button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.cases strong {
+  font-weight: 600;
+}
+
+.demo {
+  margin-top: var(--s5);
+}
+
+.others {
+  margin: var(--s5) auto 0;
+  text-align: center;
+  color: var(--ink-2);
+}
+
+.others + .cases {
+  margin-top: var(--s2);
+}
+
+/* What the customer wrote: a chat message above the cheque */
+.asked {
+  width: fit-content;
+  margin-bottom: var(--s4);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--corner) var(--corner) var(--corner) 4px;
+  background: var(--soft);
+}
+
+.asked span {
+  display: block;
+  color: var(--ink-2);
+  font-size: var(--size-label);
+}
+
+.task {
+  text-wrap: balance;
+  margin: var(--s5) auto 0;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* The cheque and the slip */
 .desk {
   display: grid;
   gap: var(--s3);
+  filter: var(--lift);
 }
 
 .cheque,
 .slip {
   position: relative;
-  padding: var(--s5) var(--s4);
   display: grid;
   align-content: start;
+  padding: var(--s5) var(--s4);
 }
 
 .cheque {
@@ -163,51 +348,48 @@ button {
   border-radius: var(--corner);
 }
 
-.desk h2 {
-  font: 650 var(--size-lead) / 1.2 var(--heading);
+.slip {
+  --tooth: 9px;
+  --half: 7px;
+  background: var(--white);
+  border-radius: var(--corner) var(--corner) 0 0;
+  padding-bottom: calc(var(--s5) + var(--tooth));
+  /* a paper edge torn into small teeth */
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) + 0.5px) no-repeat,
+    conic-gradient(from -45deg at bottom, #000 90deg, #0000 0) bottom / calc(2 * var(--half)) var(--tooth) repeat-x;
+}
+
+.desk h3 {
+  font-size: var(--size-h3);
 }
 
 .amount {
-  font: 800 var(--size-amount) / 1.05 var(--heading);
+  max-width: none;
+  font: 650 var(--size-amount) / 1.08 var(--heading);
   letter-spacing: -0.025em;
+}
+
+.amount.two {
+  font-size: clamp(1.875rem, 1.5rem + 1.5vw, 2.5rem);
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  padding-block: var(--s2);
 }
 
 .amount.wrong {
   color: var(--wrong);
 }
 
-.amount small {
-  font: 500 var(--size-body) / 1.2 var(--text);
-  letter-spacing: 0;
-}
-
-.desk dl {
-  margin-top: var(--s4);
-  display: grid;
-  gap: var(--s3);
-}
-
-.desk dt {
-  color: var(--ink-2);
-}
-
-.cheque dt {
-  font-size: var(--size-label);
-}
-
-.cheque dd {
-  text-wrap: pretty;
-}
-
-.signed {
-  font: 650 italic 1.25rem / 1.3 var(--heading);
+.said {
+  margin-top: var(--s3);
+  max-width: 34ch;
 }
 
 .rosette {
   position: absolute;
-  width: 280px;
-  right: -120px;
-  top: -130px;
+  width: 300px;
+  right: -130px;
+  top: -150px;
   color: var(--cheque-print);
   opacity: 0.4;
 }
@@ -217,15 +399,15 @@ button {
 }
 
 .stamp {
-  position: relative;
   justify-self: end;
   margin-top: var(--s3);
-  text-align: center;
+  padding: var(--s1) var(--s4) var(--s2);
   border: 3px solid;
-  border-radius: var(--corner);
-  padding: var(--s1) var(--s3) var(--s2);
-  transform: rotate(-5deg);
+  border-radius: 8px;
+  background: var(--cheque);
+  text-align: center;
   line-height: 1.2;
+  transform: rotate(-5deg);
 }
 
 .stamp strong {
@@ -235,140 +417,358 @@ button {
 }
 
 .stamp span {
-  font-weight: 650;
+  font-weight: 600;
 }
 
-.stamp.held {
+.stamp.stopped {
   color: var(--wrong);
 }
 
-.slip {
-  --tooth: 9px;
-  background: var(--slip);
-  padding-bottom: calc(var(--s5) + var(--tooth));
-  /* a paper edge torn into small teeth */
-  clip-path: polygon(0 0, 100% 0, 100.00% 100%, 97.92% calc(100% - var(--tooth)), 95.83% 100%, 93.75% calc(100% - var(--tooth)), 91.67% 100%, 89.58% calc(100% - var(--tooth)), 87.50% 100%, 85.42% calc(100% - var(--tooth)), 83.33% 100%, 81.25% calc(100% - var(--tooth)), 79.17% 100%, 77.08% calc(100% - var(--tooth)), 75.00% 100%, 72.92% calc(100% - var(--tooth)), 70.83% 100%, 68.75% calc(100% - var(--tooth)), 66.67% 100%, 64.58% calc(100% - var(--tooth)), 62.50% 100%, 60.42% calc(100% - var(--tooth)), 58.33% 100%, 56.25% calc(100% - var(--tooth)), 54.17% 100%, 52.08% calc(100% - var(--tooth)), 50.00% 100%, 47.92% calc(100% - var(--tooth)), 45.83% 100%, 43.75% calc(100% - var(--tooth)), 41.67% 100%, 39.58% calc(100% - var(--tooth)), 37.50% 100%, 35.42% calc(100% - var(--tooth)), 33.33% 100%, 31.25% calc(100% - var(--tooth)), 29.17% 100%, 27.08% calc(100% - var(--tooth)), 25.00% 100%, 22.92% calc(100% - var(--tooth)), 20.83% 100%, 18.75% calc(100% - var(--tooth)), 16.67% 100%, 14.58% calc(100% - var(--tooth)), 12.50% 100%, 10.42% calc(100% - var(--tooth)), 8.33% 100%, 6.25% calc(100% - var(--tooth)), 4.17% 100%, 2.08% calc(100% - var(--tooth)), 0.00% 100%);
-}
-
-.slip dl > div {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--s4);
-}
-
-.slip dl {
+.lines {
+  display: grid;
   gap: var(--s2);
-  border-top: 1px solid var(--rule);
+  margin-top: var(--s4);
   padding-top: var(--s3);
+  border-top: 1px solid var(--rule);
 }
 
-.slip dd {
+.lines > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s4);
+}
+
+.lines dt {
+  color: var(--ink-2);
+}
+
+.lines dd {
+  margin-left: auto;
   text-align: right;
 }
 
 .why {
-  margin-top: var(--s4);
+  text-wrap: balance;
+  margin: var(--s5) auto 0;
+  text-align: center;
   font-size: var(--size-lead);
   line-height: 1.4;
-  max-width: 54ch;
-  text-wrap: pretty;
 }
 
-/* Cases: a strip of cheque stubs with tear lines between them */
-.cases h2 {
-  font: 650 var(--size-lead) / 1.2 var(--heading);
-  margin-bottom: var(--s3);
+/* Try it yourself: one list of records and one cheque */
+.try {
+  margin-top: var(--s5);
 }
 
-.cases ul {
+.try .chips {
+  justify-content: center;
+}
+
+.try-desk {
+  filter: var(--lift);
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  background: var(--slip);
-  border-radius: var(--corner);
-  overflow: hidden;
+  gap: var(--s4);
+  margin-top: var(--s5);
 }
 
-.cases li {
-  border: 0 dashed var(--stub-line);
+.records {
+  display: grid;
+  align-content: start;
+  min-width: 0;
 }
 
-.cases li:nth-child(even) {
-  border-left-width: 2px;
+.records legend {
+  float: left; /* keeps the title inside the white card */
+  padding: 0 0 var(--s2);
+  font: 600 var(--size-h3) / 1.2 var(--heading);
 }
 
-.cases li:nth-child(n + 3) {
-  border-top-width: 2px;
+.records label {
+  clear: both;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--s3);
+  border-bottom: 1px solid var(--rule);
 }
 
-/* Five stubs in two columns on a phone: the last one takes the full row */
-.cases li:nth-child(5) {
+.records label span {
+  color: var(--ink-2);
+}
+
+.records :is(input, select) {
+  min-height: 48px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  appearance: none;
+  color: var(--accent);
+  font-weight: 600;
+  text-align: right;
+  text-align-last: right;
+}
+
+.records select {
+  padding-right: 20px;
+  background: var(--arrow) right center / 12px 8px no-repeat;
+  cursor: pointer;
+}
+
+.records .fact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  margin: 0;
+}
+
+.records details {
+  clear: both;
+}
+
+.records em {
+  grid-column: 1 / -1;
+  padding-bottom: var(--s2);
+  color: var(--wrong);
+  font-style: normal;
+  text-align: right;
+}
+
+.records p {
+  clear: both;
+  margin-top: var(--s4);
+  color: var(--ink-2);
+}
+
+.try .cheque {
+  align-content: start;
+}
+
+.amount-field {
+  display: flex;
+  align-items: baseline;
+  border-bottom: 2px solid var(--ink);
+  font: 650 var(--size-amount) / 1.08 var(--heading);
+  letter-spacing: -0.025em;
+}
+
+.amount-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  letter-spacing: inherit;
+}
+
+.amount-field input:focus-visible {
+  outline: none;
+}
+
+.amount-field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 2px 0 var(--accent);
+}
+
+.send-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-height: 80px;
+  margin-top: var(--s4);
+}
+
+.try .stamp {
+  position: static;
+  margin: 0 0 0 auto;
+}
+
+.cheque > .send {
+  justify-self: start;
+  margin-top: var(--s4);
+}
+
+.answer p {
+  margin-top: var(--s3);
+  max-width: 44ch;
+}
+
+.stops {
+  margin: var(--s5) auto 0;
+  text-align: center;
+}
+
+.stops .text-button {
+  display: block;
+  margin-inline: auto;
+}
+
+/* Amounts on one scale */
+.bars {
+  display: grid;
+  gap: var(--s5);
+  margin-top: var(--s6);
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  align-items: end;
+  gap: var(--s2) var(--s4);
+}
+
+.bars strong {
+  font: 650 clamp(1.625rem, 1.3rem + 1.3vw, 2.25rem) / 1 var(--heading);
+}
+
+.bars .bar {
   grid-column: 1 / -1;
 }
 
-.cases button {
-  width: 100%;
-  height: 100%;
-  padding: var(--s3) var(--s4);
-  text-align: left;
+.bar::before {
+  content: "";
+  display: block;
+  height: 28px;
+  background: var(--ink);
+  transform-origin: left;
+  transform: scaleX(var(--share));
+}
+
+.deep .bar::before {
+  background: var(--accent-on-deep);
+}
+
+.bars.wrong .bar::before {
+  background: var(--wrong-on-deep);
+}
+
+.story {
   display: grid;
-  align-content: start;
-  line-height: 1.3;
-  font-size: 1rem;
+  gap: var(--s5) var(--s6);
+  margin-block: var(--s6) var(--s5);
 }
 
-.cases strong {
-  font: 800 1.5rem / 1.25 var(--heading);
+.final {
+  margin-top: var(--s6);
+  padding-top: var(--s5);
+  border-top: 1px solid rgb(241 247 244 / 0.25);
 }
 
-.cases .wrong {
-  color: var(--wrong);
+.final {
+  display: grid;
+  gap: var(--s2) var(--s6);
 }
 
-.cases button:hover {
-  background: #e6f0ea;
+/* One live payment, going between the agent and the check */
+.live {
+  margin-top: var(--s6);
 }
 
-.cases button[aria-current="true"] {
+.lanes {
+  display: none;
+}
+
+.live ol {
+  display: grid;
+  gap: var(--s4);
+}
+
+.live li {
+  padding: var(--s4);
+  border-radius: var(--corner);
+}
+
+.live .agent {
+  margin-right: 12%;
   background: var(--cheque);
 }
 
-.cases button:focus-visible {
-  outline-offset: -4px;
+.live .check {
+  margin-left: 12%;
+  background: var(--white);
 }
 
-/* Below the opening */
-.band {
-  padding-block: var(--s7) 0;
+.live-amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s3);
+  font: 650 2rem / 1.2 var(--heading);
 }
 
-.band > h2 {
-  max-width: 40ch;
+.word {
+  font-size: var(--size-h3);
 }
 
-.band p {
-  max-width: 54ch;
-  text-wrap: pretty;
+.word.stopped {
+  color: var(--wrong);
 }
 
-.band .lead {
-  font-size: var(--size-lead);
-  line-height: 1.45;
+.live .note {
+  margin-top: var(--s5);
+  max-width: 62ch;
+}
+
+/* Guardrails and feedback loops */
+.pairs,
+.launch {
+  display: grid;
+  gap: var(--s6);
+}
+
+.pairs {
+  margin-top: var(--s6);
+}
+
+.pairs h3 {
+  max-width: 24ch;
+}
+
+.pairs p,
+.launch p {
   margin-top: var(--s4);
 }
 
-.note,
-.by-model figcaption p {
-  color: var(--ink-2);
-  font-size: 1rem;
+.pairs strong {
+  font-weight: 600;
 }
 
+.launch h2 {
+  margin-inline: 0;
+  text-align: left;
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+}
+
+.tools {
+  display: grid;
+  gap: var(--s3);
+  margin-top: var(--s4);
+}
+
+.tools dt {
+  font-weight: 600;
+}
+
+.code-link a {
+  display: inline-grid;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+/* Details */
 summary {
-  padding-block: var(--s2);
-  min-height: 52px;
   display: flex;
   align-items: center;
   gap: var(--s3);
-  font-weight: 650;
+  min-height: 52px;
+  padding-block: var(--s2);
+  font-weight: 600;
   cursor: pointer;
   list-style: none;
 }
@@ -379,9 +779,11 @@ summary::-webkit-details-marker {
 
 summary::before {
   content: "+";
-  font: 700 1.5rem / 1 var(--heading);
+  flex: none;
   width: 1rem;
   text-align: center;
+  color: var(--accent);
+  font: 600 1.5rem / 1 var(--heading);
 }
 
 details[open] > summary::before {
@@ -393,18 +795,49 @@ summary:hover {
   text-underline-offset: 3px;
 }
 
-.sides h3:not(:first-child) {
-  margin-top: var(--s5);
+.demo details {
+  margin-top: var(--s3);
+}
+
+.demo summary {
+  width: fit-content;
+  margin-inline: auto;
+}
+
+.tile .wrap > .note,
+.live .note {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.more h2 {
+  margin-bottom: var(--s4);
+}
+
+.more details {
+  border-bottom: 1px solid var(--rule);
+}
+
+.more details > p {
+  padding-bottom: var(--s4);
 }
 
 .sides {
   display: grid;
   gap: var(--s6);
-  padding-block: var(--s4) var(--s6);
+  padding-block: var(--s4) var(--s5);
 }
 
 .sides section {
   min-width: 0;
+}
+
+.sides h3:not(:first-child) {
+  margin-top: var(--s5);
+}
+
+.sides .note {
+  margin-top: var(--s4);
 }
 
 .chat ol {
@@ -419,20 +852,12 @@ summary:hover {
 }
 
 .who {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .entry {
-  background: var(--cheque);
   padding: var(--s2) var(--s3);
-  font-weight: 650;
-}
-
-.text-button {
-  min-height: 44px;
-  padding: 0;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  background: var(--cheque);
   font-weight: 600;
 }
 
@@ -454,6 +879,21 @@ cite {
   color: var(--ink-2);
 }
 
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  text-align: left;
+  font-weight: 400;
+}
+
+td {
+  text-align: right;
+  white-space: nowrap;
+}
+
 .working {
   margin-block: var(--s2) var(--s5);
 }
@@ -469,122 +909,7 @@ cite {
 
 .working tfoot :is(th, td) {
   border-top: 1px solid var(--ink);
-  font-weight: 700;
-}
-
-.sides .note {
-  margin-top: var(--s4);
-}
-
-/* Result: three lengths on one scale */
-.effect {
-  margin-block: var(--s6) var(--s5);
-  display: grid;
-  gap: var(--s4);
-}
-
-.effect li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: end;
-  gap: var(--s1) var(--s4);
-}
-
-.effect strong {
-  font: 800 2.25rem / 1 var(--heading);
-}
-
-.effect small {
-  font: 500 var(--size-body) / 1 var(--text);
-}
-
-.effect-bar {
-  grid-row: 2;
-  grid-column: 1 / -1;
-  height: 28px;
-  border-left: 2px solid var(--ink);
-}
-
-.effect-bar::before {
-  content: "";
-  display: block;
-  height: 100%;
-  background: var(--ink);
-  transform-origin: left;
-  transform: scaleX(var(--share));
-}
-
-.effect-bar.wrong::before {
-  background: var(--wrong);
-}
-
-.final-test {
-  margin-block: var(--s6) var(--s2);
-  font: 700 var(--size-lead) / 1.3 var(--heading);
-}
-
-/* How it works */
-.how,
-.tools {
-  margin-top: var(--s4);
-  max-width: 940px;
-}
-
-.how li,
-.tools div {
-  padding-block: var(--s4);
-  display: grid;
-  gap: var(--s1) var(--s6);
-}
-
-.how li + li,
-.tools div + div {
-  border-top: 1px solid var(--rule);
-}
-
-.how h3,
-.tools dt {
-  font: 700 var(--size-lead) / 1.3 var(--heading);
-}
-
-.how p,
-.tools dd {
-  max-width: 58ch;
-}
-
-.code-link a {
-  display: inline-grid;
-  align-items: center;
-  min-height: 44px;
-  font-weight: 650;
-}
-
-/* More details */
-.more details {
-  border-bottom: 1px solid var(--rule);
-}
-
-.more > h2 {
-  margin-bottom: var(--s3);
-}
-
-.more details > p {
-  padding-bottom: var(--s4);
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-th {
-  text-align: left;
-  font-weight: 400;
-}
-
-td {
-  text-align: right;
-  white-space: nowrap;
+  font-weight: 600;
 }
 
 .tables {
@@ -604,9 +929,9 @@ td {
 }
 
 .statement caption {
-  text-align: left;
-  font: 700 var(--size-lead) / 1.3 var(--heading);
   padding-bottom: var(--s2);
+  text-align: left;
+  font: 600 1.25rem / 1.3 var(--heading);
 }
 
 .statement :is(th, td) {
@@ -620,8 +945,8 @@ td {
 }
 
 .statement .group > * {
-  font-weight: 700;
   border-top: 1px solid var(--rule);
+  font-weight: 600;
 }
 
 .statement tbody tr:not(.group) th {
@@ -650,37 +975,40 @@ td {
   grid-column: 1 / -1;
 }
 
-.bar::before {
-  content: "";
-  display: block;
+.by-model .bar::before {
   height: 10px;
   background: var(--wrong);
-  transform-origin: left;
-  transform: scaleX(var(--share));
 }
 
 .by-model .value {
   text-align: right;
 }
 
-footer.band {
-  padding-block: var(--s7) var(--s6);
+footer.tile {
+  padding-block: 0 var(--s6);
+  color: var(--ink-2);
+}
+
+footer .wrap {
   display: grid;
-  gap: var(--s2);
+  gap: var(--s3);
 }
 
 @media (min-width: 640px) {
-  .cases ul {
-    grid-template-columns: repeat(5, 1fr);
+  .wide {
+    display: grid !important;
   }
 
-  .cases li:nth-child(n) {
-    grid-column: auto;
-    border-width: 0 0 0 2px;
+  .try-desk {
+    grid-template-columns: 1fr 1.1fr;
   }
 
-  .cases li:first-child {
-    border-left-width: 0;
+  .try .cheque {
+    min-height: 360px;
+  }
+
+  .try .records {
+    padding-inline: 28px;
   }
 
   .desk {
@@ -690,38 +1018,55 @@ footer.band {
 
   .cheque,
   .slip {
-    padding-inline: var(--s5);
+    padding-inline: 28px;
   }
 
-  .stamp {
-    position: absolute;
-    right: var(--s5);
-    bottom: var(--s5);
-    margin: 0;
+  .bars li {
+    grid-template-columns: 13rem 1fr 11rem;
+    align-items: center;
   }
 
-  .cheque dl {
-    padding-right: 13rem;
+  .bars .bar {
+    grid-area: 1 / 2;
   }
 
+  .bars strong {
+    text-align: right;
+  }
+
+  .bar::before {
+    height: 40px;
+  }
+
+  .story,
+  .final,
   .tables {
     grid-template-columns: 1fr 1fr;
   }
 
-  .effect li {
-    grid-template-columns: 18.5rem 1fr 8.5rem;
-    align-items: center;
+  .lanes,
+  .live ol {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--s6);
   }
 
-  .effect-bar {
-    grid-area: 1 / 2;
-    height: 32px;
+  .lanes {
+    margin-bottom: var(--s3);
+    font-weight: 600;
   }
 
-  .how li,
-  .tools div {
-    grid-template-columns: 17rem 1fr;
-    align-items: baseline;
+  .live li {
+    margin: 0;
+    padding: var(--s5);
+  }
+
+  .live .check {
+    grid-column: 2;
+  }
+
+  .live .agent {
+    grid-column: 1;
   }
 
   .by-model li {
@@ -734,21 +1079,33 @@ footer.band {
   }
 }
 
-@media (min-width: 960px) {
-  .rosette {
-    width: 340px;
-    right: -110px;
+@media (min-width: 860px) {
+  .stamp {
+    position: absolute;
+    right: 28px;
+    bottom: var(--s5);
+    margin: 0;
   }
 
+  .said {
+    max-width: min(34ch, 100% - 14rem);
+  }
+
+  .pairs,
+  .launch,
   .sides {
     grid-template-columns: 1fr 1fr;
+    gap: 64px;
   }
-
 }
 
-/* A new case: the slip prints out, then the stamp comes down on the cheque. */
+/* A new payment: the slip prints out, then the stamp comes down on the cheque. */
 @media (prefers-reduced-motion: no-preference) {
-  .slip {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .slip > * {
     animation: print 240ms ease-out both;
   }
 
@@ -756,9 +1113,13 @@ footer.band {
     animation: press 180ms 260ms ease-in both;
   }
 
+  .try .stamp {
+    animation-delay: 0ms;
+  }
+
   @keyframes print {
     from {
-      transform: translateY(-24px);
+      transform: translateY(-16px);
       opacity: 0;
     }
   }
