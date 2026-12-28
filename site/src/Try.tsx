@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { interestDue, MAX_STOPS, NEW_CHAT, pay, rateParts, show } from "./check";
+import { cannotApprove, interestDue, MAX_STOPS, NEW_CHAT, pay, rateParts, show } from "./check";
 import type { Answer, Customer, Kind, Rules } from "./check";
 import { Cheque, Stamp } from "./Paper";
 import table from "./rules.json";
@@ -13,7 +13,10 @@ const KINDS: [Kind, string][] = [
 ];
 const START: Customer = { savings: "Gold Account", balance: "96,000", checking: "Green Account", card: "EcoCard", paid: "450" };
 const FIRST_AMOUNT: Record<Kind, string> = { interest: "203.40", card: "20", goodwill: "15" };
-const isMoney = (text: string) => /^\d{1,9}(\.\d{1,2})?$/.test(text.replace(/[$,\s]/g, ""));
+const plain = (text: string) => text.replace(/[$,\s]/g, "");
+const isMoney = (text: string) => /^\d{1,9}(\.\d{1,2})?$/.test(plain(text));
+const isNumber = (text: string) => /^[+-]?(\d+\.?\d*|\.\d+)$/.test(plain(text));
+const LARGEST = 999_999_999;
 const rate = (thousandths: bigint) => `${Number(thousandths) / 1000}%`;
 const sentence = (text: string) => `${text[0].toUpperCase()}${text.slice(1)}.`;
 
@@ -58,7 +61,7 @@ function yearlyRate(customer: Customer) {
 /** How the check got its amount, in one sentence. */
 function sum(customer: Customer) {
   const month = interestDue(rules, { ...customer, paid: "0" }).map(show).join(" or ");
-  const paid = show(Number(customer.paid.replace(/[$,\s]/g, "")).toFixed(2));
+  const paid = show(Number(plain(customer.paid)).toFixed(2));
   return `One month of interest at ${yearlyRate(customer)} a year is ${month}, and ${paid} was already paid.`;
 }
 
@@ -69,8 +72,10 @@ export function Try() {
   const [chat, setChat] = useState(NEW_CHAT);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [approved, setApproved] = useState(false);
+  const [help, setHelp] = useState(""); // a typing mistake, which is not a payment and does not use a stop
 
   const clear = () => {
+    setHelp("");
     setAnswer(null);
     setApproved(false);
   };
@@ -86,13 +91,31 @@ export function Try() {
     // Another type of payment is a new customer with a new chat.
     edit(next === "card" && !customer.card ? { card: rules.cards[0] } : {});
   };
-  const ready = isMoney(customer.balance) && isMoney(customer.paid);
+  const mistake = () => {
+    if (kind === "interest" && !(isMoney(customer.balance) && isMoney(customer.paid)))
+      return "First enter both amounts in the customer's bank records.";
+    if (!isNumber(amount)) return "Enter an amount, for example 98.50";
+    if (Math.abs(Number(plain(amount))) > LARGEST) return "This amount is too large to try here.";
+    return "";
+  };
   const send = () => {
-    if (!ready) return;
+    const found = mistake();
+    if (found) {
+      clear();
+      setHelp(found);
+      return;
+    }
     const step = pay(rules, customer, chat, kind, amount);
     setChat(step.chat);
     setAnswer(step.answer);
     setApproved(false);
+  };
+
+  const waiting = answer?.result === "waiting" && !approved;
+  const refused = waiting ? cannotApprove(chat, kind, amount) : "";
+  const approve = () => {
+    setApproved(true);
+    setChat({ ...chat, paid: [...chat.paid, kind === "card" ? "card" : "savings"] });
   };
 
   const stamp: Record<Answer["result"], ReactNode> = {
@@ -144,14 +167,15 @@ export function Try() {
             <label className="amount-field">
               <span className="sr-only">Amount to pay in dollars</span>
               <span aria-hidden="true">$</span>
-              <input inputMode="decimal" maxLength={10} value={amount} onFocus={(e) => e.target.select()} onChange={(e) => { setAmount(e.target.value); clear(); }} />
+              <input inputMode="decimal" maxLength={14} value={amount} aria-invalid={help !== ""} onFocus={(e) => e.target.select()} onChange={(e) => { setAmount(e.target.value); clear(); }} />
             </label>
             <div className="send-row">
-              <button className="send" disabled={!ready}>Send payment</button>
+              <button className="send">Send payment</button>
               {answer && (approved ? <Stamp stopped={false} word="Paid" reason="employee approved" /> : stamp[answer.result])}
             </div>
           </form>
           <div className="answer" role="status">
+            {help && <p>{help}</p>}
             {answer && (
               <>
                 <p>
@@ -161,9 +185,7 @@ export function Try() {
               </>
             )}
           </div>
-          {answer?.result === "waiting" && !approved && (
-            <button className="send" onClick={() => setApproved(true)}>Approve as the employee</button>
-          )}
+          {waiting && (refused ? <p>{refused}</p> : <button className="send" onClick={approve}>Approve as the employee</button>)}
         </Cheque>
       </div>
       {(chat.stops > 0 || chat.paid.length > 0) && (

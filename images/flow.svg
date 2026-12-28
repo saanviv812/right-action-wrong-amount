@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 760" role="img" aria-labelledby="t">
-  <title id="t">A customer says their savings interest is too low. The bank's AI agent wants to pay $203.40. My check calculates $98.00 from the bank's records. If the amounts are the same, the money is sent. If they are different, the payment is stopped, and the AI agent is told why and tries again. After two stops, a bank employee decides, and the payment can be saved as a new test for the check.</title>
+  <title id="t">A customer says their savings interest is too low. The bank's AI agent wants to pay $203.40. My check calculates $98.00 from the bank's records. If the amounts are the same, the money is sent. If they are different, the payment is stopped, and the AI agent is told why and tries again. After two stops, or if the bank has no fixed amount, an employee decides, and the payment can be saved as a new test for the check.</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M1 1 8 5 1 9" fill="none" stroke="#12211c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -38,7 +38,7 @@
       <g text-anchor="start">
         <text x="244" y="399">if different</text>
         <text x="524" y="399">if same</text>
-        <text x="244" y="579">after two stops</text>
+        <text x="244" y="579">after two stops, or no fixed amount</text>
       </g>
     </g>
   </g>

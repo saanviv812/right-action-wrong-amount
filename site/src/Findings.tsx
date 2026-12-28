@@ -127,13 +127,13 @@ function LiveChat() {
   const [first, second] = live.filter((p) => p.request === "task_096");
   const steps: ["agent" | "check", string, string, string?][] = [
     ["agent", dollars(first.amount), "The AI agent reads the bank's rules and wants to pay this amount."],
-    ["check", dollars(first.allowed[0]), "My check calculates the amount from the bank's records. The two are different, so no money is sent. The agent is told why.", "Stopped"],
-    ["agent", dollars(second.amount), "The AI agent looks at the records again and corrects the amount."],
+    ["check", dollars(first.allowed[0]), "My check calculates the amount from the bank's records. The two are different, so no money is sent. The agent is told the correct amount.", "Stopped"],
+    ["agent", dollars(second.amount), "The AI agent now sends the amount my check gave."],
     ["check", dollars(second.allowed[0]), "Now the two are the same, so the money is sent.", "Paid"],
   ];
   return (
     <figure className="live">
-      <div className="lanes" aria-hidden="true">
+      <div className="lanes">
         <p>AI agent: runs on a language model, which can get sums wrong</p>
         <p>My check: normal Python code, no AI in it</p>
       </div>
@@ -141,7 +141,7 @@ function LiveChat() {
         {steps.map(([who, amount, text, word], i) => (
           <li key={i} className={who}>
             <p className="live-amount">
-              <span className="sr-only">{who === "agent" ? "AI agent: " : "My check: "}</span>
+              <span className="who">{who === "agent" ? "AI agent" : "My check"}</span>
               {amount}
               {word && <strong className={word === "Stopped" ? "word stopped" : "word"}>{word}</strong>}
             </p>
@@ -163,8 +163,8 @@ export function HowItWorks() {
       <div className="wrap">
         <h2 id="how-title">What happens after a payment is stopped</h2>
         <p className="lead">
-          The AI agent is told why and tries again. After two stops, a bank employee decides. To see this happen, I also built my
-          own AI agent. Here is one of its payments.
+          The AI agent is told why and tries again. After two stops, a bank employee decides. I also built my own AI agent, and this
+          is one of its payments.
         </p>
         <LiveChat />
       </div>
@@ -206,28 +206,23 @@ export function Findings({ results, repo }: { results: Results; repo: string }) 
   const total = Number(size.dollars_too_much) + Number(size.dollars_too_little);
   const { "money-moving calls": calls, decided } = main.coverage;
   const cents = (value: number) => `${(100 * value).toFixed(1)} cents`;
-  // The figure, what I noticed, and what I did about it.
   const per1000 = (each: number) => `$${count(Math.round(1000 * each))}`;
-  const decisions = [
-    [
-      `${(100 * share.share_version_2).toFixed(1)}%`,
-      "less wrong money sent out.",
-      `Checking only the amount left ${dollars(share.sent_version_1)} going out, mostly in payments that should not have been made. So payments with no fixed amount now go to an employee, and ${dollars(share.sent_version_2)} goes out.`,
-    ],
-    [
-      `${Math.round(100 * cost.saving)}%`,
-      "lower model cost for each chat.",
-      `An AI agent sends the bank's rules to the model again at every step, and each reading is charged. I kept the start of every prompt the same, so the model could reuse ${percent(cost.share_from_cache, 1)} of the text at a lower price. This is called prompt caching. One chat costs ${cents(cost.dollars_per_chat_with_cache)}, and would cost ${cents(cost.dollars_per_chat_without_cache)} without it. For 1,000 such chats, that is ${per1000(cost.dollars_per_chat_with_cache)} and not ${per1000(cost.dollars_per_chat_without_cache)}.`,
-    ],
+  const [cheapest, costliest] = cost.cheapest_and_costliest_chat;
+  const measured = [
     [
       `${speed.version_2.average_ms.toFixed(1)} ms`,
       "to check a payment, with no model cost.",
       `A second AI model could have checked the first one, but it would add a cost and a wait to every payment, and it can get a sum wrong too. The bank's rules are fixed, so I used code. 95% of payments are checked within ${speed.version_2.p95_ms.toFixed(1)} ms.`,
     ],
     [
+      cents(cost.dollars_per_chat_with_cache),
+      "of model cost for one chat with my AI agent.",
+      `At every step the agent reads the bank's rules and the whole chat again, and each reading is charged. Only the end of this text is new, so the model service reuses the rest at a tenth of the price. This is called prompt caching, and it covered ${percent(cost.share_from_cache, 1)} of the text. At the full price a chat would cost ${cents(cost.dollars_per_chat_without_cache)}. For 1,000 such chats, that is ${per1000(cost.dollars_per_chat_with_cache)} and not ${per1000(cost.dollars_per_chat_without_cache)}.`,
+    ],
+    [
       `${share.payment_tests}`,
-      "stopped payments became tests.",
-      "Each one is saved with its bank records and the correct answer. They all run again after every change, so a mistake that was fixed once does not come back unnoticed.",
+      "payments that were held back are now tests.",
+      "Each one is saved with its bank records and the correct answer. They all run again after every change in the code, so if I break a rule, I know before it is used.",
     ],
   ];
   return (
@@ -235,11 +230,11 @@ export function Findings({ results, repo }: { results: Results; repo: string }) 
       <section className="tile deep" id="result" aria-labelledby="result-title">
         <div className="wrap">
           <h2 id="result-title">
-            Wrong money sent out fell from {dollars(share.wrong_money)} to {dollars(share.sent_version_2)}
+            Wrong refunds and credits fell from {dollars(share.wrong_money)} to {dollars(share.sent_version_2)}
           </h2>
           <p className="lead">
             I ran my check on {count(main.conversations)} saved chats between AI agents and simulated bank customers, from a public test
-            called tau2-bench. This is the wrong money that goes out.
+            called tau2-bench. This is the wrong money that still goes out.
           </p>
           <Bars
             wrong
@@ -256,16 +251,19 @@ export function Findings({ results, repo }: { results: Results; repo: string }) 
               have been made at all. My check looked only at the amount, so most of these went through.
             </p>
             <p>
-              So I built a second version. If the bank's rules have no fixed amount for a refund or credit, it waits for a bank
-              employee. After two stops for one customer, an employee decides too. This holds back{" "}
-              {(100 * share.share_version_2).toFixed(1)}% of the wrong money, and no correct payment was refused.
+              So in the second version, a refund or credit with no fixed amount in the bank's rules waits for a bank employee. This
+              holds back {(100 * share.share_version_2).toFixed(1)}% of the wrong money, and no correct payment was refused. The
+              check stopped {dollars(share.dollars_stopped)} by itself, and {dollars(share.dollars_waiting)} waits until an employee
+              decides.
             </p>
           </div>
           <p className="note">
-            Wrong money is what was paid too much or too little, plus payments that should not have been made. In the second
-            version, {share.correct_waiting} of the {count(correct.amounts)} correct payments waited for an employee. One customer
-            request, answered many times, gave {percent(share.largest_request, 1)} of the error in wrong amounts. Without it, the second
-            version still holds back {percent(share.others_version_2, 1)} of the wrong money.
+            Wrong money is what was paid too much or too little, plus payments that should not have been made. Card payments and
+            transfers are not counted, because the customer chooses the amount. In the second version,{" "}
+            {share.correct_waiting} of the {count(correct.amounts)} correct payments waited for an employee. These are the 77 customer
+            requests I used while building. One request gave {percent(share.largest_request, 1)} of the error in wrong amounts, and
+            one single chat gave {dollars(share.largest_chat)}. Without both, the second version holds back{" "}
+            {percent(share.without_both_version_2, 1)}.
           </p>
           {final && (
             <div className="final">
@@ -274,7 +272,8 @@ export function Findings({ results, repo }: { results: Results; repo: string }) 
                 Before building, I picked 20 customer requests at random and did not open them until the first version was
                 finished. One of the 20 needed a payment that my check covers, and many AI agents tried it. All{" "}
                 {final.money_moving.wrong.held} wrong payments were stopped, and all {final.money_moving.correct.amounts} correct
-                ones went through.
+                ones went through. My plan asks for at least three such requests before the check may stop payments by itself, so in
+                a bank the staff would approve first.
               </p>
             </div>
           )}
@@ -293,15 +292,15 @@ export function Findings({ results, repo }: { results: Results; repo: string }) 
                 was wrong or the account was already paid.
               </p>
               <p>
-                <strong>It sent {count(share.waiting)} more to a bank employee.</strong> This happens when the bank has no fixed
-                amount for the payment, or after two stops for the same customer.
+                <strong>It sent {count(share.waiting)} more to a bank employee,</strong> because the bank has no fixed amount for the
+                payment, or the same customer already had two stops.
               </p>
             </div>
             <div>
               <h3>Feedback loops use a mistake to make the next result better</h3>
               <p>
-                <strong>In the chat, the agent gets the reason and tries again.</strong> My agent had two payments stopped in live
-                chats, and it corrected both.
+                <strong>In the chat, the agent gets the reason and tries again.</strong> In one of my live
+                chats, two payments were stopped, and each time the agent then sent the correct amount.
               </p>
               <p>
                 <strong>After the chat, the payment can become a test.</strong> It is saved with its bank records, and the correct
@@ -314,9 +313,9 @@ export function Findings({ results, repo }: { results: Results; repo: string }) 
 
       <section className="tile soft" id="numbers" aria-labelledby="numbers-title">
         <div className="wrap">
-          <h2 id="numbers-title">Four decisions, and what each one changed</h2>
+          <h2 id="numbers-title">Speed, cost and tests</h2>
           <dl className="numbers">
-            {decisions.map(([figure, what, why]) => (
+            {measured.map(([figure, what, why]) => (
               <div key={figure}>
                 <dt>{figure}</dt>
                 <dd>
@@ -326,9 +325,10 @@ export function Findings({ results, repo }: { results: Results; repo: string }) 
             ))}
           </dl>
           <p className="note">
-            Cost is the average of {cost.chats} live chats, worked out from the text the model read, at the public price of Gemini 3.5
-            Flash-Lite. I used the free plan. Speed is for {count(speed.payments)} saved payments, {speed.rounds} times each, on my
-            laptop. A millisecond is a thousandth of a second.
+            Speed is for {count(speed.payments)} saved payments, {speed.rounds} times each, on my laptop, with the bank's records
+            already loaded. A millisecond is a thousandth of a second. Cost is the average of {cost.chats} live chats, which cost{" "}
+            {cents(cheapest)} to {cents(costliest)} each. It is worked out from the text the model read, at the public price of Gemini
+            3.5 Flash-Lite. I used the free plan.
           </p>
         </div>
       </section>
@@ -414,7 +414,8 @@ export function Findings({ results, repo }: { results: Results; repo: string }) 
               {count(share.chats_with_a_payment)} of the {count(main.conversations)} chats. I built the check using these requests and kept 20 others for the final
               test. The second version ran on the 77 requests. Without the one request that gave most of the error, the
               first version holds back {percent(share.others_version_1, 1)} of the wrong money and the second{" "}
-              {percent(share.others_version_2, 1)}.
+              {percent(share.others_version_2, 1)}. Without the one chat with the most wrong money, it is{" "}
+              {percent(share.without_chat_version_1, 1)} and {percent(share.without_chat_version_2, 1)}.
             </p>
             <p>
               The wrong amounts were off by {dollars(total)} in total, and half of them by {dollars(size.median_gap)} or less. The

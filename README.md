@@ -12,6 +12,12 @@ It chose the right action and entered the wrong amount. I built a check that cal
 
 [Try to get a wrong payment past the check](https://saanviv812.github.io/right-action-wrong-amount/). It runs in the browser, with no sign-in.
 
+## Why this, and why now
+
+I found the problem in saved chats. The paper behind a public benchmark for bank support says that AI agents struggle "to reason accurately over complex internal policies" ([τ-Knowledge](https://arxiv.org/abs/2603.04370)). I read some of its failed chats to see what that looks like, and one of them was the customer above.
+
+It matters more now because companies are starting to let AI agents send money. J.P. Morgan Payments [wrote in September 2026](https://www.jpmorgan.com/payments/newsroom/ai-agent-controls-payments): "When agents can move money, authority cannot remain in the prompt." Others have built checks for what an agent is allowed to do, and I name them [below](#credits). Mine asks a smaller question: is this the exact amount the bank's own rules give? It also counts each mistake in dollars.
+
 ## The first version
 
 I started with [tau2-bench](https://github.com/sierra-research/tau2-bench), a public benchmark by Sierra. It has a simulated bank, simulated customers and thousands of saved chats with different AI models. It also has the correct answer for each request, so I could see when an AI agent paid a wrong amount.
@@ -30,19 +36,19 @@ When I counted these too, the first version had stopped 61% of the wrong money.
 
 I made two changes. If the bank's rules have no fixed amount for a refund or credit, the payment now waits for a bank employee. And stops are now remembered for the customer. Earlier they were remembered for one account, so an AI agent that was stopped on one account could try the same amount on another.
 
-On the same chats, the wrong money that goes out fell from $21,734.80 without my check, to $8,408.54 with the first version, to $909.90 with the second. That is 95.8% held back.
+On the same chats, the wrong refunds and credits that go out fell from $21,734.80 without my check, to $8,408.54 with the first version, to $909.90 with the second. That is 95.8% held back. The check stopped $7,043.48 of it by itself, and $13,781.42 waits until an employee decides.
 
-<img src="images/result.png" width="860" alt="Wrong money sent out: $21,734.80 without my check, $8,408.54 with the first version, $909.90 with the second version.">
+<img src="images/result.png" width="560" alt="Wrong refunds and credits: $21,734.80 without my check, $8,408.54 with the first version, $909.90 with the second version.">
 
-No correct payment was refused. 13 of the 915 had to wait for an employee, all after two stops for the same customer.
+No correct payment was refused. 13 of the 915 had to wait for an employee, all after two stops for the same customer. These are the 77 customer requests I used while building.
 
-Before building, I had also kept 20 customer requests aside. I ran the first version on them one time, after locking its code. One of them needed a payment that the check covers. It stopped all 58 wrong payments for that request and none of the 27 correct ones.
+Before building, I had also kept 20 customer requests aside. I ran the first version on them one time, after locking its code. One of them needed a payment that the check covers. It stopped all 58 wrong payments for that request and none of the 27 correct ones. My plan asked for three such requests before the check may stop payments by itself, so in a bank the staff would approve first.
 
 What I learnt from this project is to ask "percentage of what?" before I believe a good number, mainly when it is my own.
 
 ## How it works
 
-<img src="images/flow.svg" width="560" alt="A customer says their interest is too low. The AI agent wants to pay $203.40. My check calculates $98.00 from the bank's records. If the amounts are the same, the money is sent. If they are different, the payment is stopped, and the AI agent is told why and tries again. After two stops, a bank employee decides, and the payment can be saved as a new test for the check.">
+<img src="images/flow.svg" width="560" alt="A customer says their interest is too low. The AI agent wants to pay $203.40. My check calculates $98.00 from the bank's records. If the amounts are the same, the money is sent. If they are different, the payment is stopped, and the AI agent is told why and tries again. After two stops, or if the bank has no fixed amount, an employee decides, and the payment can be saved as a new test for the check.">
 
 The AI agent and the check are separate. The agent runs on a language model and decides what to pay. The check is code, and it sits inside the server that gives the agent its bank tools, so the agent cannot send a refund or credit without passing it.
 
@@ -56,20 +62,18 @@ A guardrail stops a bad result before it reaches a person. Here it is the check 
 
 A feedback loop uses a mistake to make the next result better. There are two:
 
-- During the chat, the agent is told why its payment was stopped and tries again. In my live chats this happened with two payments. In one, the agent first entered $18.25, was stopped, and then entered the correct $17.50. It corrected the other one too.
+- During the chat, the agent is told why its payment was stopped and what the correct amount is, and tries again. In one of my live chats, the agent entered $18.25, was stopped, and then sent the correct $17.50. The same happened with a second payment in that chat.
 - After the chat, a stopped payment is saved with the bank records it needs. One command adds the correct answer and turns it into a test. This is in [`src/v2/feedback.py`](src/v2/feedback.py).
 
-## Four decisions, and what each one changed
+## Speed, cost and tests
 
-**95.8% less wrong money sent out.** Checking only the amount left $8,408.54 going out, mostly in payments that should not have been made. I sent payments with no fixed amount to an employee, and $909.90 goes out now, on the same 8,023 chats.
+**1.5 milliseconds to check a payment, with no model cost.** A second AI model could have checked the first one, but it would add a cost and a wait to every payment, and it can get a sum wrong too. The bank's rules are fixed, so I used code. I timed it on 1,754 payments, with the bank's records already loaded, and 95% were checked within 5.2 milliseconds.
 
-**67% lower model cost for each chat.** An AI agent sends the bank's rules to the model again at every step, and each reading is charged. I kept the start of every prompt the same and added new messages only at the end, so the model could reuse 76% of the text at a lower price. This is called prompt caching. One chat costs 11.2 cents, as an average of 10 live chats, and would cost 34.5 without it. For 1,000 such chats, that is $112 and not $345.
+**11.2 cents of model cost for one chat with my AI agent.** At every step the agent reads the bank's rules and the whole chat again, and each reading is charged. Only the end of this text is new, so the model service reuses the rest at a tenth of the price. This is called prompt caching, and it covered 76% of the text. At the full price a chat would cost 34.5 cents. For 1,000 such chats, that is $112 and not $345.
 
-**1.5 milliseconds to check a payment, with no model cost.** A second AI model could have checked the first one, but it would add a cost and a wait to every payment, and it can get a sum wrong too. The bank's rules are fixed, so I used code. I timed it on 1,754 payments, and 95% were checked within 5.2 milliseconds.
+**309 payments that were held back are now tests.** Each one is saved with its bank records and the correct answer. They all run again after every change in the code, through the check and through the whole second version, so if I break a rule, I know before it is used.
 
-**309 stopped payments became tests.** Each one is saved with its bank records and the correct answer. They all run again after every change, so a mistake that was fixed once does not come back unnoticed.
-
-The cost is worked out from the text the model read, at the public price of Gemini 3.5 Flash-Lite. I used the free plan. I measured the speed on my laptop.
+The cost is the average of 10 live chats, which cost 1.5 to 46.2 cents each. It is worked out from the text the model read, at the public price of Gemini 3.5 Flash-Lite. I used the free plan. I measured the speed on my laptop.
 
 ## Use it with your own AI agent
 
@@ -96,20 +100,20 @@ answer = check.pay("refund", {"order_id": "A17", "amount": "900"})
 # answer.reason: The rule gives 750, not 900. No money was sent.
 ```
 
-Let the agent call `check.pay` and not your payment system. Give `answer.reason` back to the agent so it can try again. If the function returns `None`, or after two stops for one customer, the payment waits until a person calls `check.approve`.
+Let the agent call `check.pay` and not your payment system. Give `answer.reason` back to the agent so it can try again. If the function returns `None`, or after two stops for one customer, the payment waits until a person calls `check.approve` or `check.reject`. An order that already got a payment is not paid again unless that person says so.
 
-The full example, a shop with sample orders, is in [`examples/shop_refund.py`](examples/shop_refund.py). The code that counts stops is the same one my bank check uses. The numbers above are for the bank's rules, so a company would first test its own rule on its own past payments. The check remembers stops in memory, so a service with many servers would keep them in a database.
+The full example, a shop with sample orders, is in [`examples/shop_refund.py`](examples/shop_refund.py). The code that counts stops is the same one my bank check uses. The numbers above are for the bank's rules, so a company would first test its own rule on its own past payments. If a customer can return items one by one, use the return number in place of the order number. The check remembers stops in memory, so a service with many servers would keep them in a database.
 
 ## More about the tests
 
 <details>
 <summary>What the numbers cover</summary>
 
-"Wrong money" is what was paid too much or too little, plus payments that should not have been made.
+"Wrong money" is what was paid too much or too little, plus payments that should not have been made. It covers refunds and credits. Card payments and transfers are not counted, because the customer chooses the amount.
 
 The chats are for 77 customer requests, each answered many times by different AI models. The agents gave a refund or credit in 870 of the 8,023 chats. The 753 wrong amounts came from 11 requests, and the 915 correct payments are repeats of 21 different ones. I built the check using these requests.
 
-One request gave 74% of the error in wrong amounts. Without that request, the first version holds back 29% of the wrong money and the second holds back 93%.
+One request gave 74% of the error in wrong amounts. Without that request, the first version holds back 29% of the wrong money and the second holds back 93%. One single chat gave $6,126.97 of payments that should not have been made. Without that chat, it is 85% and 94%, and without both, 61% and 86%.
 
 The first version stopped 371 of 371 wrong ATM fee refunds, 274 of 372 wrong interest payments and 6 of 10 wrong card credits. For 98 of the payments it let through, one bonus rule of the bank can be read in two ways. The check allows both amounts, and they differ by $3 or less. It had a rule for 1,712 of the 2,501 times money moved. Most of the others are card payments and transfers.
 
@@ -147,8 +151,12 @@ python -m venv .venv
 source .venv/bin/activate                      # on Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 pip install -e data/tau2-bench --no-deps
+pip install --no-deps .                        # the check as a package, for the shop example
 python -m pytest
+python examples/shop_refund.py
 ```
+
+The benchmark needs LiteLLM 1.82.6, an older version with known security notices, so use this setup only to repeat my tests. The check itself does not install it.
 
 To get the results again:
 

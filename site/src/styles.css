@@ -456,6 +456,12 @@ h1,
   line-height: 1.4;
 }
 
+.demo .saved {
+  max-width: none;
+  margin-top: var(--s2);
+  text-align: center;
+}
+
 /* Try it yourself: one list of records and one cheque */
 .try {
   margin-top: var(--s5);
@@ -474,6 +480,7 @@ h1,
 
 .records {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   min-width: 0;
 }
@@ -486,9 +493,10 @@ h1,
 
 .records label {
   clear: both;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap; /* with large text the amount goes below its name */
   align-items: center;
+  justify-content: space-between;
   column-gap: var(--s3);
   border-bottom: 1px solid var(--rule);
 }
@@ -498,8 +506,9 @@ h1,
 }
 
 .records :is(input, select) {
+  flex: 1 1 7ch;
+  min-width: min(7ch, 100%);
   min-height: 48px;
-  width: 100%;
   padding: 0;
   border: 0;
   border-radius: 6px;
@@ -512,6 +521,7 @@ h1,
 }
 
 .records select {
+  flex-basis: 9rem;
   padding-right: 20px;
   background: var(--arrow) right center / 12px 8px no-repeat;
   cursor: pointer;
@@ -530,7 +540,7 @@ h1,
 }
 
 .records em {
-  grid-column: 1 / -1;
+  flex-basis: 100%;
   padding-bottom: var(--s2);
   color: var(--wrong);
   font-style: normal;
@@ -670,7 +680,14 @@ h1,
 }
 
 .lanes {
-  display: none;
+  display: grid;
+  gap: var(--s2);
+  margin-bottom: var(--s5);
+}
+
+.who {
+  flex-basis: 100%;
+  font: 600 1rem / 1.4 var(--heading);
 }
 
 .live ol {
@@ -1029,7 +1046,7 @@ footer .wrap {
   gap: var(--s3);
 }
 
-@media (min-width: 640px) {
+@media (min-width: 40em) {
   .wide {
     display: grid !important;
   }
@@ -1057,7 +1074,7 @@ footer .wrap {
   }
 
   .bars li {
-    grid-template-columns: 13rem 1fr 11rem;
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) auto;
     align-items: center;
   }
 
@@ -1074,7 +1091,7 @@ footer .wrap {
   }
 
   .numbers > div {
-    grid-template-columns: 12rem 1fr;
+    grid-template-columns: 15rem 1fr;
   }
 
   .story,
@@ -1085,14 +1102,23 @@ footer .wrap {
 
   .lanes,
   .live ol {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--s6);
   }
 
   .lanes {
     margin-bottom: var(--s3);
     font-weight: 600;
+  }
+
+  .lanes p {
+    margin: 0;
+    padding-inline: var(--s5);
+  }
+
+  .live-amount .who {
+    position: absolute;
+    clip-path: inset(50%);
   }
 
   .live li {
@@ -1102,10 +1128,12 @@ footer .wrap {
 
   .live .check {
     grid-column: 2;
+    margin-left: 0;
   }
 
   .live .agent {
     grid-column: 1;
+    margin-right: 0;
   }
 
   .by-model li {
@@ -1118,7 +1146,7 @@ footer .wrap {
   }
 }
 
-@media (min-width: 860px) {
+@media (min-width: 53.75em) {
   .stamp {
     position: absolute;
     right: 28px;

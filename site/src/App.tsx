@@ -96,6 +96,24 @@ export function App() {
           </div>
         </section>
 
+        <section className="tile" id="why" aria-labelledby="why-title">
+          <div className="wrap">
+            <h2 id="why-title">Why this, and why now</h2>
+            <div className="story">
+              <p>
+                I found this problem in saved chats from a public test for bank support. Its{" "}
+                <a href="https://arxiv.org/abs/2603.04370">paper</a> says that AI agents struggle “to reason accurately over complex
+                internal policies”. The customer above is from one of those chats.
+              </p>
+              <p>
+                Now companies are starting to let AI agents send money. J.P. Morgan Payments{" "}
+                <a href="https://www.jpmorgan.com/payments/newsroom/ai-agent-controls-payments">wrote in September 2026</a>: “When
+                agents can move money, authority cannot remain in the prompt.” So I check the exact amount in code, before it is sent.
+              </p>
+            </div>
+          </div>
+        </section>
+
         <HowItWorks />
 
         <section className="tile" id="try" aria-labelledby="try-title">

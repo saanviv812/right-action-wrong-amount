@@ -28,6 +28,7 @@ export function Demo({ c }: { c: Case }) {
         </Slip>
       </Desk>
       <p className="why" role="status">{story.why}</p>
+      <p className="note saved">This chat was saved earlier, and I ran my check on it afterwards.</p>
       <Proof c={c} />
     </article>
   );

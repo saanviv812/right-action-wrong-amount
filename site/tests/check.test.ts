@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { interestDue, NEW_CHAT, pay } from "../src/check.ts";
+import { cannotApprove, interestDue, NEW_CHAT, pay } from "../src/check.ts";
 import type { Customer, Kind, Rules } from "../src/check.ts";
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(name, import.meta.url), "utf-8"));
@@ -37,4 +37,10 @@ test("text that is not an amount is stopped", () => {
   const customer = { savings: "Gold Account", balance: "1", checking: null, card: null, paid: "0" };
   for (const typed of ["", ".", "ninety", "1e3", "9".repeat(400), "<b>5</b>"])
     assert.equal(pay(rules, customer, NEW_CHAT, "goodwill", typed).answer.result, "stopped", typed);
+});
+
+test("an employee cannot approve a negative amount or a second payment", () => {
+  assert.ok(cannotApprove(NEW_CHAT, "interest", "-5"));
+  assert.ok(cannotApprove({ stops: 2, paid: ["savings"] }, "interest", "98"));
+  assert.equal(cannotApprove({ stops: 2, paid: [] }, "interest", "98"), "");
 });

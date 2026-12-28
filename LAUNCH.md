@@ -49,10 +49,11 @@ If a mistake is found in the check, the bank also has to look back. It runs the 
 |---|---|---|
 | Correct payments stopped or waiting | Version 1: 0 of 915. Version 2: none stopped, 13 waiting. The 915 are repeats of 21 different payments | A customer waits for money that is due |
 | Wrong payments stopped or waiting | Version 1: 651 of 753. Version 2: 658 of 753 | The reason for having the check |
-| Wrong money sent out | $21,734.80 with no check, $8,408.54 with version 1, $909.90 with version 2 | Dollars matter more than the count |
+| Wrong refunds and credits sent out | $21,734.80 with no check, $8,408.54 with version 1, $909.90 with version 2. In version 2 the check stopped $7,043.48 and $13,781.42 waits for an employee | Dollars matter more than the count |
 | Times money moved and the check had a rule | 1,712 of 2,501 | Shows what nobody is checking |
 | Payments an employee sees in a day, and minutes for each | Stage 1 gives the first figure | Decides how many employees are needed |
 | Time a stopped payment waits, and what the customer is told | Stage 2 gives the first figure | The cost of a stop |
+| Waiting payments that employees decide correctly | Stage 1 gives the first figure | $909.90 is reached only if they refuse the wrong ones |
 
 ## Before a real start
 - The policy team owns the rules, with a version and a date for each.
@@ -62,7 +63,7 @@ If a mistake is found in the check, the bank also has to look back. It runs the 
 - Sign-in for the service, and the same check in front of every system that can pay a credit.
 
 ## What is not known yet
-In my live chats, the agent corrected both payments that were stopped. A bank would measure this on many more. Real customers, a real bank's way of counting interest, and other kinds of request are also open.
+In one live chat, two payments were stopped, and each time the agent then sent the amount the check gave it. If the rule itself were wrong, the agent would not notice, which is why the staff compare first. A bank would measure this on many more chats. Real customers, a real bank's way of counting interest, and other kinds of request are also open.
 
 ## Not part of this launch
 A second check compares the agent's words with what it really did. It was right in 8 of the 21 locked chats it raised, below the 80% asked for in the plan. It only keeps a record until it is improved and tested on new requests.

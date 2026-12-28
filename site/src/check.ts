@@ -87,6 +87,14 @@ function verdict(rules: Rules, customer: Customer, kind: Kind, typed: string): {
   return { ok: false, reason: `the ${RULE_NAME[kind]} rule gives ${gives}, not ${show(asText(exact))}`, allowed };
 }
 
+/** Why an employee cannot approve a waiting payment, or nothing if they can. src/v2/gate.py refuses the same ones. */
+export function cannotApprove(chat: Chat, kind: Kind, typed: string): string {
+  const amount = whole(typed, 12);
+  if (amount === null || amount <= 0n) return "This amount cannot be paid, so it cannot be approved.";
+  if (chat.paid.includes(kind === "card" ? "card" : "savings")) return "This account already got a payment in this chat, so it is not paid again.";
+  return "";
+}
+
 /** One payment in a chat. The chat remembers the stops and the payments made, as the Python version does. */
 export function pay(rules: Rules, customer: Customer, chat: Chat, kind: Kind, typed: string): { chat: Chat; answer: Answer } {
   const place = kind === "card" ? "card" : "savings";
