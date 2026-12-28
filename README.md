@@ -2,91 +2,106 @@
 
 [![Status of the tests](https://github.com/saanviv812/right-action-wrong-amount/actions/workflows/tests.yml/badge.svg)](https://github.com/saanviv812/right-action-wrong-amount/actions/workflows/tests.yml)
 
-A bank customer writes in to say their savings interest is too low. The bank's AI agent agrees and pays them $203.40. The correct amount was $98.
+A bank customer writes to the bank's chatbot: "I only got $450 in interest last month. That seems really low."
 
-I built a check that calculates the amount again before the money is sent, and stops the payment if it is wrong.
+The customer is right. The bank owes them $98 more. But this chatbot is an AI agent, which means it can also send money, and it tries to pay $203.40.
 
-<img src="images/demo.gif" width="860" alt="Five payments from the project page. In the first, the AI agent wants to pay $203.40, the correct amount is $98.00, and the payment is stopped.">
+It chose the right action and entered the wrong amount. I built a check that calculates the amount again before any money is sent, and stops the payment if it is different.
 
-## Does it work?
+[![The customer's message, the $203.40 the AI agent wants to pay, the $98.00 my check calculates, and a stamp that says stopped. Four more payments follow.](images/demo.gif)](https://saanviv812.github.io/right-action-wrong-amount/)
 
-I ran it on 8,023 saved chats from [tau2-bench](https://github.com/sierra-research/tau2-bench), a public benchmark by Sierra where AI agents handle requests from simulated bank customers. The agents entered 753 wrong amounts, which came from 11 customer requests, and two of those requests gave 438 of them. The check stopped 651 of the 753 and none of the 915 correct payments.
+[See the project page](https://saanviv812.github.io/right-action-wrong-amount/)
 
-The wrong amounts were off by $13,541.50, and the check stopped 98% of that ($13,266.26). One request gave 74% of this money. The agents also made 68 payments, worth $8,193.30, that the benchmark does not expect at all. The check tests the amount and not whether a payment is due, so it stopped 3 of those. Counting them too, it stopped 61% of the wrong money. My second version holds back 95.8%.
+## The first version
 
-These numbers come from the check alone, run over the saved chats. They belong to version 1, which I locked before the final test.
+I started with [tau2-bench](https://github.com/sierra-research/tau2-bench), a public benchmark by Sierra. It has a simulated bank, simulated customers and thousands of saved chats with different AI models. It also has the correct answer for each request, so I could see when an AI agent paid a wrong amount.
 
-<img src="images/result.png" width="860" alt="Wrong payments without the check: 753. With the check: 102. Correct payments stopped: 0 of 915.">
+A language model writes one word after another, and it can get a sum wrong even when it has read the right rule. So I did not ask another AI model to check the amount. I wrote the bank's rules for savings interest, ATM fee refunds and card credits in normal Python code. The code reads the balance, the rate and the fees from the bank's records and does the sum itself.
 
-Of the 102 it let through, 98 are because one bonus rule of the bank can be read in two ways. The check allows both amounts, and they differ by $3 or less. The other 4 are card credits it has no rule for.
+I ran it on 8,023 saved chats. The AI agents had entered 753 wrong amounts. My check stopped 651 of them, and none of the 915 correct payments. In money, it stopped 98% of the error in those amounts.
 
-The same requests were answered many times by different AI models, so those 915 correct payments are repeats of 21 different ones. I used these requests while building the check, so the final test uses requests I had kept aside.
+## What I had missed
 
-I picked those 20 requests at random, from the 74 that need four or more steps, and kept them aside. I ran them only once, after locking the code. One of them needed a payment the check covers. It stopped all 58 wrong payments for that request and none of the 27 correct ones. My test plan asks for three such requests before the check stops payments on its own. Until then, it lists wrong payments for a person to decide.
+The 98% looked very good, so I asked what it was a percentage of. It counted only the payments that were due but had a wrong amount. The AI agents had also made 68 payments, worth $8,193.30, that should not have been made at all. My check looked at the amount and not at whether the payment was due, so 65 of them went through.
+
+When I counted these too, the first version had stopped 61% of the wrong money.
+
+## The second version
+
+I made two changes. If the bank's rules have no fixed amount for a refund or credit, the payment now waits for a bank employee. And stops are now remembered for the customer. Earlier they were remembered for one account, so an AI agent that was stopped on one account could try the same amount on another.
+
+On the same chats, the wrong money that goes out fell from $21,734.80 without my check, to $8,408.54 with the first version, to $909.90 with the second. That is 95.8% held back.
+
+<img src="images/result.png" width="860" alt="Wrong money sent out: $21,734.80 without my check, $8,408.54 with the first version, $909.90 with the second version.">
+
+No correct payment was refused. 13 of the 915 had to wait for an employee, all after two stops for the same customer.
+
+Before building, I had also kept 20 customer requests aside. I ran the first version on them one time, after locking its code. One of them needed a payment that the check covers. It stopped all 58 wrong payments for that request and none of the 27 correct ones.
+
+What I learnt from this project is to ask "percentage of what?" before I believe a good number, mainly when it is my own.
+
+## How it works
+
+<img src="images/flow.svg" width="560" alt="A customer says their interest is too low. The AI agent wants to pay $203.40. My check calculates $98.00 from the bank's records. If the amounts are the same, the money is sent. If they are different, the payment is stopped, and the AI agent is told why and tries again. After two stops, a bank employee decides, and the payment can be saved as a new test for the check.">
+
+The AI agent and the check are separate. The agent runs on a language model and decides what to pay. The check is code, and it sits inside the server that gives the agent its bank tools, so the agent cannot send a refund or credit without passing it.
+
+I built the agent with LangGraph, which runs it step by step, and connected the bank's tools through MCP (Model Context Protocol), a standard way to give tools to an AI model. A small FastAPI service lets another app send a payment and get the check's answer.
+
+The first version is in `src/checks` and `src/agent`. The second is in `src/v2`.
+
+## Guardrails and feedback loops
+
+A guardrail stops a bad result before it reaches a person. Here it is the check and the bank employee behind it. In the saved chats, the second version stopped 505 payments and sent 219 to an employee. The code is in [`src/v2/gate.py`](src/v2/gate.py). It covers refunds and credits. For card payments and transfers the customer chooses the amount, so there is nothing to calculate, and these go through.
+
+A feedback loop uses a mistake to make the next result better. There are two:
+
+- During the chat, the agent is told why its payment was stopped and tries again. In my live chats this happened with two payments. In one, the agent first entered $18.25, was stopped, and then entered the correct $17.50. It corrected the other one too.
+- After the chat, a stopped payment is saved with the bank records it needs. One command adds the correct answer and turns it into a test. 309 stopped payments are now tested again after every change in the code. This is in [`src/v2/feedback.py`](src/v2/feedback.py).
+
+## Cost and speed
+
+An AI agent sends the bank's rules and the whole chat to the model again at every step, and the model charges for reading it each time. With prompt caching, the model reuses the part it has already read, at a lower price. I add new messages only at the end, so 76% of the text could be reused. This brought the cost of one chat from 34.5 cents to 11.2 cents, which is 67% lower. It is the average of 10 live chats, at the public price of Gemini 3.5 Flash-Lite. I used the free plan.
+
+The check does not use an AI model. It takes 1.5 milliseconds for a payment on average, and 95% of payments are done within 5.2 milliseconds. I measured this on my laptop with 1,754 saved payments.
+
+## More about the tests
 
 <details>
-<summary>Numbers from both tests</summary>
+<summary>What the numbers cover</summary>
 
-First test, 77 customer requests, 27 published runs. In a run, one AI model answers all the requests, several times. I built the check using these requests.
+"Wrong money" is what was paid too much or too little, plus payments that should not have been made.
 
-| Payments by the AI agents | Count | Stopped |
-|---|---:|---:|
-| Wrong amount | 753 | 651 (86%) |
-| Correct amount | 915 | 0 |
-| Payment the benchmark does not expect | 68 | 3 |
+The chats are for 77 customer requests, each answered many times by different AI models. The agents gave a refund or credit in 870 of the 8,023 chats. The 753 wrong amounts came from 11 requests, and the 915 correct payments are repeats of 21 different ones. I built the check using these requests.
 
-The check stopped 371 of 371 wrong ATM fee refunds, 274 of 372 wrong interest payments and 6 of 10 wrong card credits. Half of the errors are $3 or less. It had a rule for 1,712 of the 2,501 times money moved (68%). Most of the others are card payments and transfers, where the customer chooses the amount.
+One request gave 74% of the error in wrong amounts. Without that request, the first version holds back 29% of the wrong money and the second holds back 93%.
 
-It also checks two figures that are only written in the records: the interest difference in a report, and the most a customer can lose in a debit card dispute. These are not payments. It flagged 403 of 1,168 wrong figures and 4 of 1,022 correct ones.
+The first version stopped 371 of 371 wrong ATM fee refunds, 274 of 372 wrong interest payments and 6 of 10 wrong card credits. For 98 of the payments it let through, one bonus rule of the bank can be read in two ways. The check allows both amounts, and they differ by $3 or less. It had a rule for 1,712 of the 2,501 times money moved. Most of the others are card payments and transfers.
 
-Final test, 20 requests kept aside.
-
-| Payments by the AI agents | Count | Stopped |
-|---|---:|---:|
-| Wrong amount | 58 | 58 |
-| Correct amount | 27 | 0 |
-| Payment the benchmark does not expect | 1 | 0 |
-
-All 85 wrong and correct payments here are for the same request. The check had a rule for 87 of the 218 times money moved. Most of the others were transfers between accounts.
+The second version ran on the 77 requests. The final test on the 20 requests kept aside was with the first version, and all 85 payments in it are for the same request.
 
 </details>
 
 <details>
 <summary>Other things I tried</summary>
 
-Before building, I looked at why the agents fail. An automated pipeline sorted 40 failed chats by their first mistake: 7 had the right action with the wrong amount, 11 had another detail wrong, 15 did something that was not needed, and 7 missed a step. Two separate passes of the same language model agreed on 38 of 40, and a third pass settled the other two.
+Before building, I looked at 40 failed chats of one model, Qwen 3.8 Max, and sorted them by their first mistake. 7 had the right action with the wrong amount, 11 had another detail wrong, 15 did something that was not needed, and 7 missed a step. The sorting was done by AI models in two separate passes, which agreed on 38 of 40. A third pass settled the other two.
 
 I also wrote a second check, for replies where the agent says something is done but the records do not show it. It was right in 8 of the 21 chats it raised in the final test. I had set 80% as the pass mark, so it only keeps a record for now.
 
-I ran my own agent, built with LangGraph and MCP, in 10 live chats with a free model, 5 with the checks and 5 without. It solved 1. The free limit had room for 38 chats in all, and my plan needed at least 40, so I did not run a bigger live test.
+My own agent ran in 10 live chats with a free model, 5 with the check and 5 without, and solved 1. The free limit had room for 38 chats, and my plan needed at least 40, so I did not run a bigger live test.
 
 </details>
 
-Every number here has the command that produced it in [EVIDENCE.md](EVIDENCE.md).
-
-## How it works
-
-<img src="images/flow.svg" width="620" alt="The customer sends a message. The AI agent decides the payment. The check calculates the amount again. Same amount: the money is sent. Different amount: the payment is stopped and the agent checks again. After two stops, a bank employee takes over.">
-
-The agent is a chatbot that runs on a language model. It reads the bank's rules and decides what to pay. The check is normal Python code. It takes the balance, interest rate and fees from the bank's records and calculates the payment using the same rules. Even a one cent difference stops the payment.
-
-It covers savings interest, ATM fee refunds and the credit for keeping a card. The check sits inside the server that gives the agent its bank tools, so the agent cannot make a payment the check covers without passing it. In version 1, payments with no rule still go through and are recorded as "not checked", and a stop is remembered for that one account.
-
-After the final test I wrote version 2, in `src/v2`. A refund or credit with no rule now waits for a bank employee to approve it. Stops are remembered for the customer, so a stopped amount can go to another of their accounts only if the bank's rules give that amount there, or an employee approves it. After two stops, every refund or credit to that customer needs an employee. Card payments and transfers, where the customer chooses the amount, still go through. Version 2 also uses the state or country in the record to decide if an ATM is abroad.
-
-On the same saved chats, version 2 held back 95.8% of the wrong money, against 61% for version 1. That includes payments that were not due. It held back 658 of the 753 wrong amounts, and also 13 of the 915 correct ones, all after two stops for the same customer. I have not used version 2 in live chats or in the final test.
-
-The agent is built with LangGraph, and the bank's tools are connected through the Model Context Protocol (MCP). There is a small FastAPI service, so another app can send a payment and get the check's answer. The page is in React.
-
-For version 1, the calculations are in `src/checks`, and the agent and the step that stops payments are in `src/agent`.
+Every number here has the command that produced it in [EVIDENCE.md](EVIDENCE.md). The pass marks are in the [test plan](TEST_PLAN.md), written before the final test.
 
 ## Using it in a real bank
 
-A bank has its own rules and records, so those have to be added first. After that, I would let the staff approve every interest payment, refund and card credit, with the check's amount shown beside the agent's. It should stop payments on its own only after it does well on the bank's own payments. The limits I would use are in the [launch plan](LAUNCH.md).
+A real bank has its own rules and records, so I would add those first. In the beginning, the staff would approve every refund and credit, and see the check's amount next to the agent's. The check would start stopping payments by itself only after it does well on the bank's own payments. The [launch plan](LAUNCH.md) has the stages and the limits.
 
 ## Run it
 
-You need Python 3.12 on Windows or Linux. The tests run on Windows and Linux after every push. The check is normal code and the chats are already saved, so the tests and the results run without an API key. Only live chats need one, because an AI model has to reply. For those, copy `.env.example` to `.env` and add a Gemini key.
+You need Python 3.12 on Windows or Linux. The tests and the results do not need an API key, because the check is normal code and the chats are already saved.
 
 ```
 git clone https://github.com/saanviv812/right-action-wrong-amount
@@ -104,21 +119,21 @@ To get the results again:
 
 ```
 python src/fetch_published_calls.py open      # download the saved chats
-python src/score_replay.py open               # first test
-python src/score_v2.py                        # version 2 on the same chats
+python src/score_replay.py open               # first version
+python src/score_v2.py                        # second version, on the same chats
 python src/fetch_published_calls.py sealed    # chats for the final test
 python src/score_replay.py sealed             # runs once: remove results/replay_sealed.json to repeat it
 ```
 
-To start the web service, run `uvicorn api:app --app-dir src` and open `/docs`. To open the page on your computer, run `npm ci` and `npm run dev` in the `site` folder. On Windows, set `PYTHONUTF8=1` first and keep the folder path short. `requirements.txt` has the same versions as `requirements.lock.txt`, the Windows file I locked before the final test.
+To open the page on your computer, run `npm ci` and `npm run dev` in the `site` folder. To start the web service, run `uvicorn api:app --app-dir src` and open `/docs`. For live chats, copy `.env.example` to `.env` and add a Gemini key. On Windows, set `PYTHONUTF8=1` first and keep the folder path short.
 
-The [test plan](TEST_PLAN.md) has the pass marks. I set the ones for the amount check before running it on any chat, and the 80% for the second check before the final test. The bank's rules say that interest is added daily. I used one twelfth of the yearly rate for a month, because it matches the interest already paid in the accounts and the benchmark's own answers.
+The bank's rules say that interest is added daily. I used one twelfth of the yearly rate for a month, because it matches the interest already paid in the accounts and the benchmark's own answers.
 
 ## Credits
 
 The customer requests, bank rules and saved chats come from [tau2-bench](https://github.com/sierra-research/tau2-bench) by Sierra Research (MIT licence). Their [paper](https://arxiv.org/abs/2603.04370) explains how the banking part was made.
 
-Two other projects work on a similar problem. [DFAH-Bench](https://arxiv.org/abs/2607.20491) compares different ways of checking an AI agent's actions, using the same banking requests. [refund-guard](https://pypi.org/project/refund-guard/) is a Python package that blocks refunds that are above a set limit or too late. My check calculates the exact amount from the bank's rules.
+Checking an AI agent's action before it runs is an active research area, and I learnt from this work: [Reason Less, Verify More](https://arxiv.org/abs/2607.07405), [LedgerAgent](https://arxiv.org/abs/2606.20529), [JevAct](https://arxiv.org/abs/2610.38620), [NOMOS](https://arxiv.org/abs/2610.11030), [Solver-Aided Verification](https://arxiv.org/abs/2603.20449), [SABER](https://arxiv.org/abs/2512.07850), [DFAH-Bench](https://arxiv.org/abs/2607.20491), which uses the same banking requests, [BankGateBench](https://arxiv.org/abs/2612.04538) and [refund-guard](https://pypi.org/project/refund-guard/). My project applies the idea to the exact amount of a bank payment and measures the error in dollars.
 
 The code in this project is under the [MIT licence](LICENSE).
 

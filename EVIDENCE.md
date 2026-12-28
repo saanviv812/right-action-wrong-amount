@@ -1,6 +1,6 @@
 # Evidence: every number and where it comes from
 
-Set `PYTHONUTF8=1` first on Windows. Run commands from the project folder.
+Set `PYTHONUTF8=1` first on Windows. Run commands from the project folder. Four commands read chats or label sheets that are not in the repository: `compute_label_agreement`, `check_two_labels.py`, `summarise_pilot.py` and `measure_live_cost.py`. For these, the saved output is here.
 
 | Number | Command | Output |
 |---|---|---|
@@ -18,7 +18,15 @@ Set `PYTHONUTF8=1` first on Windows. Run commands from the project folder.
 | The check decided on 1,712 of 2,501 accepted calls that moved money (68%). No rule: 387 card payments, 363 transfers, 39 credits | same | same, `coverage` |
 | Credits that were not due: 68, worth $8,193.30, 3 stopped ($20 each). They are the 56 above and 12 later credits from one chat (041), to cards where the benchmark expects no credit. Counting them, version 1 stopped $13,326.26 of $21,734.80 (61%). Corrected on 28 December 2026: the earlier figure of 76% left out the 12 later credits | `python src/score_v2.py` | `results/version_2_open.json`, `version_1_share_of_wrong_money` |
 | Version 2 held back $20,824.90 of the same $21,734.80 (95.8%). Request 097 gave $10,003.68 of the $13,541.50 (74%) | same | same, `version_2_share_of_wrong_money`, `largest_request` |
-| Version 2 on the open requests: 658 of 753 wrong credits held back (654 stopped, 4 waiting for a person), 13 of 915 correct ones stopped (5 different payments, all after two stops for the same customer). The amount check gave the same answer as version 1 on all 1,751 credits | same | same, `version_2_gate`, `amount_check_compared_with_version_1` |
+| Version 2 on the open requests: 658 of 753 wrong credits held back (493 stopped, 165 waiting for a person). Of 915 correct ones, 0 stopped and 13 waiting (5 different payments, all after two stops for the same customer). The amount check gave the same answer as version 1 on all 1,751 credits | same | same, `version_2_gate`, `amount_check_compared_with_version_1` |
+| Wrong money sent out: $21,734.80 with no check, $8,408.54 with version 1, $909.90 with version 2 | same | same, and `site/src/share.json` |
+| Over all payments in the open chats, version 2 stopped 505 and sent 219 to an employee. 870 of 8,023 chats had a refund or credit | same | `site/src/share.json` |
+| Without request 097, version 1 holds back 29% of the wrong money and version 2 holds back 93% | same | `results/version_2_open.json`, `without_the_largest_request` |
+| 309 different stopped or waiting payments are tests | `python src/add_payment_test.py open`, then `python -m pytest tests/test_feedback.py` | `tests/saved_payments.json` |
+| Time for one payment, version 2: 1.5 ms on average, 0.4 ms in the middle, 95% within 5.2 ms. 1,754 payments, 5 times each, records in memory, no model call | `python src/measure_check.py` | `results/check_speed.json` |
+| Prompt caching: 76% of the text was reused, one chat costs 11.2 cents and not 34.5 (67% lower). 10 live chats, 286 calls, at the public price. $0 was paid | `python src/measure_live_cost.py` (needs my saved live chats) | `results/live_cost.json` |
+| Live chats with the check: two payments stopped, both corrected ($18.25 to $17.50, $17.50 to $15.00) | same | `results/live_payments.json` |
+| The check on the page gives the same answer as the Python check on 1,600 payments of 400 test customers | `python src/build_try_data.py`, then `npm test` in `site` | `site/tests/answers.json` |
 | 98 wrong credits were allowed, all where the policy has two readings, largest gap $3.00. 27 later credits to the same account ($4,547.00) are counted apart, and the whole gate holds all 27. It holds no correct credit | same | same |
 | Size of errors: 490 too much ($10,786.80), 263 too little ($2,754.70), $13,541.50 together, $13,266.26 stopped, middle error $3 | same | same, `size_of_errors` |
 | Open, recorded figures: 403 of 1,168 wrong stopped, 4 of 1,022 correct stopped. Of the wrong ones, 627 had no rule and 138 passed (126 where the policy has two readings, largest gap $501). Dispute liability alone: 116 of 782 wrong, 4 of 721 correct | same | same, `recorded_figures`, `by_rule` |
